@@ -8,6 +8,10 @@
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
+    <!-- self-update: begin (Settings › Updates, D37; tools/release-apk.sh can leave this out) -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- self-update: end -->
+
     <!-- Reading aloud: Android 11+ hides other apps unless asked, so say that
          Barley looks for text-to-speech engines (eSpeak NG, RHVoice…). -->
     <queries>
@@ -61,6 +65,13 @@
 
 
         </activity>
+
+        <!-- self-update: begin (lets Android's installer read the update Barley downloaded and checked) -->
+        <provider android:name="dev.dioxus.main.UpdateProvider"
+            android:authorities="io.github.barley_bible.barley.updates"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+        <!-- self-update: end -->
 
     </application>
 </manifest>

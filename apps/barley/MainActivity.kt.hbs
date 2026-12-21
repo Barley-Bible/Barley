@@ -539,6 +539,41 @@ class MainActivity : android.app.NativeActivity() {
         "error\n" + (e.message ?: e.toString())
     }
 
+    /**
+     * Called from Rust before an update is downloaded: "yes" if Barley may
+     * install apps, else "asked" once Android's page for allowing it is open.
+     */
+    fun allowInstalling(): String = try {
+        if (android.os.Build.VERSION.SDK_INT < 26 || packageManager.canRequestPackageInstalls()) "yes"
+        else {
+            startActivity(Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + packageName)))
+            "asked"
+        }
+    } catch (e: Exception) {
+        e.message ?: e.toString()
+    }
+
+    /** Called from Rust: "package build" of a downloaded APK, or "" if Android can't read it. */
+    @Suppress("DEPRECATION")
+    fun apkInfo(path: String): String {
+        val p = try { packageManager.getPackageArchiveInfo(path, 0) } catch (e: Exception) { null } ?: return ""
+        val code = if (android.os.Build.VERSION.SDK_INT >= 28) p.longVersionCode else p.versionCode.toLong()
+        return p.packageName + " " + code
+    }
+
+    /**
+     * Called from Rust with an update it has verified: open Android's
+     * installer, which asks the user. "" or what went wrong. In a task of its
+     * own, so that it stays when Android closes Barley to replace it.
+     */
+    fun installApk(path: String): String = try {
+        val uri = Uri.Builder().scheme("content").authority(packageName + ".updates").appendPath(File(path).name).build()
+        startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, UpdateProvider.APK).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
+        ""
+    } catch (e: Exception) {
+        e.message ?: e.toString()
+    }
+
     /** Called from Rust: put Bible text on the clipboard. */
     fun copyText(text: String) {
         runOnUiThread {
@@ -703,4 +738,42 @@ class MainActivity : android.app.NativeActivity() {
         }
         return n
     }
+}
+
+/**
+ * Lets Android's installer read an update Barley downloaded and verified:
+ * the APKs in files/updates, read-only, and only for an app Barley has given
+ * the address to.
+ */
+class UpdateProvider : android.content.ContentProvider() {
+    companion object {
+        const val APK = "application/vnd.android.package-archive"
+    }
+
+    private fun file(uri: Uri): File {
+        val name = uri.lastPathSegment ?: ""
+        val f = File(File(context!!.filesDir, "updates"), name)
+        if (name.contains('/') || !name.endsWith(".apk") || !f.isFile) throw java.io.FileNotFoundException(uri.toString())
+        return f
+    }
+
+    override fun onCreate() = true
+    override fun getType(uri: Uri): String = APK
+
+    override fun openFile(uri: Uri, mode: String): android.os.ParcelFileDescriptor {
+        if (mode != "r") throw SecurityException("read-only")
+        return android.os.ParcelFileDescriptor.open(file(uri), android.os.ParcelFileDescriptor.MODE_READ_ONLY)
+    }
+
+    override fun query(uri: Uri, projection: Array<String>?, selection: String?, args: Array<String>?, sort: String?): android.database.Cursor {
+        val f = file(uri)
+        val cols = projection ?: arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE)
+        val c = android.database.MatrixCursor(cols, 1)
+        c.addRow(cols.map { when (it) { OpenableColumns.DISPLAY_NAME -> f.name; OpenableColumns.SIZE -> f.length(); else -> null } })
+        return c
+    }
+
+    override fun insert(uri: Uri, values: android.content.ContentValues?): Uri? = null
+    override fun update(uri: Uri, values: android.content.ContentValues?, selection: String?, args: Array<String>?) = 0
+    override fun delete(uri: Uri, selection: String?, args: Array<String>?) = 0
 }

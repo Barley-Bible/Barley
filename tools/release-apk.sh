@@ -20,6 +20,11 @@
 #   --test-trust F    a TEST build: new installations trust this root key
 #                     (a sheaf-root line, e.g. the throwaway test root's
 #                     root.pub); the APK is named …-test.apk
+#   --no-self-update  leave out Settings › Updates' downloads (PLAN.md D37) and
+#                     the permission to install apps, for F-Droid and the like
+#
+# The APK's versionCode is apps/barley/build-number: raise it for every
+# published build (Android installs no lower one over a higher one).
 #
 # Android only accepts an update signed with the same key, forever: the
 # keystore must be kept safe and backed up, like the Sheaf root key.
@@ -28,7 +33,7 @@
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")/.." && pwd)
-keystore= alias=barley target=aarch64 out=$here/dist test_trust= renderer=gpu extra=
+keystore= alias=barley target=aarch64 out=$here/dist test_trust= renderer=gpu extra= self_update=1
 while [ $# -gt 0 ]; do
     case $1 in
         --keystore) keystore=$2; shift 2 ;;
@@ -38,7 +43,8 @@ while [ $# -gt 0 ]; do
         --test-trust) test_trust=$2; shift 2 ;;
         --renderer) renderer=$2; shift 2 ;;
         --features) extra=$2; shift 2 ;;
-        -h|--help) sed -n '2,27p' "$0"; exit 0 ;;
+        --no-self-update) self_update= ; shift ;;
+        -h|--help) sed -n '2,32p' "$0"; exit 0 ;;
         *) echo "unknown option $1" >&2; exit 2 ;;
     esac
 done
@@ -64,6 +70,7 @@ export ANDROID_NDK_HOME=${ANDROID_NDK_HOME:-$ANDROID_HOME/ndk/30.0.16248370}
 export JAVA_HOME=${JAVA_HOME:-/opt/android-studio/jbr}
 bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
 app=$here/apps/barley
+build=$(tr -d "[:space:]" < "$app/build-number")
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' "$app/Cargo.toml" | head -1)
 abi=$([ "$target" = aarch64 ] && echo arm64 || echo x86_64)
 
@@ -79,8 +86,18 @@ res=$app/target/dx/barley/release/android/app/app/src/main/res
 if [ -d "$res" ]; then
     (cd "$app/android-res" && find . -type f) | while read -r f; do rm -f "$res/$f"; done
 fi
-(cd "$app" && dx build --android --target "$target-linux-android" --release --renderer native --no-default-features --features "$renderer${extra:+ $extra}")
+(cd "$app" && dx build --android --target "$target-linux-android" --release --renderer native --no-default-features --features "$renderer${self_update:+ self-update}${extra:+ $extra}")
 gradle_dir=$app/target/dx/barley/release/android/app
+
+# this build's number (dx always writes 1)
+gradle=$gradle_dir/app/build.gradle.kts
+sed -i -E "s/^( *versionCode = )[0-9]+$/\\1$build/" "$gradle"
+grep -q "versionCode = $build$" "$gradle" || { echo "couldn't set versionCode in $gradle" >&2; exit 1; }
+if [ -z "$self_update" ]; then
+    m=$gradle_dir/app/src/main/AndroidManifest.xml
+    sed -i '/<!-- self-update: begin/,/<!-- self-update: end/d' "$m"
+    ! grep -q "REQUEST_INSTALL_PACKAGES\|UpdateProvider" "$m" || { echo "the manifest still has the self-update parts" >&2; exit 1; }
+fi
 
 # only this build's native library: dx leaves other targets' from earlier builds
 for d in "$gradle_dir"/app/src/main/jniLibs/*/; do
@@ -105,7 +122,9 @@ unsigned=$gradle_dir/app/build/outputs/apk/release/app-release-unsigned.apk
 
 # 3. align, then sign (v2/v3 signatures)
 mkdir -p "$out"
-variant=$([ "$renderer" = gpu ] || echo "-$renderer")$([ -z "$extra" ] || echo "-$extra" | tr ' ,' '--')
+badging=$("$bt/aapt2" dump badging "$unsigned")
+[[ $badging == *"versionCode='$build'"* ]] || { echo "the APK's versionCode isn't $build" >&2; exit 1; }
+variant=$([ -n "$self_update" ] || echo -noupdate)$([ "$renderer" = gpu ] || echo "-$renderer")$([ -z "$extra" ] || echo "-$extra" | tr ' ,' '--')
 apk=$out/Barley-$version-$abi$variant$suffix.apk
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/barley-apk.XXXXXX")
 "$bt/zipalign" -f -p 4 "$unsigned" "$tmp/aligned.apk"

@@ -131,6 +131,8 @@ struct Ui {
     ask_tick: Signal<u32>,
     /// Redraws Settings › Updates while one is looked for or installed.
     update_tick: Signal<u32>,
+    /// Something to say beside the update buttons.
+    update_msg: Signal<Option<String>>,
     /// The note opened under its paragraph: (run, note) in the section.
     open_note: Signal<Option<(usize, usize)>>,
     /// Words found in a book, marked in its section, with a bar to step
@@ -4510,6 +4512,7 @@ fn Reader(lib: LibHandle, library_dir: PathBuf, problems: Vec<String>, start: St
         ask: use_signal(Default::default),
         ask_tick: use_signal(|| 0),
         update_tick: use_signal(|| 0),
+        update_msg: use_signal(|| None),
         open_note: use_signal(|| None),
         book_find: use_signal(|| None),
         book_cite: use_signal(|| None),

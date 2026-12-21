@@ -85,20 +85,28 @@ Barley finds Tor on `127.0.0.1:9050` or `9150` and sends host names to it unreso
 
 ## Updates
 
-Settings › Updates has **Check for updates** (Linux for now; see D37 in `PLAN.md`). Nothing is contacted until
+Settings › Updates has **Check for updates** (see D37 in `PLAN.md`). Nothing is contacted until
 you press it, or turn on looking once a day; it goes through Tor when that is on. Barley reads a
 small signed release file, and offers a build only if its number is higher than its own and the file is signed
 by a release key that one of the roots Barley was shipped with has certified. Keys and roots you added yourself
-don't count here. "Download and install" then:
+don't count here. On Linux, "Download and install" then:
 
 1. downloads the archive and checks it against the size and SHA-256 in the signed file;
 2. unpacks only the program, and starts it once to ask which build it is;
 3. keeps the running program as `barley.previous` and puts the new one in its place;
 4. offers to restart. If the new version twice doesn't get through its start, the previous one is put back.
 
+On Android, Barley checks the downloaded APK the same way, and that it is Barley and the build the signed file
+names, then opens Android's installer with it. Android asks you to confirm, and accepts only an APK signed with
+the same app key. The first time, it also asks whether Barley may install apps, before anything is downloaded.
+Android closes Barley while replacing it; press Open at the end. There is no going back to an older version by
+itself: Android doesn't allow it. Tested on the plain AOSP emulator (2026-12-21): updating, cancelling, a
+mislabelled APK, and one signed with another key.
+
 A copy built from source has no root to check against, so it says to get new versions where you got it. If Barley
 can't write its own program file (it was installed by the system), it says so and changes nothing. Packagers can
-leave the whole thing out: `--no-default-features --features gpu,local-ai`.
+leave the whole thing out: `--no-default-features --features gpu,local-ai`, or `tools/release-apk.sh --no-self-update`,
+which also leaves out the permission to install apps.
 
 ## Run
 

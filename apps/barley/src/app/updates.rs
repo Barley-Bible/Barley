@@ -20,6 +20,26 @@ fn follow(ui: Ui, then: impl Fn() + 'static) {
     });
 }
 
+fn install(ui: Ui, f: &Found) {
+    let mut sm = ui.update_msg;
+    match update::allowed_to_install() {
+        Ok(true) => {
+            sm.set(None);
+            update::install(ui.store(), f.clone());
+            follow(ui, || ());
+        }
+        // before the download: Android may close Barley when this is changed
+        Ok(false) => sm.set(Some("Android asks first whether Barley may install apps. Allow it on the page that opened, come back here, and press Download and install again.".into())),
+        Err(e) => sm.set(Some(format!("Android's page for allowing this couldn't be opened: {e}"))),
+    }
+}
+
+fn later_then(ui: Ui, f: &Found) {
+    let mut sm = ui.update_msg;
+    sm.set(update::not_now(&ui.store(), f).err());
+    redraw(ui);
+}
+
 /// Once, when Barley opens: say if an update was undone, and look for one if
 /// the user asked for that.
 pub(super) fn on_open(ui: Ui) {
@@ -29,6 +49,8 @@ pub(super) fn on_open(ui: Ui) {
         return;
     }
     let store = ui.store();
+    #[cfg(target_os = "android")]
+    update::clear_downloads(&store);
     if update::config().is_none() || !Prefs::load(&store).due() {
         return;
     }
@@ -76,13 +98,13 @@ pub(super) fn updates_settings(ui: Ui) -> Element {
                         div { class: "note", id: "update-newest", "You have the newest version." }
                     }
                     div { class: "group wrap",
-                        button { id: "update-check", onclick: move |_| { update::check(ui.store()); follow(ui, || ()); }, "Check for updates" }
+                        button { id: "update-check", onclick: move |_| { let mut m = ui.update_msg; m.set(None); update::check(ui.store()); follow(ui, || ()); }, "Check for updates" }
                     }
                 },
                 State::Checking => rsx! { p { class: "muted small", id: "update-progress", "Looking for updates…" } },
                 State::Available(f) => {
                     let r = f.release.release.clone();
-                    let size = f.release.download(&format!("linux-{}", std::env::consts::ARCH)).map(|d| format!(", {}", mb(d.size))).unwrap_or_default();
+                    let size = f.release.download(&update::platform()).map(|d| format!(", {}", mb(d.size))).unwrap_or_default();
                     let later = f.clone();
                     rsx! {
                         div { class: "note", id: "update-available",
@@ -92,22 +114,24 @@ pub(super) fn updates_settings(ui: Ui) -> Element {
                             }
                         }
                         div { class: "group wrap",
-                            button { id: "update-install", onclick: move |_| { update::install(ui.store(), f.clone()); follow(ui, || ()); }, "Download and install" }
-                            button {
-                                id: "update-later",
-                                onclick: move |_| {
-                                    let mut sm = ui.settings_msg;
-                                    sm.set(update::not_now(&ui.store(), &later).err());
-                                    redraw(ui);
-                                },
-                                "Not now"
-                            }
+                            button { id: "update-install", onclick: move |_| install(ui, &f), "Download and install" }
+                            button { id: "update-later", onclick: move |_| later_then(ui, &later), "Not now" }
                         }
                     }
                 }
                 State::Downloading(file, size) => rsx! {
                     p { class: "muted small", id: "update-progress", if size == 0 { "Downloading…" } else { "Downloading… {mb(update::downloaded(&file))} of {mb(size)}" } }
                 },
+                State::Confirm(f) => {
+                    let later = f.clone();
+                    rsx! {
+                        div { class: "note", id: "update-confirm", "Barley {f.release.release.version} is downloaded and checked. Android asks you to confirm: press Update there, and Barley closes while it is replaced. Your notes and library stay." }
+                        div { class: "group wrap",
+                            button { id: "update-again", onclick: move |_| install(ui, &f), "Open the installer again" }
+                            button { id: "update-later", onclick: move |_| later_then(ui, &later), "Not now" }
+                        }
+                    }
+                }
                 State::Installing => rsx! { p { class: "muted small", id: "update-progress", "Checking and installing…" } },
                 State::Installed(v) => rsx! {
                     div { class: "note", id: "update-installed", "Barley {v} is installed. It runs when Barley next starts. If it can't start, the version you have now comes back by itself." }
@@ -126,13 +150,16 @@ pub(super) fn updates_settings(ui: Ui) -> Element {
                     }
                 },
             }
+            if let Some(m) = ui.update_msg.read().clone() {
+                div { class: "note", id: "update-msg", "{m}" }
+            }
             div { class: "group wrap update-auto",
                 button {
                     id: "update-auto",
                     class: if auto { "toggle on" } else { "toggle" },
                     onclick: move |_| {
                         let store = ui.store();
-                        let mut sm = ui.settings_msg;
+                        let mut sm = ui.update_msg;
                         sm.set(Prefs { auto: !auto, ..Prefs::load(&store) }.save(&store).err());
                         redraw(ui);
                     },

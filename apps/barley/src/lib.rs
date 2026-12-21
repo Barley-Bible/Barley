@@ -13,6 +13,7 @@ pub mod share;
 pub mod speech;
 pub mod syncdata;
 pub mod syncfolder;
+#[cfg_attr(target_os = "android", allow(dead_code))] // Android installs updates itself
 pub mod update;
 #[cfg(all(unix, not(target_os = "android")))]
 pub mod background;

@@ -1,9 +1,13 @@
 //! Barley updating itself (PLAN.md D37): the signed release file is fetched
 //! and verified (`barley-release`), and, when the user says so, the download
-//! is checked against it and put in the running program's place. Linux for
-//! now.
+//! is checked against it and installed.
 //!
-//! Installing, in order (nothing is replaced until the last step):
+//! On Android the system installs it, after asking the user: Barley checks
+//! that the APK is Barley and the build the signed file names, and hands it
+//! over ([`State::Confirm`]). Android itself refuses one signed with another
+//! app key, and closes Barley while it replaces it.
+//!
+//! On Linux, in order (nothing is replaced until the last step):
 //! 1. the download must match the size and SHA-256 in the signed file;
 //! 2. the program in it is written beside the running one, and must run here
 //!    and say it is the build the signed file names (`--build-info`);
@@ -22,7 +26,7 @@ use barley_release::{Download, PublicKey, TrustStore, Verified};
 
 /// Whether this build can update itself. Left out (`self-update` off) where
 /// something else does it: F-Droid, a Linux distribution's packages.
-pub const SUPPORTED: bool = cfg!(all(feature = "self-update", target_os = "linux"));
+pub const SUPPORTED: bool = cfg!(all(feature = "self-update", any(target_os = "linux", target_os = "android")));
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 /// Asks a program which build it is; it answers with [`build_info`].
 pub const BUILD_INFO: &str = "--build-info";
@@ -41,6 +45,11 @@ const TEST_ADDRESS: Option<&str> = option_env!("BARLEY_TEST_UPDATES");
 /// release, test ones included.
 pub fn build() -> u32 {
     include_str!("../build-number").trim().parse().expect("a number in build-number")
+}
+
+/// What this device's download is called in a release file.
+pub fn platform() -> String {
+    format!("{}-{}", if cfg!(target_os = "android") { "android" } else { "linux" }, std::env::consts::ARCH)
 }
 
 pub fn build_info(version: &str, build: u32) -> String {
@@ -119,6 +128,9 @@ pub enum State {
     /// The file being downloaded, and its full size.
     Downloading(PathBuf, u64),
     Installing,
+    /// Android: checked and handed to the system's installer, which asks the
+    /// user. If they agree, Barley is closed, so this is as far as it sees.
+    Confirm(Found),
     /// In place; it runs when Barley next starts.
     Installed(String),
     Failed(String),
@@ -188,6 +200,7 @@ pub fn install(store: Store, found: Found) {
     set(State::Downloading(PathBuf::new(), 0));
     std::thread::spawn(move || {
         set(match fetch_and_replace(&store, &c, &found) {
+            Ok(()) if cfg!(target_os = "android") => State::Confirm(found),
             Ok(()) => State::Installed(found.release.release.version),
             Err(e) => State::Failed(e),
         })
@@ -196,22 +209,84 @@ pub fn install(store: Store, found: Found) {
 
 fn fetch_and_replace(store: &Store, c: &Config, found: &Found) -> Result<(), String> {
     // before a large download, not after it
+    #[cfg(target_os = "android")]
+    let _ = c;
+    #[cfg(not(target_os = "android"))]
     can_replace(&c.program)?;
-    let platform = format!("linux-{}", std::env::consts::ARCH);
+    let platform = platform();
     let r = &found.release;
-    let d = r.download(&platform).ok_or_else(|| format!("Barley {} has no download for this computer ({platform}).", r.release.version))?;
+    let d = r.download(&platform).ok_or_else(|| format!("Barley {} has no download for this device ({platform}).", r.release.version))?;
     let dir = store.data_dir.join("updates");
-    // what an earlier try left behind
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     let file = dir.join(&d.name);
+    // Android: handed over before, and not installed (yet)
+    #[cfg(target_os = "android")]
+    if d.check(&file).is_ok() {
+        set(State::Installing);
+        return hand_over(r, d, &file);
+    }
+    // what an earlier try left behind
+    clear_downloads(store);
+    std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     set(State::Downloading(file.clone(), d.size));
     let result = fetch(store, found, d, &file).and_then(|()| {
         set(State::Installing);
+        #[cfg(target_os = "android")]
+        return hand_over(r, d, &file);
+        #[cfg(not(target_os = "android"))]
         replace(c, r, d, &file)
     });
-    let _ = std::fs::remove_dir_all(&dir);
+    // Android's installer still has to read it
+    if result.is_err() || !cfg!(target_os = "android") {
+        clear_downloads(store);
+    }
     result
+}
+
+/// Remove downloaded updates: also when Barley opens, since Android closes
+/// it while installing one.
+pub fn clear_downloads(store: &Store) {
+    let _ = std::fs::remove_dir_all(store.data_dir.join("updates"));
+}
+
+/// Android: check the APK and open the system's installer with it.
+#[cfg(target_os = "android")]
+fn hand_over(r: &Verified, d: &Download, file: &Path) -> Result<(), String> {
+    let unchanged = |e: String| format!("{e} Nothing was changed.");
+    d.check(file).map_err(|e| unchanged(format!("The update wasn't used: {e}.")))?;
+    let path = file.to_string_lossy();
+    let said = crate::picker::call_activity_string_arg("apkInfo", &path).map_err(unchanged)?;
+    is_the_app(&said, r.release.build).map_err(unchanged)?;
+    match crate::picker::call_activity_string_arg("installApk", &path) {
+        Ok(e) if e.is_empty() => Ok(()),
+        Ok(e) | Err(e) => Err(unchanged(format!("Android's installer couldn't be opened: {e}."))),
+    }
+}
+
+/// What Android reads in the APK ("package build") must be Barley, and the
+/// build the signed file names.
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+fn is_the_app(said: &str, build: u32) -> Result<(), String> {
+    if said == format!("{} {build}", barley_release::APP) {
+        return Ok(());
+    }
+    Err(match said.split_once(' ') {
+        Some((app, n)) if app == barley_release::APP => format!("The app in the update says it is build {n}, not {build}."),
+        Some((app, _)) => format!("The app in the update is “{app}”, not Barley."),
+        None => "Android can't read the app in the update.".into(),
+    })
+}
+
+/// Android asks once before an app may install others: true if it may.
+/// Otherwise the system's page for allowing it is opened.
+pub fn allowed_to_install() -> Result<bool, String> {
+    #[cfg(target_os = "android")]
+    return match crate::picker::call_activity_string("allowInstalling")?.as_str() {
+        "yes" => Ok(true),
+        "asked" => Ok(false),
+        e => Err(e.to_string()),
+    };
+    #[cfg(not(target_os = "android"))]
+    Ok(true)
 }
 
 /// From the addresses in the signed file, then from beside it (a mirror).
@@ -463,4 +538,19 @@ impl Prefs {
 pub fn not_now(store: &Store, found: &Found) -> Result<(), String> {
     set(State::Idle);
     Prefs { later: found.release.release.build, ..Prefs::load(store) }.save(store)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_apk_must_be_barley_and_the_promised_build() {
+        let app = barley_release::APP;
+        assert_eq!(is_the_app(&format!("{app} 52"), 52), Ok(()));
+        assert!(is_the_app(&format!("{app} 1"), 52).unwrap_err().contains("says it is build 1, not 52"));
+        assert!(is_the_app("org.example.other 52", 52).unwrap_err().contains("not Barley"));
+        assert!(is_the_app("", 52).unwrap_err().contains("can't read"));
+        assert!(is_the_app(&format!("{app}.evil 52"), 52).is_err());
+    }
 }

@@ -1,0 +1,13 @@
+[package]
+name = "barley-release"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Barley's signed release file: which version is current, and the size and SHA-256 of each download (PLAN.md D37)"
+
+[dependencies]
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+sha2 = "0.11.2"
+sheaf-pack = { path = "../../sheaf/crates/sheaf-pack", default-features = false }
+thiserror = "2"

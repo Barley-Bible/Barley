@@ -259,6 +259,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "barley-release"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sha2",
+ "sheaf-pack",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "barley-sync"
 version = "0.1.0"
 dependencies = [

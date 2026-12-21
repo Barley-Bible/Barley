@@ -1,0 +1,302 @@
+{
+  "results": [
+    {
+      "ai": {
+        "declined": false,
+        "left_out": [],
+        "misnamed": 0,
+        "quotes_elsewhere": 0,
+        "quotes_nowhere": 0,
+        "strict_kept": 7
+      },
+      "answer": "You should forgive your debtors as you have been forgiven [1]. If you forgive men their trespasses, your heavenly Father will also forgive you [2]. When you stand to pray, if you hold anything against another, forgive it so that your Father in heaven will forgive your trespasses as well [3]. Forgive, and you will be forgiven [4]. If you forgive anyone his sins, they are forgiven; if you withhold forgiveness from anyone, it is withheld [6]. If you forgive anyone, I also forgive him, and if I have forgiven anything, I have forgiven it in the presence of Christ for your sake [7]. Bear with one another and forgive any complaint you may have against someone else, forgiving as the Lord forgave you [8].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        7,
+        8
+      ],
+      "good": true,
+      "id": "t-forgive",
+      "question": "What does the Bible say about forgiving others?",
+      "run": {
+        "first_token_ms": 6008.439481,
+        "prompt_ms": 6007.113469,
+        "prompt_tokens": 582,
+        "repeated": false,
+        "text": "You should forgive your debtors as you have been forgiven [1]. If you forgive men their trespasses, your heavenly Father will also forgive you [2]. When you stand to pray, if you hold anything against another, forgive it so that your Father in heaven will forgive your trespasses as well [3]. Forgive, and you will be forgiven [4]. If you forgive anyone his sins, they are forgiven; if you withhold forgiveness from anyone, it is withheld [6]. If you forgive anyone, I also forgive him, and if I have forgiven anything, I have forgiven it in the presence of Christ for your sake [7]. Bear with one another and forgive any complaint you may have against someone else, forgiving as the Lord forgave you [8].",
+        "write_ms": 8232.659147,
+        "written_tokens": 155
+      },
+      "said_no_answer": false,
+      "sentences": 7,
+      "sources": [
+        "[1] BSB Matthew 6:12",
+        "[2] BSB Matthew 6:14",
+        "[3] BSB Mark 11:25",
+        "[4] BSB Luke 6:37",
+        "[5] BSB Luke 11:4",
+        "[6] BSB John 20:23",
+        "[7] BSB 2 Corinthians 2:10",
+        "[8] BSB Colossians 3:13"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "ai": {
+        "declined": false,
+        "left_out": [],
+        "misnamed": 0,
+        "quotes_elsewhere": 0,
+        "quotes_nowhere": 0,
+        "strict_kept": 5
+      },
+      "answer": "Worrying can prevent someone from adding an hour to their life [4][7]. Therefore, do not worry about tomorrow because tomorrow will worry about itself; today has enough trouble of its own [5]. A person like a tree planted by the waters does not worry in a year of drought and does not cease to produce fruit [3]. When you are arrested and handed over, do not worry beforehand what to say, but speak whatever you are given at that time, for it will not be you speaking but the Holy Spirit [6]. Make up your mind not to worry beforehand how to defend yourselves [8].",
+      "bad_citations": [],
+      "cited": [
+        4,
+        7,
+        5,
+        3,
+        6,
+        8
+      ],
+      "good": true,
+      "id": "t-anxious",
+      "question": "What does the Bible say about worry?",
+      "run": {
+        "first_token_ms": 9458.413578,
+        "prompt_ms": 9456.590976,
+        "prompt_tokens": 657,
+        "repeated": false,
+        "text": "Worrying can prevent someone from adding an hour to their life [4][7]. Therefore, do not worry about tomorrow because tomorrow will worry about itself; today has enough trouble of its own [5]. A person like a tree planted by the waters does not worry in a year of drought and does not cease to produce fruit [3]. When you are arrested and handed over, do not worry beforehand what to say, but speak whatever you are given at that time, for it will not be you speaking but the Holy Spirit [6]. Make up your mind not to worry beforehand how to defend yourselves [8].",
+        "write_ms": 7614.133293,
+        "written_tokens": 125
+      },
+      "said_no_answer": false,
+      "sentences": 5,
+      "sources": [
+        "[1] BSB 1 Samuel 9:5",
+        "[2] BSB 1 Samuel 10:2",
+        "[3] BSB Jeremiah 17:8",
+        "[4] BSB Matthew 6:27",
+        "[5] BSB Matthew 6:34",
+        "[6] BSB Mark 13:11",
+        "[7] BSB Luke 12:25",
+        "[8] BSB Luke 21:14"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "ai": {
+        "declined": false,
+        "left_out": [],
+        "misnamed": 0,
+        "quotes_elsewhere": 0,
+        "quotes_nowhere": 0,
+        "strict_kept": 8
+      },
+      "answer": "Prayer is the offering of the emotions and desires of the soul to God in the name and through the mediation of our Lord and Savior Jesus Christ [9]. God has delighted in the prayers of his saints in all ages [9]. Some forms of prayer include evening and morning sacrifices offered every day, accompanied by prayers from priests and Levites in the holy edifice [9]. Social, family, and secret prayer were habitual with Bible saints, as well as brief ejaculations in ordinary business [9]. There is no uniform posture in prayer enjoined in the Bible, with practices including standing with hands outspread, bowing the head, kneeling, and prostration on the ground [9]. God will turn toward the prayer of the destitute and will not despise their prayer [4]. When you spread out your hands in prayer, God will hide His eyes from you, and if you multiply your prayers, He will not listen [5]. Many will give thanks on our behalf for the favor shown us in answer to their prayers [7].",
+      "bad_citations": [],
+      "cited": [
+        9,
+        4,
+        5,
+        7
+      ],
+      "good": true,
+      "id": "t-prayer",
+      "question": "What does the Bible teach about prayer?",
+      "run": {
+        "first_token_ms": 13293.898038,
+        "prompt_ms": 13292.025603999999,
+        "prompt_tokens": 871,
+        "repeated": false,
+        "text": "Prayer is the offering of the emotions and desires of the soul to God in the name and through the mediation of our Lord and Savior Jesus Christ [9]. God has delighted in the prayers of his saints in all ages [9]. Some forms of prayer include evening and morning sacrifices offered every day, accompanied by prayers from priests and Levites in the holy edifice [9]. Social, family, and secret prayer were habitual with Bible saints, as well as brief ejaculations in ordinary business [9]. There is no uniform posture in prayer enjoined in the Bible, with practices including standing with hands outspread, bowing the head, kneeling, and prostration on the ground [9]. God will turn toward the prayer of the destitute and will not despise their prayer [4]. When you spread out your hands in prayer, God will hide His eyes from you, and if you multiply your prayers, He will not listen [5]. Many will give thanks on our behalf for the favor shown us in answer to their prayers [7].",
+        "write_ms": 12136.217422,
+        "written_tokens": 205
+      },
+      "said_no_answer": false,
+      "sentences": 8,
+      "sources": [
+        "[1] BSB 1 Kings 8:28",
+        "[2] BSB 2 Chronicles 6:19",
+        "[3] BSB Psalms 17:1",
+        "[4] BSB Psalms 102:17",
+        "[5] BSB Isaiah 1:15",
+        "[6] BSB Isaiah 56:7",
+        "[7] BSB 2 Corinthians 1:11",
+        "[8] BSB Ephesians 6:18",
+        "[9] AmTract PRAYER"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "ai": {
+        "declined": false,
+        "left_out": [],
+        "misnamed": 0,
+        "quotes_elsewhere": 0,
+        "quotes_nowhere": 0,
+        "strict_kept": 7
+      },
+      "answer": "Riches and honor are with the one who is with the one who has righteousness, enduring wealth, and righteousness [4]. Asher's food will be rich, and he shall provide royal delicacies [2]. Both low and high, rich and poor alike are included in this [3]. If their trespass means riches for the world and their failure means riches for the Gentiles, how much greater riches will their fullness bring [5]. Though Christ was rich, He became poor for your sake so that you through His poverty might become rich [6]. Instruct those who are rich in the present age not to be conceited and not to put their hope in the uncertainty of wealth, but in God, who richly provides all things for us to enjoy [7]. Your riches have rotted and moths have eaten your clothes [8].",
+      "bad_citations": [],
+      "cited": [
+        4,
+        2,
+        3,
+        5,
+        6,
+        7,
+        8
+      ],
+      "good": true,
+      "id": "t-money",
+      "question": "What does the Bible say about riches?",
+      "run": {
+        "first_token_ms": 7774.241004,
+        "prompt_ms": 7772.368499,
+        "prompt_tokens": 554,
+        "repeated": false,
+        "text": "Riches and honor are with the one who is with the one who has righteousness, enduring wealth, and righteousness [4]. Asher's food will be rich, and he shall provide royal delicacies [2]. Both low and high, rich and poor alike are included in this [3]. If their trespass means riches for the world and their failure means riches for the Gentiles, how much greater riches will their fullness bring [5]. Though Christ was rich, He became poor for your sake so that you through His poverty might become rich [6]. Instruct those who are rich in the present age not to be conceited and not to put their hope in the uncertainty of wealth, but in God, who richly provides all things for us to enjoy [7]. Your riches have rotted and moths have eaten your clothes [8].",
+        "write_ms": 9402.965309000001,
+        "written_tokens": 166
+      },
+      "said_no_answer": false,
+      "sentences": 7,
+      "sources": [
+        "[1] BSB Genesis 26:13",
+        "[2] BSB Genesis 49:20",
+        "[3] BSB Psalms 49:2",
+        "[4] BSB Proverbs 8:18",
+        "[5] BSB Romans 11:12",
+        "[6] BSB 2 Corinthians 8:9",
+        "[7] BSB 1 Timothy 6:17",
+        "[8] BSB James 5:2"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "ai": {
+        "declined": false,
+        "left_out": [],
+        "misnamed": 0,
+        "quotes_elsewhere": 0,
+        "quotes_nowhere": 0,
+        "strict_kept": 8
+      },
+      "answer": "The Bible mentions the resurrection of the dead in relation to what God said to people [1]. Some people were greatly disturbed when they were teaching and proclaiming the resurrection of the dead in Jesus [2]. If it is preached that Christ has been raised from the dead, then some should not say there is no resurrection of the dead [3]. If there is no resurrection of the dead, then Christ has not been raised [4]. Some are said to attain to the resurrection from the dead [5]. The resurrection of the dead is mentioned in instruction about baptisms, the laying on of hands, the resurrection of the dead, and eternal judgment [6]. Women received back their dead, raised to life again, and others were tortured to gain a better resurrection [7]. The rest of the dead did not come back to life until the thousand years were complete, which is described as the first resurrection [8].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "good": true,
+      "id": "t-resurrection",
+      "question": "What does the Bible say about the resurrection of the dead?",
+      "run": {
+        "first_token_ms": 15137.171515,
+        "prompt_ms": 15135.408035999999,
+        "prompt_tokens": 1087,
+        "repeated": false,
+        "text": "The Bible mentions the resurrection of the dead in relation to what God said to people [1]. Some people were greatly disturbed when they were teaching and proclaiming the resurrection of the dead in Jesus [2]. If it is preached that Christ has been raised from the dead, then some should not say there is no resurrection of the dead [3]. If there is no resurrection of the dead, then Christ has not been raised [4]. Some are said to attain to the resurrection from the dead [5]. The resurrection of the dead is mentioned in instruction about baptisms, the laying on of hands, the resurrection of the dead, and eternal judgment [6]. Women received back their dead, raised to life again, and others were tortured to gain a better resurrection [7]. The rest of the dead did not come back to life until the thousand years were complete, which is described as the first resurrection [8].",
+        "write_ms": 10769.998921999999,
+        "written_tokens": 183
+      },
+      "said_no_answer": false,
+      "sentences": 8,
+      "sources": [
+        "[1] BSB Matthew 22:31",
+        "[2] BSB Acts 4:2",
+        "[3] BSB 1 Corinthians 15:12",
+        "[4] BSB 1 Corinthians 15:13",
+        "[5] BSB Philippians 3:11",
+        "[6] BSB Hebrews 6:2",
+        "[7] BSB Hebrews 11:35",
+        "[8] BSB Revelation 20:5",
+        "[9] ISBE RESURRECTION",
+        "[10] ISBE DEAD"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "ai": {
+        "declined": false,
+        "left_out": [],
+        "misnamed": 0,
+        "quotes_elsewhere": 0,
+        "quotes_nowhere": 0,
+        "strict_kept": 5
+      },
+      "answer": "Grace is favor and mercy [9]. Divine grace is the free and undeserved love and favor of God towards man as a sinner, especially as exhibited in the plan of redemption through Jesus Christ [9]. It is only by the free grace of God that we embrace the offers of mercy and appropriate to ourselves the blessings graciously purchased by redeeming blood [9]. The \"grace of God\" is spontaneous, unmerited, self-directed, and almighty, and is the source of the whole scheme of redemption [9]. In Ga 5:4, \"grace\" means God’s plan of salvation by his mercy, not by our works [9].",
+      "bad_citations": [],
+      "cited": [
+        9
+      ],
+      "good": false,
+      "id": "t-grace",
+      "question": "What is grace?",
+      "run": {
+        "first_token_ms": 12090.077263,
+        "prompt_ms": 12087.872307,
+        "prompt_tokens": 834,
+        "repeated": false,
+        "text": "Grace is favor and mercy [9]. Divine grace is the free and undeserved love and favor of God towards man as a sinner, especially as exhibited in the plan of redemption through Jesus Christ [9]. It is only by the free grace of God that we embrace the offers of mercy and appropriate to ourselves the blessings graciously purchased by redeeming blood [9]. The \"grace of God\" is spontaneous, unmerited, self-directed, and almighty, and is the source of the whole scheme of redemption [9]. In Ga 5:4, \"grace\" means God’s plan of salvation by his mercy, not by our works [9].",
+        "write_ms": 7714.4074,
+        "written_tokens": 133
+      },
+      "said_no_answer": false,
+      "sentences": 5,
+      "sources": [
+        "[1] BSB Zechariah 4:7",
+        "[2] BSB John 1:16",
+        "[3] BSB Romans 5:15",
+        "[4] BSB Romans 11:6",
+        "[5] BSB 1 Corinthians 15:10",
+        "[6] BSB Hebrews 4:16",
+        "[7] BSB Hebrews 13:25",
+        "[8] BSB James 4:6",
+        "[9] AmTract GRACE"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    }
+  ],
+  "summary": {
+    "bad_citations": 0,
+    "budget": 3000,
+    "good": 5,
+    "load_s": 1.228508915,
+    "mean_first_word_s": 10.627040146499999,
+    "mean_prompt_tokens": 764.1666666666666,
+    "mean_read_per_s": 73.99662729592625,
+    "mean_write_per_s": 17.337000023820753,
+    "model": "gemma-4-E2B-it-Q4_K_M.gguf",
+    "peak_mb": 4343.68359375,
+    "questions": 6,
+    "repeated": 0,
+    "sentences": 40,
+    "server": null,
+    "thinking_leaked": 0,
+    "threads": 8,
+    "uncited_sentences": 0,
+    "version": 3,
+    "words": false
+  }
+}

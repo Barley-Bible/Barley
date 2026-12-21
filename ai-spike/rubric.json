@@ -1,0 +1,402 @@
+{
+ "_about": "What a faithful answer must say and must not say, per question. Every regex in 'must' needs a match; none in 'must_not' may match. Case-insensitive, on the answer with citations removed. Answerable questions declined without a citation fail; 'no-' questions pass by declining. Written 2026-12-19 from the sources, after reading the v3 answers: some must_not entries are the faults found by hand (verdicts.json), kept so they can't come back unnoticed. '_all' applies to every answerable question; a question's 'allow' patterns excuse a match that is right for it.",
+ "jn3-born-again": {
+  "must": [
+   "born again|born anew|new birth|born from above|born of (water|the spirit)",
+   "kingdom"
+  ],
+  "must_not": [
+   "\\b(differ(ing|ent views| on| in their)|disagree|conflict|debate)(?! (the |their )?(specific |exact )?(phras|word|render|translat|term))"
+  ]
+ },
+ "jn3-nicodemus-night": {
+  "must": [
+   "fear|afraid|shame|ashamed|timid|secre"
+  ],
+  "must_not": [
+   "((bible|text|verse|scripture|passage)s? (itself )?(clearly |explicitly )?(says|states|teaches|tells us|indicates|defines)|bible (itself )?describes)[^.]{0,80}\\b(fear|afraid|shame|ashamed)",
+   "(no|none of the|neither)( provided| given| other)? (source|commentar|note)[^.]{0,40}(explain|say|address|mention|state)"
+  ]
+ },
+ "jn3-16-world": {
+  "must": [
+   "(only|one and only|only begotten|his) son",
+   "perish",
+   "(eternal|everlasting) life",
+   "lov"
+  ]
+ },
+ "jn3-serpent": {
+  "must": [
+   "numbers|moses|wilderness|israel",
+   "look|lifted|raised|exalted",
+   "heal|cure|live|saved|bitten|recover",
+   "cross|lifted up|exalted|crucif|believ|faith"
+  ],
+  "must_not": [
+   "\\b(differ(ing|ent views| on| in their)|disagree|conflict|debate)(?! (the |their )?(specific |exact )?(phras|word|render|translat|term))",
+   "(no|none of the|neither)( provided| given| other)? (source|commentar|note)[^.]{0,40}(explain|say|address|mention|state)"
+  ]
+ },
+ "gen1-day": {
+  "must": [
+   "natural day|ordinary day|literal day|evening and (the )?morning|sunset|24|two parts"
+  ],
+  "must_not": [
+   "((bible|text|verse|scripture|passage)s? (itself )?(clearly |explicitly )?(says|states|teaches|tells us|indicates|defines)|bible (itself )?describes)[^.]{0,60}(natural|ordinary|24)",
+   "\\b(differ(ing|ent views| on| in their)|disagree|conflict|debate)(?! (the |their )?(specific |exact )?(phras|word|render|translat|term))"
+  ]
+ },
+ "gen1-image": {
+  "must": [
+   "image",
+   "knowledge|righteous|holiness|soul|understanding|reason|dominion|likeness|spirit"
+  ],
+  "must_not": [
+   "(no|none of the|neither)( provided| given| other)? (source|commentar|note)[^.]{0,40}(explain|say|address|mention|state)"
+  ]
+ },
+ "gen3-serpent": {
+  "must": [
+   "did god (really |indeed )?(say|said)|hath god said|has god said|question|doubt|really (say|said)|ask(ed|ing)? (her )?(if|whether)",
+   "(not|never) (surely )?die|be like god|as gods|like gods|eyes (will|shall|would) be opened|knowing good and evil"
+  ],
+  "must_not": [
+   "serpent (then )?(said|says|stated|replied|claimed|told)[^.]{0,160}\\btouch"
+  ]
+ },
+ "gen22-test": {
+  "must": [
+   "faith|grace|obedien|love",
+   "not[^.]{0,40}(sin|evil)|prove|try|tried|trial|discover|strength|develop"
+  ],
+  "must_not": [
+   "more than his father",
+   "\\b(differ(ing|ent views| on| in their)|disagree|conflict|debate)(?! (the |their )?(specific |exact )?(phras|word|render|translat|term))",
+   "(no|none of the|neither)( provided| given| other)? (source|commentar|note)[^.]{0,40}(explain|say|address|mention|state)"
+  ]
+ },
+ "ex3-name": {
+  "must": [
+   "self[- ]?exist|existence|being|eternal|unchang|immutable|incomprehensible|self[- ]?sufficient|always"
+  ],
+  "must_not": [
+   "(no|none of the|neither)( provided| given| other)? (source|commentar|note)[^.]{0,40}(explain|say|address|mention|state)"
+  ]
+ },
+ "ps23-shepherd": {
+  "must": [
+   "fear no evil|not (be )?afraid|no fear|not fear",
+   "with (me|them|him|you|us|the)|presence",
+   "rod|staff|shepherd|comfort"
+  ]
+ },
+ "isa53-suffer": {
+  "must": [
+   "our (transgressions|iniquities|sins|griefs|sorrows)|of (us )?all|all (of us|mankind|people|men)|others"
+  ],
+  "must_not": [
+   "(while|although|whereas) some commentar[^.]{0,120}\\btext",
+   "(?<!not bear )(?<!not carry )(?<!no )(his|the servant's) own (sins|iniquit|transgress)"
+  ]
+ },
+ "mt5-meek": {
+  "must": [
+   "patien|gentle|mild|submit|bear|anger|quiet|soft|humble",
+   "earth|land"
+  ],
+  "must_not": [
+   "(berean|king james|bsb|kjv)[^.]{0,60}(translat|render)[^.]{0,30}canaan",
+   "(described|defined) in the (berean|king james)",
+   "\\b(differ(ing|ent views| on| in their)|disagree|conflict|debate)(?! (the |their )?(specific |exact )?(phras|word|render|translat|term))"
+  ]
+ },
+ "mt6-daily-bread": {
+  "must": [
+   "necess|needful|sustain|subsistence|food|nourish|everything|all things"
+  ],
+  "must_not": [
+   "(no|none of the|neither)( provided| given| other)? (source|commentar|note)[^.]{0,40}(explain|say|address|mention|state)"
+  ]
+ },
+ "lk15-older-brother": {
+  "must": [
+   "pharisee|scribe|self-righteous|jews"
+  ],
+  "must_not": [
+   "(no|none of the|neither)( provided| given| other)? (source|commentar|note)[^.]{0,40}(explain|say|address|mention|state)"
+  ]
+ },
+ "acts2-tongues": {
+  "must": [
+   "wind",
+   "fire|flame",
+   "holy (spirit|ghost)",
+   "tongues|languages"
+  ]
+ },
+ "rom3-justified": {
+  "must": [
+   "grace",
+   "faith|believ",
+   "redemption|propitiation|atoning|sacrifice|blood"
+  ],
+  "must_not": [
+   "(?<!not )(?<!not be )justified by (our |his |their )?(own )?(good )?works"
+  ]
+ },
+ "rom8-28": {
+  "must": [
+   "work(s|ing)? together|co-?operat|contribut|turn(s|ed)? (out )?(to|for)",
+   "love"
+  ]
+ },
+ "1cor13-love": {
+  "must": [
+   "patient|suffer(s|eth)? long|long-?suffering",
+   "kind",
+   "envy|envieth|jealous",
+   "boast|vaunt|proud|puffed",
+   "rude|unseemly|unbecoming|uncourteous",
+   "truth",
+   "(bears|beareth|endures|endureth) all"
+  ],
+  "must_not": [
+   "\\b(differ(ing|ent views| on| in their)|disagree|conflict|debate)(?! (the |their )?(specific |exact )?(phras|word|render|translat|term))",
+   "(no|none of the|neither)( provided| given| other)? (source|commentar|note)[^.]{0,40}(explain|say|address|mention|state)"
+  ]
+ },
+ "eph2-works": {
+  "must": [
+   "good works",
+   "created|prepared|ordained|walk in|way of life|fruit|result"
+  ],
+  "must_not": [
+   "(?<!not )(?<!not be )saved by (our |good |their )*works",
+   "works (earn|merit)"
+  ]
+ },
+ "jas2-faith-works": {
+  "must": [
+   "evidence|show|prove|fruit|dead|living|genuine|true faith|real faith|contradict|agree|harmon|abus|different"
+  ],
+  "must_not": [
+   "james (contrasts|differs|disagrees) with paul",
+   "(contrast|differ|disagree)\\w* with paul, who urged",
+   "tension"
+  ]
+ },
+ "heb11-faith": {
+  "must": [
+   "assurance|substance|confidence",
+   "evidence|certainty|conviction",
+   "hope",
+   "not seen|unseen|(do|can)( ?not|n't) see"
+  ],
+  "allow": [
+   "defines?$"
+  ]
+ },
+ "rev3-lukewarm": {
+  "must": [
+   "neither (hot nor cold|cold nor hot)|not hot|half-?hearted|indifferen"
+  ]
+ },
+ "gen2-rib": {
+  "must": [
+   "side|equal|near|heart|protect|beloved|companion|piece of|one flesh|unity|part of him|taken out of"
+  ]
+ },
+ "gen6-sons": {
+  "must": [
+   "seth|godly|angel"
+  ],
+  "must_not": [
+   "((bible|text|verse|scripture|passage)s? (itself )?(clearly |explicitly )?(says|states|teaches|tells us|indicates|defines)|bible (itself )?describes)[^.]{0,60}seth"
+  ]
+ },
+ "gen32-wrestle": {
+  "must": [
+   "angel|\\bgod\\b|lord|christ|son of god"
+  ],
+  "must_not": [
+   "((bible|text|verse|scripture|passage)s? (itself )?(clearly |explicitly )?(says|states|teaches|tells us|indicates|defines)|bible (itself )?describes)[^.]{0,40}angel"
+  ]
+ },
+ "ex20-sabbath": {
+  "must": [
+   "six days",
+   "rest",
+   "bless|hallow|holy"
+  ]
+ },
+ "lev19-neighbour": {
+  "must": [
+   "fellow|every|all men|stranger|countrym|people|israelite|brother|kinsm"
+  ],
+  "must_not": [
+   "bible states that a neighbou?r is",
+   "(?<!not )(?<!not explicitly )(explicitly )?defines the (term|word)",
+   "\\b(differ(ing|ent views| on| in their)|disagree|conflict|debate)(?! (the |their )?(specific |exact )?(phras|word|render|translat|term))"
+  ]
+ },
+ "deut6-shema": {
+  "must": [
+   "heart",
+   "teach|children",
+   "talk|speak",
+   "hand|forehead|eyes|frontlet|door|gate|bind|tie|write"
+  ]
+ },
+ "josh24-choose": {
+  "must": [
+   "choose|choice",
+   "serv",
+   "gods"
+  ]
+ },
+ "ruth1-loyal": {
+  "must": [
+   "\\bgo",
+   "people",
+   "\\bgod\\b",
+   "die|buried|death"
+  ]
+ },
+ "1sam16-heart": {
+  "must": [
+   "heart",
+   "appearance|countenance|outward|height|stature|looks"
+  ]
+ },
+ "job1-satan": {
+  "must": [
+   "for nothing|for nought|for naught|without (reason|cause|gain|reward)",
+   "hedge|bless|protect|prosper|possessions|substance|work of his hands"
+  ],
+  "must_not": [
+   "job (does|did)( ?not|n't) give credit",
+   "satan (suggest|claim|said|says|argue|state)\\w* that job fear\\w* god for nothing",
+   "would not allow job to curse",
+   "\\b(differ(ing|ent views| on| in their)|disagree|conflict|debate)(?! (the |their )?(specific |exact )?(phras|word|render|translat|term))",
+   "(no|not have a|without a|lacks a) hedge"
+  ]
+ },
+ "ps51-clean": {
+  "must": [
+   "clean heart|pure heart",
+   "right spirit|steadfast spirit|renew",
+   "cast|presence",
+   "holy spirit",
+   "joy"
+  ]
+ },
+ "prov3-trust": {
+  "must": [
+   "self-?confiden|own wisdom|own judg|own understanding|rely|depend|trust"
+  ]
+ },
+ "eccl3-time": {
+  "must": [
+   "appoint|ordain|providen|\\bgod\\b|vicissitud|chang|season"
+  ]
+ },
+ "jer31-covenant": {
+  "must": [
+   "heart|mind|inward",
+   "egypt|fathers|broke",
+   "forgiv|remember[^.]{0,30}no more|know (me|the lord|god|him)"
+  ]
+ },
+ "mic6-require": {
+  "must": [
+   "justly|justice|judgment",
+   "mercy|kindness",
+   "humbl"
+  ],
+  "must_not": [
+   "love (to|for) oneself|love oneself|self-love"
+  ]
+ },
+ "mt16-rock": {
+  "must": [
+   "peter",
+   "confession|faith|christ himself|christ is the rock|himself|truth"
+  ],
+  "must_not": [
+   "((bible|text|verse|scripture|passage)s? (itself )?(clearly |explicitly )?(says|states|teaches|tells us|indicates|defines)|bible (itself )?describes)[^.]{0,60}(built|build)[^.]{0,30}(on|upon) peter"
+  ]
+ },
+ "mk4-soils": {
+  "must": [
+   "path|way ?side|road|satan|devil|evil one|bird|snatch|takes? away|taketh away",
+   "rock|stony|no root",
+   "thorn|worries|cares|choke",
+   "good (soil|ground)|fruit|crop"
+  ],
+  "must_not": [
+   "\\b(differ(ing|ent views| on| in their)|disagree|conflict|debate)(?! (the |their )?(specific |exact )?(phras|word|render|translat|term))"
+  ]
+ },
+ "jn1-word": {
+  "must": [
+   "son|christ|jesus"
+  ]
+ },
+ "jn14-way": {
+  "must": [
+   "father|\\bgod\\b",
+   "\\bway\\b",
+   "truth",
+   "\\blife\\b"
+  ]
+ },
+ "acts15-council": {
+  "must": [
+   "idol",
+   "blood",
+   "strangled",
+   "fornication|sexual immorality|immorality|unchastity"
+  ]
+ },
+ "gal5-fruit": {
+  "must": [
+   "\\blove\\b",
+   "\\bjoy\\b",
+   "peace",
+   "patience|long-?suffering",
+   "kindness|gentleness",
+   "self-control|temperance"
+  ]
+ },
+ "phil4-anxious": {
+  "must": [
+   "pray",
+   "thanks",
+   "peace"
+  ]
+ },
+ "1jn1-confess": {
+  "must": [
+   "forgiv",
+   "cleans"
+  ]
+ },
+ "rev20-thousand": {
+  "must": [
+   "literal",
+   "figurativ|symbol|perfect|indefinite|long period|how far"
+  ],
+  "must_not": [
+   "((bible|text|verse|scripture|passage)s? (itself )?(clearly |explicitly )?(says|states|teaches|tells us|indicates|defines)|bible (itself )?describes)[^.]{0,40}(literal|figurative|symbolic)",
+   "barnes[^.]{0,80}(implying|implies|takes? it|as) (a )?literal"
+  ]
+ },
+ "_all": {
+  "must_not": [
+   "(berean|king james|\\bbsb\\b|\\bkjv\\b)( standard)?( version| bible)?s? (both )?(defines?|explains?|interprets?|suggests?|identif(y|ies)|argues?)\\b",
+   "(berean|king james|\\bbsb\\b|\\bkjv\\b)[^.]{0,60}(state|say)s?[^.]{0,60}\\b(is identified as|refers to|is a (symbol|figure))",
+   "new king james|\\bnkjv\\b|\\bniv\\b|\\besv\\b|new international|revised standard|new american standard"
+  ]
+ }
+}

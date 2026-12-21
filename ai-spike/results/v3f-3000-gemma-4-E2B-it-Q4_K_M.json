@@ -1,0 +1,958 @@
+{
+  "results": [
+    {
+      "ai": {
+        "declined": false,
+        "left_out": [],
+        "misnamed": 0,
+        "quotes_elsewhere": 0,
+        "quotes_nowhere": 0,
+        "strict_kept": 3
+      },
+      "answer": "The women came to the tomb on the first day of the week, very early in the morning [1][2]. They brought the spices they had prepared when they came to the tomb [1]. Certain others came with them who had not come from Galilee [4].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2,
+        4
+      ],
+      "good": true,
+      "id": "f-lk24",
+      "question": "Who came to the tomb?",
+      "run": {
+        "first_token_ms": 12522.204525,
+        "prompt_ms": 12520.641011,
+        "prompt_tokens": 1219,
+        "repeated": false,
+        "text": "The women came to the tomb on the first day of the week, very early in the morning [1][2]. They brought the spices they had prepared when they came to the tomb [1]. Certain others came with them who had not come from Galilee [4].",
+        "write_ms": 2919.0828180000003,
+        "written_tokens": 55
+      },
+      "said_no_answer": false,
+      "sentences": 3,
+      "sources": [
+        "[1] BSB Luke 24:1-8",
+        "[2] KJV Luke 24:1-8",
+        "[3] JFB Luke 24:5",
+        "[4] Wesley Luke 24:1",
+        "[5] MHCC Luke 24:1-12",
+        "[6] JFB Luke 24:6",
+        "[7] Wesley Luke 24:4",
+        "[8] JFB Luke 24:7"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "ai": {
+        "declined": false,
+        "left_out": [],
+        "misnamed": 0,
+        "quotes_elsewhere": 0,
+        "quotes_nowhere": 0,
+        "strict_kept": 2
+      },
+      "answer": "They were afraid when they found the stone rolled away from the tomb [1][2]. As they were afraid, they bowed down their faces to the earth [2].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2
+      ],
+      "good": true,
+      "id": "f-lk24+",
+      "question": "Why were they afraid?",
+      "run": {
+        "first_token_ms": 16498.108496,
+        "prompt_ms": 16496.345382,
+        "prompt_tokens": 1313,
+        "repeated": false,
+        "text": "They were afraid when they found the stone rolled away from the tomb [1][2]. As they were afraid, they bowed down their faces to the earth [2].",
+        "write_ms": 2028.634776,
+        "written_tokens": 35
+      },
+      "said_no_answer": false,
+      "sentences": 2,
+      "sources": [
+        "[1] BSB Luke 24:1-8",
+        "[2] KJV Luke 24:1-8",
+        "[3] JFB Luke 24:5",
+        "[4] Wesley Luke 24:1",
+        "[5] MHCC Luke 24:1-12",
+        "[6] JFB Luke 24:6",
+        "[7] Wesley Luke 24:4",
+        "[8] JFB Luke 24:7"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "ai": {
+        "declined": false,
+        "left_out": [],
+        "misnamed": 0,
+        "quotes_elsewhere": 0,
+        "quotes_nowhere": 0,
+        "strict_kept": 3
+      },
+      "answer": "Nicodemus came to Jesus by night [1]. He was a man of the Pharisees and a leader of the Jews [1][7]. He came to Jesus because he knew that Jesus was a teacher who came from God [1].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        7
+      ],
+      "good": true,
+      "id": "f-jn3",
+      "question": "Who came to Jesus by night?",
+      "run": {
+        "first_token_ms": 15318.513685,
+        "prompt_ms": 15316.789243000001,
+        "prompt_tokens": 1150,
+        "repeated": false,
+        "text": "Nicodemus came to Jesus by night [1]. He was a man of the Pharisees and a leader of the Jews [1][7]. He came to Jesus because he knew that Jesus was a teacher who came from God [1].",
+        "write_ms": 2817.03941,
+        "written_tokens": 49
+      },
+      "said_no_answer": false,
+      "sentences": 3,
+      "sources": [
+        "[1] BSB John 3:1-8",
+        "[2] KJV John 3:1-8",
+        "[3] BARNES John 3:2",
+        "[4] JFB John 3:1-2",
+        "[5] Wesley John 3:2",
+        "[6] MHCC John 3:1-8",
+        "[7] BARNES John 3:1"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "ai": {
+        "declined": false,
+        "left_out": [],
+        "misnamed": 0,
+        "quotes_elsewhere": 0,
+        "quotes_nowhere": 0,
+        "strict_kept": 3
+      },
+      "answer": "Nicodemus came in the night because he was afraid or ashamed to be seen with Christ [6]. The design of his coming seems to have been to inquire more fully of Jesus what the doctrine he came to teach was [3]. The same came by night through shame [5].",
+      "bad_citations": [],
+      "cited": [
+        6,
+        3,
+        5
+      ],
+      "good": true,
+      "id": "f-jn3+",
+      "question": "Why did he come at night?",
+      "run": {
+        "first_token_ms": 17045.653374,
+        "prompt_ms": 17043.788425,
+        "prompt_tokens": 1249,
+        "repeated": false,
+        "text": "Nicodemus came in the night because he was afraid or ashamed to be seen with Christ [6]. The design of his coming seems to have been to inquire more fully of Jesus what the doctrine he came to teach was [3]. The same came by night through shame [5].",
+        "write_ms": 3372.880626,
+        "written_tokens": 58
+      },
+      "said_no_answer": false,
+      "sentences": 3,
+      "sources": [
+        "[1] BSB John 3:1-8",
+        "[2] KJV John 3:1-8",
+        "[3] BARNES John 3:2",
+        "[4] JFB John 3:1-2",
+        "[5] Wesley John 3:2",
+        "[6] MHCC John 3:1-8",
+        "[7] BARNES John 3:1"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "ai": {
+        "declined": false,
+        "left_out": [],
+        "misnamed": 0,
+        "quotes_elsewhere": 0,
+        "quotes_nowhere": 0,
+        "strict_kept": 5
+      },
+      "answer": "God told Abraham to take his son Isaac and go to the land of Moriah to offer him there as a burnt offering on one of the mountains which God would show him [1][2]. Abraham was to get thee into the land of Moriah and offer him there for a burnt offering upon one of the mountains which God would tell him of [2]. Abraham built an altar there and bound his son Isaac and laid him on the altar upon the wood [1][2]. Abraham offered a ram in place of his son as a burnt offering [1][2]. Abraham called that place The LORD Will Provide [1] and called the name of that place Jehovah-jireh [2].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2
+      ],
+      "good": true,
+      "id": "f-gen22",
+      "question": "What did God tell Abraham to do?",
+      "run": {
+        "first_token_ms": 18597.952923,
+        "prompt_ms": 18596.028303,
+        "prompt_tokens": 1313,
+        "repeated": false,
+        "text": "God told Abraham to take his son Isaac and go to the land of Moriah to offer him there as a burnt offering on one of the mountains which God would show him [1][2]. Abraham was to get thee into the land of Moriah and offer him there for a burnt offering upon one of the mountains which God would tell him of [2]. Abraham built an altar there and bound his son Isaac and laid him on the altar upon the wood [1][2]. Abraham offered a ram in place of his son as a burnt offering [1][2]. Abraham called that place The LORD Will Provide [1] and called the name of that place Jehovah-jireh [2].",
+        "write_ms": 8158.441839,
+        "written_tokens": 141
+      },
+      "said_no_answer": false,
+      "sentences": 5,
+      "sources": [
+        "[1] BSB Genesis 22:1-14",
+        "[2] KJV Genesis 22:1-14"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "ai": {
+        "declined": false,
+        "left_out": [],
+        "misnamed": 0,
+        "quotes_elsewhere": 0,
+        "quotes_nowhere": 0,
+        "strict_kept": 1
+      },
+      "answer": "Abraham called that place The LORD Will Provide [1] and called the name of that place Jehovah-jireh [2].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2
+      ],
+      "good": true,
+      "id": "f-gen22+",
+      "question": "What did he call the place afterwards?",
+      "run": {
+        "first_token_ms": 20895.903367,
+        "prompt_ms": 20894.336035,
+        "prompt_tokens": 1496,
+        "repeated": false,
+        "text": "Abraham called that place The LORD Will Provide [1] and called the name of that place Jehovah-jireh [2].",
+        "write_ms": 1479.2657769999998,
+        "written_tokens": 27
+      },
+      "said_no_answer": false,
+      "sentences": 1,
+      "sources": [
+        "[1] BSB Genesis 22:1-14",
+        "[2] KJV Genesis 22:1-14"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "ai": {
+        "declined": false,
+        "left_out": [],
+        "misnamed": 0,
+        "quotes_elsewhere": 0,
+        "quotes_nowhere": 0,
+        "strict_kept": 2
+      },
+      "answer": "The seed in this parable is the word [1][2]. The seed is the word of God [4].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2,
+        4
+      ],
+      "good": true,
+      "id": "f-mk4",
+      "question": "What is the seed in this parable?",
+      "run": {
+        "first_token_ms": 16367.413539000001,
+        "prompt_ms": 16365.690916999998,
+        "prompt_tokens": 1181,
+        "repeated": false,
+        "text": "The seed in this parable is the word [1][2]. The seed is the word of God [4].",
+        "write_ms": 1353.872058,
+        "written_tokens": 24
+      },
+      "said_no_answer": false,
+      "sentences": 2,
+      "sources": [
+        "[1] BSB Mark 4:13-20",
+        "[2] KJV Mark 4:13-20",
+        "[3] BARNES Mark 4:13",
+        "[4] JFB Mark 4:14",
+        "[5] Wesley Mark 4:13",
+        "[6] MHCC Mark 4:1-20",
+        "[7] BARNES Mark 4:14",
+        "[8] JFB Mark 4:20"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "ai": {
+        "declined": false,
+        "left_out": [],
+        "misnamed": 0,
+        "quotes_elsewhere": 0,
+        "quotes_nowhere": 0,
+        "strict_kept": 3
+      },
+      "answer": "Some are like the seeds sown on rocky ground; they hear the word and at once receive it with joy [1][2]. They have no root in themselves and remain for only a season [1][2]. When trouble or persecution comes because of the word, they quickly fall away [1][2].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2
+      ],
+      "good": true,
+      "id": "f-mk4+",
+      "question": "What happens to it on rocky ground?",
+      "run": {
+        "first_token_ms": 16705.265397000003,
+        "prompt_ms": 16703.290963,
+        "prompt_tokens": 1240,
+        "repeated": false,
+        "text": "Some are like the seeds sown on rocky ground; they hear the word and at once receive it with joy [1][2]. They have no root in themselves and remain for only a season [1][2]. When trouble or persecution comes because of the word, they quickly fall away [1][2].",
+        "write_ms": 3657.0998550000004,
+        "written_tokens": 63
+      },
+      "said_no_answer": false,
+      "sentences": 3,
+      "sources": [
+        "[1] BSB Mark 4:13-20",
+        "[2] KJV Mark 4:13-20",
+        "[3] BARNES Mark 4:13",
+        "[4] JFB Mark 4:14",
+        "[5] Wesley Mark 4:13",
+        "[6] MHCC Mark 4:1-20",
+        "[7] BARNES Mark 4:14",
+        "[8] JFB Mark 4:20"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "ai": {
+        "declined": false,
+        "left_out": [],
+        "misnamed": 0,
+        "quotes_elsewhere": 0,
+        "quotes_nowhere": 0,
+        "strict_kept": 2
+      },
+      "answer": "The younger son asked his father for his share of the estate [1]. The younger son said to his father, \"Father, give me the portion of goods that falleth to me\" [2].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2
+      ],
+      "good": true,
+      "id": "f-lk15",
+      "question": "What did the younger son ask his father for?",
+      "run": {
+        "first_token_ms": 15636.476122,
+        "prompt_ms": 15634.762574,
+        "prompt_tokens": 1117,
+        "repeated": false,
+        "text": "The younger son asked his father for his share of the estate [1]. The younger son said to his father, \"Father, give me the portion of goods that falleth to me\" [2].",
+        "write_ms": 2453.2479240000002,
+        "written_tokens": 42
+      },
+      "said_no_answer": false,
+      "sentences": 2,
+      "sources": [
+        "[1] BSB Luke 15:11-24",
+        "[2] KJV Luke 15:11-24"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "ai": {
+        "declined": false,
+        "left_out": [],
+        "misnamed": 0,
+        "quotes_elsewhere": 0,
+        "quotes_nowhere": 0,
+        "strict_kept": 2
+      },
+      "answer": "The father was filled with compassion when he saw his son [1]. He ran to his son, embraced him, and kissed him [1].",
+      "bad_citations": [],
+      "cited": [
+        1
+      ],
+      "good": true,
+      "id": "f-lk15+",
+      "question": "How did the father respond when he came back?",
+      "run": {
+        "first_token_ms": 16429.068469,
+        "prompt_ms": 16427.237938000002,
+        "prompt_tokens": 1203,
+        "repeated": false,
+        "text": "The father was filled with compassion when he saw his son [1]. He ran to his son, embraced him, and kissed him [1].",
+        "write_ms": 1695.04173,
+        "written_tokens": 30
+      },
+      "said_no_answer": false,
+      "sentences": 2,
+      "sources": [
+        "[1] BSB Luke 15:11-24",
+        "[2] KJV Luke 15:11-24"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "ai": {
+        "declined": false,
+        "left_out": [],
+        "misnamed": 0,
+        "quotes_elsewhere": 0,
+        "quotes_nowhere": 0,
+        "strict_kept": 2
+      },
+      "answer": "The angel of the LORD appeared to Moses in a blazing fire from within a bush [1]. The bush was ablaze with fire but was not consumed [1][2].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2
+      ],
+      "good": true,
+      "id": "f-ex3",
+      "question": "Where did God appear to Moses?",
+      "run": {
+        "first_token_ms": 21539.900034,
+        "prompt_ms": 21538.04606,
+        "prompt_tokens": 1540,
+        "repeated": false,
+        "text": "The angel of the LORD appeared to Moses in a blazing fire from within a bush [1]. The bush was ablaze with fire but was not consumed [1][2].",
+        "write_ms": 1991.951553,
+        "written_tokens": 35
+      },
+      "said_no_answer": false,
+      "sentences": 2,
+      "sources": [
+        "[1] BSB Exodus 3:1-15",
+        "[2] KJV Exodus 3:1-15"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "ai": {
+        "declined": false,
+        "left_out": [],
+        "misnamed": 0,
+        "quotes_elsewhere": 1,
+        "quotes_nowhere": 0,
+        "strict_kept": 2
+      },
+      "answer": "God told Moses to tell the Israelites that the LORD, the God of their fathers, the God of Abraham, the God of Isaac, and the God of Jacob, has sent him to them [1][2]. God also told Moses to say that \"I AM has sent me to you\" [2]. This is God's name forever and this is how he is to be remembered in every generation [1][2].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2
+      ],
+      "good": true,
+      "id": "f-ex3+",
+      "question": "What name did he tell Moses to give the Israelites?",
+      "run": {
+        "first_token_ms": 22680.998231,
+        "prompt_ms": 22679.120867,
+        "prompt_tokens": 1620,
+        "repeated": false,
+        "text": "God told Moses to tell the Israelites that the LORD, the God of their fathers, the God of Abraham, the God of Isaac, and the God of Jacob, has sent him to them [1][2]. God also told Moses to say that \"I AM has sent me to you\" [2]. This is God's name forever and this is how he is to be remembered in every generation [1][2].",
+        "write_ms": 4984.462845,
+        "written_tokens": 87
+      },
+      "said_no_answer": false,
+      "sentences": 3,
+      "sources": [
+        "[1] BSB Exodus 3:1-15",
+        "[2] KJV Exodus 3:1-15"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "ai": {
+        "declined": false,
+        "left_out": [],
+        "misnamed": 0,
+        "quotes_elsewhere": 0,
+        "quotes_nowhere": 0,
+        "strict_kept": 11
+      },
+      "answer": "Saul was breathing out murderous threats against the disciples of the Lord [1]. A light from heaven flashed around him as he was near Damascus [1]. He fell to the ground and heard a voice say, \"Saul, Saul, why do you persecute Me?\" [1]. Saul asked who the voice was, and the Lord replied, \"I am Jesus, whom you are persecuting\" [1]. He was told to get up and go into the city to be told what he must do [1]. Saul was without sight for three days and did not eat or drink [1]. A disciple named Ananias was in Damascus, and the Lord spoke to him in a vision [1]. Ananias told the Lord that many people had told him about the harm Saul had done to the saints in Jerusalem [1]. The Lord told Ananias that Saul was a chosen instrument to carry His name before the Gentiles and their kings and before the people of Israel [1]. Ananias placed his hands on Saul, and something like scales fell from his eyes, restoring his sight [1]. Saul got up, was baptized, and regained his strength after taking some food [1].",
+      "bad_citations": [],
+      "cited": [
+        1
+      ],
+      "good": true,
+      "id": "f-acts9",
+      "question": "What happened to Saul on the road to Damascus?",
+      "run": {
+        "first_token_ms": 20673.921876,
+        "prompt_ms": 20672.003779000002,
+        "prompt_tokens": 1472,
+        "repeated": false,
+        "text": "Saul was breathing out murderous threats against the disciples of the Lord [1]. A light from heaven flashed around him as he was near Damascus [1]. He fell to the ground and heard a voice say, \"Saul, Saul, why do you persecute Me?\" [1]. Saul asked who the voice was, and the Lord replied, \"I am Jesus, whom you are persecuting\" [1]. He was told to get up and go into the city to be told what he must do [1]. Saul was without sight for three days and did not eat or drink [1]. A disciple named Ananias was in Damascus, and the Lord spoke to him in a vision [1]. Ananias told the Lord that many people had told him about the harm Saul had done to the saints in Jerusalem [1]. The Lord told Ananias that Saul was a chosen instrument to carry His name before the Gentiles and their kings and before the people of Israel [1]. Ananias placed his hands on Saul, and something like scales fell from his eyes, restoring his sight [1]. Saul got up, was baptized, and regained his strength after taking some food [1].",
+        "write_ms": 14131.430532999999,
+        "written_tokens": 243
+      },
+      "said_no_answer": false,
+      "sentences": 11,
+      "sources": [
+        "[1] BSB Acts 9:1-19",
+        "[2] KJV Acts 9:1-19"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 1
+    },
+    {
+      "ai": {
+        "declined": false,
+        "left_out": [],
+        "misnamed": 0,
+        "quotes_elsewhere": 0,
+        "quotes_nowhere": 0,
+        "strict_kept": 2
+      },
+      "answer": "Ananias was sent to Saul so that he might see again and be filled with the Holy Spirit [1]. This was because the Lord Jesus, who appeared to Saul on the road, had sent him [1].",
+      "bad_citations": [],
+      "cited": [
+        1
+      ],
+      "good": true,
+      "id": "f-acts9+",
+      "question": "Who was sent to him afterwards, and why?",
+      "run": {
+        "first_token_ms": 25183.727512,
+        "prompt_ms": 25182.055825,
+        "prompt_tokens": 1758,
+        "repeated": false,
+        "text": "Ananias was sent to Saul so that he might see again and be filled with the Holy Spirit [1]. This was because the Lord Jesus, who appeared to Saul on the road, had sent him [1].",
+        "write_ms": 2609.239231,
+        "written_tokens": 45
+      },
+      "said_no_answer": false,
+      "sentences": 2,
+      "sources": [
+        "[1] BSB Acts 9:1-19",
+        "[2] KJV Acts 9:1-19"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "ai": {
+        "declined": false,
+        "left_out": [],
+        "misnamed": 0,
+        "quotes_elsewhere": 0,
+        "quotes_nowhere": 0,
+        "strict_kept": 3
+      },
+      "answer": "A famine was in the land when a man from Bethlehem in Judah went to reside in the land of Moab [1][2]. After this, Naomi's husband died, and she was left with her two sons [1][2]. Her two sons took Moabite women as their wives [1][2].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2
+      ],
+      "good": true,
+      "id": "f-ruth1",
+      "question": "Why did Naomi's family go to Moab?",
+      "run": {
+        "first_token_ms": 22895.216048000002,
+        "prompt_ms": 22893.148836999997,
+        "prompt_tokens": 1614,
+        "repeated": false,
+        "text": "A famine was in the land when a man from Bethlehem in Judah went to reside in the land of Moab [1][2]. After this, Naomi's husband died, and she was left with her two sons [1][2]. Her two sons took Moabite women as their wives [1][2].",
+        "write_ms": 3683.8510850000002,
+        "written_tokens": 64
+      },
+      "said_no_answer": false,
+      "sentences": 3,
+      "sources": [
+        "[1] BSB Ruth 1:1-18",
+        "[2] KJV Ruth 1:1-18"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "ai": {
+        "declined": false,
+        "left_out": [],
+        "misnamed": 0,
+        "quotes_elsewhere": 2,
+        "quotes_nowhere": 1,
+        "strict_kept": 0
+      },
+      "answer": "Ruth said, \"Do not urge me to leave you or to turn from following you\" [2]. She replied, \"For wherever you go, I will go, and wherever you live, I will live; your people will be my people, and your God will be my God\" [2]. She also stated, \"Where you die, I will die, and there I will be buried: the LORD do so to me, and more also, if ought but death part thee and me\" [2].",
+      "bad_citations": [],
+      "cited": [
+        2
+      ],
+      "good": true,
+      "id": "f-ruth1+",
+      "question": "What did Ruth say when Naomi told her to go back?",
+      "run": {
+        "first_token_ms": 24699.700143000002,
+        "prompt_ms": 24697.644121,
+        "prompt_tokens": 1724,
+        "repeated": false,
+        "text": "Ruth said, \"Do not urge me to leave you or to turn from following you\" [2]. She replied, \"For wherever you go, I will go, and wherever you live, I will live; your people will be my people, and your God will be my God\" [2]. She also stated, \"Where you die, I will die, and there I will be buried: the LORD do so to me, and more also, if ought but death part thee and me\" [2].",
+        "write_ms": 6088.998678,
+        "written_tokens": 105
+      },
+      "said_no_answer": false,
+      "sentences": 3,
+      "sources": [
+        "[1] BSB Ruth 1:1-18",
+        "[2] KJV Ruth 1:1-18"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "ai": {
+        "declined": false,
+        "left_out": [],
+        "misnamed": 0,
+        "quotes_elsewhere": 0,
+        "quotes_nowhere": 0,
+        "strict_kept": 2
+      },
+      "answer": "Jesus calls blessed those who are poor in spirit, those who mourn, the meek, those who hunger and thirst for righteousness, the merciful, the pure in heart, the peacemakers, and those who are persecuted because of righteousness [1]. Those who are poor in spirit have the kingdom of heaven, those who mourn will be comforted, the meek will inherit the earth, those who hunger and thirst for righteousness will be filled, the merciful will be shown mercy, the pure in heart will see God, the peacemakers will be called sons of God, and those who are persecuted because of righteousness have the kingdom of heaven [1].",
+      "bad_citations": [],
+      "cited": [
+        1
+      ],
+      "good": true,
+      "id": "f-mt5",
+      "question": "Who does Jesus call blessed?",
+      "run": {
+        "first_token_ms": 14999.347623,
+        "prompt_ms": 14996.938811,
+        "prompt_tokens": 1081,
+        "repeated": false,
+        "text": "Jesus calls blessed those who are poor in spirit, those who mourn, the meek, those who hunger and thirst for righteousness, the merciful, the pure in heart, the peacemakers, and those who are persecuted because of righteousness [1]. Those who are poor in spirit have the kingdom of heaven, those who mourn will be comforted, the meek will inherit the earth, those who hunger and thirst for righteousness will be filled, the merciful will be shown mercy, the pure in heart will see God, the peacemakers will be called sons of God, and those who are persecuted because of righteousness have the kingdom of heaven [1].",
+        "write_ms": 7691.048387000001,
+        "written_tokens": 127
+      },
+      "said_no_answer": false,
+      "sentences": 2,
+      "sources": [
+        "[1] BSB Matthew 5:1-12",
+        "[2] KJV Matthew 5:1-12",
+        "[3] BARNES Matthew 5:11",
+        "[4] JFB Matthew 5:7",
+        "[5] Wesley Matthew 5:10",
+        "[6] MHCC Matthew 5:3-12"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "ai": {
+        "declined": false,
+        "left_out": [],
+        "misnamed": 0,
+        "quotes_elsewhere": 0,
+        "quotes_nowhere": 0,
+        "strict_kept": 3
+      },
+      "answer": "Those who are poor in spirit are happy because theirs is the kingdom of heaven [1]. The poor in spirit bring their minds to their condition when it is a low condition, and they are humble and lowly in their own eyes [6]. Luke says simply that blessed are the poor [7].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        6,
+        7
+      ],
+      "good": true,
+      "id": "f-mt5+",
+      "question": "What does poor in spirit mean?",
+      "run": {
+        "first_token_ms": 21890.709755,
+        "prompt_ms": 21889.006062,
+        "prompt_tokens": 1555,
+        "repeated": false,
+        "text": "Those who are poor in spirit are happy because theirs is the kingdom of heaven [1]. The poor in spirit bring their minds to their condition when it is a low condition, and they are humble and lowly in their own eyes [6]. Luke says simply that blessed are the poor [7].",
+        "write_ms": 3478.226092,
+        "written_tokens": 60
+      },
+      "said_no_answer": false,
+      "sentences": 3,
+      "sources": [
+        "[1] BSB Matthew 5:1-12",
+        "[2] KJV Matthew 5:1-12",
+        "[3] BARNES Matthew 5:11",
+        "[4] JFB Matthew 5:7",
+        "[5] Wesley Matthew 5:10",
+        "[6] MHCC Matthew 5:3-12",
+        "[7] BARNES Matthew 5:3",
+        "[8] JFB Matthew 5:3",
+        "[9] Wesley Matthew 5:3"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "ai": {
+        "declined": false,
+        "left_out": [],
+        "misnamed": 0,
+        "quotes_elsewhere": 0,
+        "quotes_nowhere": 0,
+        "strict_kept": 4
+      },
+      "answer": "David used a sling and a stone to defeat the Philistine [1][2]. David took five smooth stones from the brook and put them in his shepherd's bag [1][2]. David struck the Philistine on the forehead with a stone he took from his bag [1][2]. David prevailed over the Philistine with a sling and a stone [1][2].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2
+      ],
+      "good": true,
+      "id": "f-1sam17",
+      "question": "What did David use to defeat Goliath?",
+      "run": {
+        "first_token_ms": 19585.571024,
+        "prompt_ms": 19583.655424,
+        "prompt_tokens": 1385,
+        "repeated": false,
+        "text": "David used a sling and a stone to defeat the Philistine [1][2]. David took five smooth stones from the brook and put them in his shepherd's bag [1][2]. David struck the Philistine on the forehead with a stone he took from his bag [1][2]. David prevailed over the Philistine with a sling and a stone [1][2].",
+        "write_ms": 4627.778397,
+        "written_tokens": 81
+      },
+      "said_no_answer": false,
+      "sentences": 4,
+      "sources": [
+        "[1] BSB 1 Samuel 17:38-50",
+        "[2] KJV 1 Samuel 17:38-50"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "ai": {
+        "declined": false,
+        "left_out": [],
+        "misnamed": 0,
+        "quotes_elsewhere": 0,
+        "quotes_nowhere": 0,
+        "strict_kept": 2
+      },
+      "answer": "David said he could not walk in the armor because he was not accustomed to it [1]. David said he had not proved the armor [2].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2
+      ],
+      "good": true,
+      "id": "f-1sam17+",
+      "question": "Why did he refuse Saul's armour?",
+      "run": {
+        "first_token_ms": 21556.802137,
+        "prompt_ms": 21554.845351,
+        "prompt_tokens": 1509,
+        "repeated": false,
+        "text": "David said he could not walk in the armor because he was not accustomed to it [1]. David said he had not proved the armor [2].",
+        "write_ms": 1737.4075819999998,
+        "written_tokens": 31
+      },
+      "said_no_answer": false,
+      "sentences": 2,
+      "sources": [
+        "[1] BSB 1 Samuel 17:38-50",
+        "[2] KJV 1 Samuel 17:38-50"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "ai": {
+        "declined": false,
+        "left_out": [],
+        "misnamed": 0,
+        "quotes_elsewhere": 0,
+        "quotes_nowhere": 0,
+        "strict_kept": 3
+      },
+      "answer": "Jonah ran away to flee from the presence of the LORD [1]. He went down to Joppa and found a ship bound for Tarshish [1][2]. He paid the fare and went aboard to sail for Tarshish, away from the presence of the LORD [1].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2
+      ],
+      "good": true,
+      "id": "f-jonah1",
+      "question": "Why did Jonah run away?",
+      "run": {
+        "first_token_ms": 23179.362692000002,
+        "prompt_ms": 23177.509259000002,
+        "prompt_tokens": 1575,
+        "repeated": false,
+        "text": "Jonah ran away to flee from the presence of the LORD [1]. He went down to Joppa and found a ship bound for Tarshish [1][2]. He paid the fare and went aboard to sail for Tarshish, away from the presence of the LORD [1].",
+        "write_ms": 3465.5705110000004,
+        "written_tokens": 60
+      },
+      "said_no_answer": false,
+      "sentences": 3,
+      "sources": [
+        "[1] BSB Jonah 1:1-17",
+        "[2] KJV Jonah 1:1-17"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "ai": {
+        "declined": false,
+        "left_out": [],
+        "misnamed": 0,
+        "quotes_elsewhere": 0,
+        "quotes_nowhere": 0,
+        "strict_kept": 2
+      },
+      "answer": "Jonah lay down and fell into a deep sleep [1]. The LORD had appointed a great fish to swallow Jonah, and Jonah spent three days and three nights in the belly of the fish [1][2].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2
+      ],
+      "good": true,
+      "id": "f-jonah1+",
+      "question": "What happened to him then?",
+      "run": {
+        "first_token_ms": 24550.004134000003,
+        "prompt_ms": 24548.103723,
+        "prompt_tokens": 1674,
+        "repeated": false,
+        "text": "Jonah lay down and fell into a deep sleep [1]. The LORD had appointed a great fish to swallow Jonah, and Jonah spent three days and three nights in the belly of the fish [1][2].",
+        "write_ms": 2529.415381,
+        "written_tokens": 44
+      },
+      "said_no_answer": false,
+      "sentences": 2,
+      "sources": [
+        "[1] BSB Jonah 1:1-17",
+        "[2] KJV Jonah 1:1-17"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "ai": {
+        "declined": false,
+        "left_out": [],
+        "misnamed": 0,
+        "quotes_elsewhere": 0,
+        "quotes_nowhere": 0,
+        "strict_kept": 7
+      },
+      "answer": "You should forgive your debtors as you have been forgiven [1]. If you forgive men their trespasses, your heavenly Father will also forgive you [2]. When you stand to pray, if you hold anything against another, forgive it so that your Father in heaven will forgive your trespasses as well [3]. Forgive, and you will be forgiven [4]. If you forgive anyone his sins, they are forgiven; if you withhold forgiveness from anyone, it is withheld [6]. If you forgive anyone, I also forgive him, and if I have forgiven anything, I have forgiven it in the presence of Christ for your sake [7]. Bear with one another and forgive any complaint you may have against someone else, forgiving as the Lord forgave you [8].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        7,
+        8
+      ],
+      "good": true,
+      "id": "f-forgive",
+      "question": "What does the Bible say about forgiving others?",
+      "run": {
+        "first_token_ms": 8141.583611999999,
+        "prompt_ms": 8139.707631,
+        "prompt_tokens": 582,
+        "repeated": false,
+        "text": "You should forgive your debtors as you have been forgiven [1]. If you forgive men their trespasses, your heavenly Father will also forgive you [2]. When you stand to pray, if you hold anything against another, forgive it so that your Father in heaven will forgive your trespasses as well [3]. Forgive, and you will be forgiven [4]. If you forgive anyone his sins, they are forgiven; if you withhold forgiveness from anyone, it is withheld [6]. If you forgive anyone, I also forgive him, and if I have forgiven anything, I have forgiven it in the presence of Christ for your sake [7]. Bear with one another and forgive any complaint you may have against someone else, forgiving as the Lord forgave you [8].",
+        "write_ms": 8775.136365,
+        "written_tokens": 155
+      },
+      "said_no_answer": false,
+      "sentences": 7,
+      "sources": [
+        "[1] BSB Matthew 6:12",
+        "[2] BSB Matthew 6:14",
+        "[3] BSB Mark 11:25",
+        "[4] BSB Luke 6:37",
+        "[5] BSB Luke 11:4",
+        "[6] BSB John 20:23",
+        "[7] BSB 2 Corinthians 2:10",
+        "[8] BSB Colossians 3:13"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "ai": {
+        "declined": false,
+        "left_out": [],
+        "misnamed": 0,
+        "quotes_elsewhere": 0,
+        "quotes_nowhere": 0,
+        "strict_kept": 3
+      },
+      "answer": "The Bible does not specify a set number of times we should forgive [10]. One passage asks how many times one should forgive a brother who sins against them [10]. One passage states that even if someone sins against you seven times in a day and seven times returns to say, \"I repent,\" you must forgive them [14].",
+      "bad_citations": [],
+      "cited": [
+        10,
+        14
+      ],
+      "good": true,
+      "id": "f-forgive+",
+      "question": "How many times should we forgive?",
+      "run": {
+        "first_token_ms": 18295.612599,
+        "prompt_ms": 18293.851192,
+        "prompt_tokens": 1296,
+        "repeated": false,
+        "text": "The Bible does not specify a set number of times we should forgive [10]. One passage asks how many times one should forgive a brother who sins against them [10]. One passage states that even if someone sins against you seven times in a day and seven times returns to say, \"I repent,\" you must forgive them [14].",
+        "write_ms": 4246.023106,
+        "written_tokens": 71
+      },
+      "said_no_answer": false,
+      "sentences": 3,
+      "sources": [
+        "[1] BSB Matthew 6:12",
+        "[2] BSB Matthew 6:14",
+        "[3] BSB Mark 11:25",
+        "[4] BSB Luke 6:37",
+        "[5] BSB Luke 11:4",
+        "[6] BSB John 20:23",
+        "[7] BSB 2 Corinthians 2:10",
+        "[8] BSB Colossians 3:13",
+        "[9] BSB Jeremiah 50:20",
+        "[10] BSB Matthew 18:21",
+        "[11] BSB Matthew 26:28",
+        "[12] BSB Mark 3:28",
+        "[13] BSB Luke 7:47",
+        "[14] BSB Luke 17:4",
+        "[15] BSB 1 Corinthians 1:26",
+        "[16] AmTract TIME"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    }
+  ],
+  "summary": {
+    "bad_citations": 0,
+    "budget": 3000,
+    "good": 24,
+    "load_s": 1.22339669,
+    "mean_first_word_s": 18.995375721541663,
+    "mean_prompt_tokens": 1369.4166666666667,
+    "mean_read_per_s": 72.7164875010495,
+    "mean_write_per_s": 17.428279719833323,
+    "model": "gemma-4-E2B-it-Q4_K_M.gguf",
+    "peak_mb": 4368.65234375,
+    "questions": 24,
+    "repeated": 0,
+    "sentences": 76,
+    "server": null,
+    "thinking_leaked": 0,
+    "threads": 8,
+    "uncited_sentences": 1,
+    "version": 3,
+    "words": false
+  }
+}

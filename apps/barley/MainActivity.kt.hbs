@@ -1,0 +1,706 @@
+package dev.dioxus.main
+
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.provider.DocumentsContract
+import android.provider.DocumentsContract.Document
+import android.provider.OpenableColumns
+import java.io.File
+import java.io.IOException
+
+/**
+ * Barley's activity. The app itself is Rust (NativeActivity); this adds the
+ * system file picker, "Open with" / "Share" to Barley, the clipboard and the
+ * share sheet, which need Java APIs.
+ *
+ * Whatever the user chooses is copied into files/inbox/<folder>/ (only
+ * index.sheafindex, trust.sheaftrust, *.sheafpack, *.sheaf and *.pub files, at most two
+ * folder levels deep),
+ * then files/inbox/.barley-picked is written with "ok\n<folder>" or
+ * "error\n<message>". The Rust side watches for that file. Importing and
+ * exporting notes report through it too (see apps/barley/src/picker.rs). Nothing is
+ * trusted here: Barley verifies every pack before showing it as good.
+ *
+ * Uses only the Android framework (Storage Access Framework), no Google
+ * services (PLAN.md D22).
+ */
+class MainActivity : android.app.NativeActivity() {
+    companion object {
+        private const val PICK_FILES = 7101
+        private const val PICK_FOLDER = 7102
+        private const val PICK_NOTES = 7103
+        private const val SAVE_FILE = 7104
+        private const val SYNC_FOLDER = 7106
+        private const val MAX_SYNC_FILE = 32L shl 20
+        private const val MAX_BYTES = 1L shl 30 // 1 GiB per file
+        private const val MAX_FILES = 2000
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) receive(intent)
+    }
+
+    /**
+     * Android recreates the activity after a configuration change it isn't
+     * told the app handles (most are declared in AndroidManifest.xml; a few
+     * can't be). NativeActivity then waits for the Rust side to finish, which
+     * winit's Android backend never does, and the app freezes. Open Barley
+     * again and end this process instead. Notes and
+     * installs are already on disk when this happens.
+     */
+    override fun onDestroy() {
+        tts?.shutdown()
+        tts = null
+        multicast?.release()
+        multicast = null
+        if (isChangingConfigurations) {
+            startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+            android.os.Process.killProcess(android.os.Process.myPid())
+        }
+        super.onDestroy()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        receive(intent)
+    }
+
+    @Volatile private var insetsDp = ""
+
+    /**
+     * Called from Rust, often: the space the status bar, the gesture or
+     * button bar and display cutouts take on each side of the window, as
+     * "top right bottom left" in dp (CSS pixels to Blitz), or "" until the
+     * window knows. Measured on the UI thread; the caller gets the last
+     * measurement.
+     */
+    fun insets(): String {
+        runOnUiThread { insetsDp = measureInsets() }
+        return insetsDp
+    }
+
+    private fun measureInsets(): String {
+        val wi = window?.decorView?.rootWindowInsets ?: return ""
+        var t: Int; var r: Int; var b: Int; var l: Int
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            val i = wi.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())
+            t = i.top; r = i.right; b = i.bottom; l = i.left
+        } else {
+            @Suppress("DEPRECATION")
+            run { t = wi.systemWindowInsetTop; r = wi.systemWindowInsetRight; b = wi.systemWindowInsetBottom; l = wi.systemWindowInsetLeft }
+            if (android.os.Build.VERSION.SDK_INT >= 28) wi.displayCutout?.let {
+                t = maxOf(t, it.safeInsetTop); r = maxOf(r, it.safeInsetRight); b = maxOf(b, it.safeInsetBottom); l = maxOf(l, it.safeInsetLeft)
+            }
+        }
+        val d = resources.displayMetrics.density
+        fun dp(px: Int) = Math.round(px / d)
+        return "${dp(t)} ${dp(r)} ${dp(b)} ${dp(l)}"
+    }
+
+    /** Called from Rust, often: "dark" when the system is in dark mode. */
+    fun nightMode(): String {
+        val n = resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK
+        return if (n == android.content.res.Configuration.UI_MODE_NIGHT_YES) "dark" else "light"
+    }
+
+    /**
+     * Called from Rust when the theme changes: colour the status and
+     * navigation bars like Barley's top bar and page, with icons that show
+     * on them.
+     */
+    @Suppress("DEPRECATION")
+    fun setBarsTheme(theme: String) {
+        val dark = theme == "dark"
+        runOnUiThread {
+            val w = window ?: return@runOnUiThread
+            w.addFlags(android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+            w.statusBarColor = if (dark) 0xFF2B2721.toInt() else 0xFFEFE6D2.toInt()
+            w.navigationBarColor = if (dark) 0xFF1F1C18.toInt() else 0xFFFBF8F1.toInt()
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                val mask = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+                w.insetsController?.setSystemBarsAppearance(if (dark) 0 else mask, mask)
+            } else {
+                var f = w.decorView.systemUiVisibility
+                var light = android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+                if (android.os.Build.VERSION.SDK_INT >= 26) light = light or android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+                f = if (dark) f and light.inv() else f or light
+                w.decorView.systemUiVisibility = f
+            }
+        }
+    }
+
+    /** Called from Rust when Back has nothing left to close: leave, as apps do. */
+    fun leave() {
+        runOnUiThread { moveTaskToBack(true) }
+    }
+
+    // ---- reading aloud (android.speech.tts: AOSP, any installed engine) ----
+
+    private var tts: android.speech.tts.TextToSpeech? = null
+    private var ttsReady = false
+    /** "idle", "at:<id>", "done:<id>" or "error:<message>", read by Rust. */
+    @Volatile private var speech = "idle"
+
+    private val progress = object : android.speech.tts.UtteranceProgressListener() {
+        override fun onStart(id: String) { speech = "at:$id" }
+        override fun onDone(id: String) { speech = "done:$id" }
+        @Deprecated("needed below API 21") override fun onError(id: String) { speech = "error:the speech engine failed" }
+        override fun onError(id: String, code: Int) { speech = "error:the speech engine failed ($code)" }
+    }
+
+    /**
+     * Called from Rust: speak "rate\nid\ttext\nid\ttext…", one utterance per
+     * line, replacing anything being spoken.
+     */
+    fun speak(spec: String) {
+        runOnUiThread {
+            val lines = spec.split("\n")
+            val rate = lines.firstOrNull()?.toFloatOrNull() ?: 1f
+            val items = lines.drop(1).mapNotNull { l -> l.split("\t", limit = 2).takeIf { it.size == 2 } }
+            val go = { t: android.speech.tts.TextToSpeech ->
+                t.setSpeechRate(rate)
+                speech = "idle"
+                for ((i, it) in items.withIndex()) {
+                    val mode = if (i == 0) android.speech.tts.TextToSpeech.QUEUE_FLUSH else android.speech.tts.TextToSpeech.QUEUE_ADD
+                    t.speak(it[1], mode, null, it[0])
+                }
+            }
+            val t = tts
+            if (t != null && ttsReady) {
+                go(t)
+            } else if (t == null) {
+                startTts(null, go)
+            }
+        }
+    }
+
+    /**
+     * Connect to the default engine, or (Android picks one by itself only if
+     * it came with the system) to the first one installed, such as eSpeak NG
+     * from F-Droid.
+     */
+    private fun startTts(engine: String?, go: (android.speech.tts.TextToSpeech) -> Unit) {
+        var made: android.speech.tts.TextToSpeech? = null
+        val listener = android.speech.tts.TextToSpeech.OnInitListener { status ->
+            // onInit may come before the constructor returns: handle it after
+            android.os.Handler(mainLooper).post {
+                val t = made
+                if (status == android.speech.tts.TextToSpeech.SUCCESS && t != null) {
+                    tts = t
+                    ttsReady = true
+                    t.setOnUtteranceProgressListener(progress)
+                    val voices = try { t.voices } catch (e: Exception) { null }
+                    if (voices.isNullOrEmpty()) {
+                        // an engine fresh from F-Droid may have no voice data yet: ask it to install some
+                        try {
+                            startActivity(Intent(android.speech.tts.TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA).setPackage(t.defaultEngine))
+                        } catch (e: Exception) {
+                        }
+                        speech = "error:the speech engine has no voices yet; it may be installing them. Try Listen again when it is done"
+                    } else {
+                        go(t)
+                    }
+                } else {
+                    t?.shutdown()
+                    if (tts === t) tts = null
+                    val next = if (engine == null) installedEngines().firstOrNull() else null
+                    if (next != null) startTts(next, go)
+                    else speech = "error:no text-to-speech engine is installed (eSpeak NG and RHVoice are free ones)"
+                }
+            }
+        }
+        made = if (engine == null) android.speech.tts.TextToSpeech(this, listener) else android.speech.tts.TextToSpeech(this, listener, engine)
+        tts = made
+    }
+
+    /** Packages offering text-to-speech (visible thanks to the manifest's <queries>). */
+    private fun installedEngines(): List<String> =
+        packageManager.queryIntentServices(Intent(android.speech.tts.TextToSpeech.Engine.INTENT_ACTION_TTS_SERVICE), 0).map { it.serviceInfo.packageName }.distinct()
+
+    /** Called from Rust: stop speaking. */
+    fun stopSpeaking() {
+        runOnUiThread {
+            tts?.stop()
+            speech = "idle"
+        }
+    }
+
+    /** Called from Rust, often: what is being spoken. */
+    fun speechState(): String = speech
+
+    /** Called from Rust: keep the screen on ("on") or let it sleep. */
+    fun setKeepAwake(on: String) {
+        runOnUiThread {
+            if (on == "on") window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            else window?.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+    }
+
+    /** Called from Rust: choose one or more pack files. */
+    fun pickFiles() {
+        runOnUiThread {
+            val i = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "*/*"
+                putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+            }
+            startActivityForResult(i, PICK_FILES)
+        }
+    }
+
+    /** Called from Rust: choose a folder, e.g. a repository on a USB stick. */
+    fun pickFolder() {
+        runOnUiThread { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), PICK_FOLDER) }
+    }
+
+    /** Called from Rust: choose an exported notes file to import. */
+    fun pickNotes() {
+        runOnUiThread {
+            val i = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "*/*"
+            }
+            startActivityForResult(i, PICK_NOTES)
+        }
+    }
+
+    /** The file being saved with exportFile, until the user has chosen where. */
+    private var exportPath: File? = null
+
+    /**
+     * Called from Rust: let the user choose where to save a file Barley
+     * wrote in its own files (exported notes). It is copied there and then
+     * deleted; the outcome goes to the marker as "exported" or "export-error".
+     */
+    fun exportFile(path: String) {
+        val f = File(path)
+        if (!f.canonicalPath.startsWith(filesDir.canonicalPath + File.separator) || !f.isFile) {
+            done("export-error\nnot one of Barley's files")
+            return
+        }
+        runOnUiThread {
+            exportPath = f
+            val i = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = if (f.name.endsWith(".md")) "text/markdown" else "application/json"
+                putExtra(Intent.EXTRA_TITLE, f.name)
+            }
+            startActivityForResult(i, SAVE_FILE)
+        }
+    }
+
+    @Deprecated("startActivityForResult is the only option without AndroidX Activity Result APIs")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == SAVE_FILE) {
+            val src = exportPath ?: return
+            exportPath = null
+            val dest = data?.data
+            if (resultCode != Activity.RESULT_OK || dest == null) {
+                src.delete()
+                return
+            }
+            Thread {
+                try {
+                    val out = contentResolver.openOutputStream(dest, "wt") ?: throw IOException("cannot write there")
+                    out.use { o -> src.inputStream().use { it.copyTo(o) } }
+                    done("exported\n" + displayName(dest))
+                } catch (e: Exception) {
+                    done("export-error\n" + (e.message ?: e.toString()))
+                } finally {
+                    src.delete()
+                }
+            }.start()
+            return
+        }
+        if (resultCode != Activity.RESULT_OK || data == null) return
+        when (requestCode) {
+            PICK_FILES -> {
+                val uris = mutableListOf<Uri>()
+                data.clipData?.let { c -> for (k in 0 until c.itemCount) uris.add(c.getItemAt(k).uri) }
+                if (uris.isEmpty()) data.data?.let { uris.add(it) }
+                inBackground { copyFiles(uris) }
+            }
+            PICK_FOLDER -> data.data?.let { tree -> inBackground { copyTree(tree) } }
+            SYNC_FOLDER -> data.data?.let { tree ->
+                try {
+                    // keep access after Barley restarts
+                    contentResolver.takePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                    done("syncfolder\n" + tree.toString())
+                } catch (e: Exception) {
+                    done("syncfolder-error\n" + (e.message ?: e.toString()))
+                }
+            }
+            PICK_NOTES -> data.data?.let { u ->
+                Thread {
+                    try {
+                        val f = File(newDir("notes"), "notes.json")
+                        copy(u, f)
+                        done("notes\n" + f.absolutePath)
+                    } catch (e: Exception) {
+                        done("notes-error\n" + (e.message ?: e.toString()))
+                    }
+                }.start()
+            }
+        }
+    }
+
+    /** Called from Rust: this device's name, as other synced devices show it. */
+    // ---- Display refresh rate (smooth scrolling) ----
+    // Android picks each window's refresh rate; a native window that asks for
+    // nothing may be shown at 60 Hz on a 90 or 120 Hz screen, where dragging
+    // then moves in visible steps. So Barley's surface asks for the display's
+    // highest rate (at its current resolution). Android honours it only while
+    // Barley is drawing, so an idle screen can still slow down.
+
+    private var askedRate = 0f
+
+    @Suppress("DEPRECATION")
+    private fun currentDisplay(): android.view.Display? =
+        if (android.os.Build.VERSION.SDK_INT >= 30) display else windowManager.defaultDisplay
+
+    private fun maxRefreshRate(): Float {
+        val d = currentDisplay() ?: return 0f
+        val mode = d.mode
+        return d.supportedModes
+            .filter { it.physicalWidth == mode.physicalWidth && it.physicalHeight == mode.physicalHeight }
+            .maxOfOrNull { it.refreshRate } ?: d.refreshRate
+    }
+
+    override fun surfaceChanged(holder: android.view.SurfaceHolder, format: Int, width: Int, height: Int) {
+        super.surfaceChanged(holder, format, width, height)
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            val rate = maxRefreshRate()
+            if (rate > 0f) {
+                try {
+                    holder.surface.setFrameRate(rate, android.view.Surface.FRAME_RATE_COMPATIBILITY_DEFAULT)
+                    askedRate = rate
+                } catch (e: Exception) {
+                    askedRate = 0f
+                }
+            }
+        }
+    }
+
+    /** Called from Rust (the scrolling test): "current=…;max=…;asked=…" in Hz. */
+    fun displayInfo(): String {
+        val d = currentDisplay()
+        return "current=${d?.refreshRate ?: 0f};max=${maxRefreshRate()};asked=$askedRate"
+    }
+
+    fun deviceName(): String {
+        val maker = android.os.Build.MANUFACTURER.orEmpty().takeIf { it.isNotBlank() && it != "unknown" } ?: ""
+        val model = android.os.Build.MODEL.orEmpty()
+        return if (maker.isNotEmpty() && !model.startsWith(maker, ignoreCase = true)) "$maker $model".trim() else model.trim()
+    }
+
+    /** Called from Rust: the clipboard's text (a sync invitation being pasted), or "". */
+    fun pasteText(): String {
+        val cm = getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+        val clip = cm.primaryClip ?: return ""
+        if (clip.itemCount == 0) return ""
+        return clip.getItemAt(0).coerceToText(this)?.toString() ?: ""
+    }
+
+    private var multicast: android.net.wifi.WifiManager.MulticastLock? = null
+
+    /**
+     * Called from Rust while device sync runs ("on") and when it stops
+     * ("off"): Wi-Fi drops multicast packets unless an app holds this lock,
+     * and sync finds the other devices with mDNS.
+     */
+    fun setMulticast(on: String) {
+        val wifi = applicationContext.getSystemService(android.content.Context.WIFI_SERVICE) as android.net.wifi.WifiManager
+        if (on == "on") {
+            if (multicast == null) {
+                multicast = wifi.createMulticastLock("barley-sync").apply {
+                    setReferenceCounted(false)
+                    acquire()
+                }
+            }
+        } else {
+            multicast?.release()
+            multicast = null
+        }
+    }
+
+    /** Called from Rust: choose a folder to sync through (device sync, D32). */
+    fun pickSyncFolder() {
+        runOnUiThread {
+            val i = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(
+                Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
+            )
+            startActivityForResult(i, SYNC_FOLDER)
+        }
+    }
+
+    /** Called from Rust: the name of a chosen sync folder, for showing. */
+    fun syncFolderName(uri: String): String = try {
+        val tree = Uri.parse(uri)
+        displayName(DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree)))
+    } catch (e: Exception) {
+        uri
+    }
+
+    /** The document id of `dir` ("a/b") under the tree, made if asked; null if missing. */
+    private fun syncDir(tree: Uri, dir: String, make: Boolean): String? {
+        var id = DocumentsContract.getTreeDocumentId(tree)
+        for (part in dir.split('/').filter { it.isNotEmpty() }) {
+            var found: String? = null
+            contentResolver.query(DocumentsContract.buildChildDocumentsUriUsingTree(tree, id), arrayOf(Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_MIME_TYPE), null, null, null)?.use { c ->
+                while (c.moveToNext()) {
+                    if (c.getString(1) == part && c.getString(2) == Document.MIME_TYPE_DIR) {
+                        found = c.getString(0)
+                        break
+                    }
+                }
+            }
+            if (found == null) {
+                if (!make) return null
+                val made = DocumentsContract.createDocument(contentResolver, DocumentsContract.buildDocumentUriUsingTree(tree, id), Document.MIME_TYPE_DIR, part)
+                    ?: throw IOException("cannot make the folder " + part)
+                found = DocumentsContract.getDocumentId(made)
+            }
+            id = found!!
+        }
+        return id
+    }
+
+    /** The files in a folder: (name, document id, a change stamp). */
+    private fun syncFiles(tree: Uri, dirId: String): List<Triple<String, String, Long>> {
+        val out = mutableListOf<Triple<String, String, Long>>()
+        contentResolver.query(
+            DocumentsContract.buildChildDocumentsUriUsingTree(tree, dirId),
+            arrayOf(Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_MIME_TYPE, Document.COLUMN_LAST_MODIFIED, Document.COLUMN_SIZE),
+            null, null, null
+        )?.use { c ->
+            while (c.moveToNext()) {
+                if (c.getString(2) == Document.MIME_TYPE_DIR) continue
+                val name = c.getString(1) ?: continue
+                out.add(Triple(name, c.getString(0), c.getLong(3) xor c.getLong(4)))
+            }
+        }
+        return out
+    }
+
+    /** Called from Rust (sync thread): "tree\ndir" → "ok\nname\tstamp…" or "error\n…". */
+    fun syncList(arg: String): String = try {
+        val p = arg.split("\n", limit = 2)
+        val tree = Uri.parse(p[0])
+        val id = syncDir(tree, p[1], false)
+        val sb = StringBuilder("ok\n")
+        if (id != null) for ((name, _, stamp) in syncFiles(tree, id)) sb.append(name).append('\t').append(stamp).append('\n')
+        sb.toString()
+    } catch (e: Exception) {
+        "error\n" + (e.message ?: e.toString())
+    }
+
+    /** Called from Rust (sync thread): "tree\ndir\nname" → "ok\n<base64>" or "error\n…". */
+    fun syncRead(arg: String): String = try {
+        val p = arg.split("\n", limit = 3)
+        val tree = Uri.parse(p[0])
+        val dirId = syncDir(tree, p[1], false) ?: throw IOException("the folder is gone")
+        val doc = syncFiles(tree, dirId).firstOrNull { it.first == p[2] } ?: throw IOException(p[2] + " is gone")
+        val bytes = contentResolver.openInputStream(DocumentsContract.buildDocumentUriUsingTree(tree, doc.second))?.use { input ->
+            val buf = java.io.ByteArrayOutputStream()
+            val chunk = ByteArray(65536)
+            var total = 0L
+            while (true) {
+                val n = input.read(chunk)
+                if (n < 0) break
+                total += n
+                if (total > MAX_SYNC_FILE) throw IOException(p[2] + " is too large")
+                buf.write(chunk, 0, n)
+            }
+            buf.toByteArray()
+        } ?: throw IOException("cannot read " + p[2])
+        "ok\n" + android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
+    } catch (e: Exception) {
+        "error\n" + (e.message ?: e.toString())
+    }
+
+    /** Called from Rust (sync thread): "tree\ndir\nname\n<base64>" → "ok\n" or "error\n…". */
+    fun syncWrite(arg: String): String = try {
+        val p = arg.split("\n", limit = 4)
+        val tree = Uri.parse(p[0])
+        val dirId = syncDir(tree, p[1], true)!!
+        val bytes = android.util.Base64.decode(p[3], android.util.Base64.NO_WRAP)
+        val existing = syncFiles(tree, dirId).firstOrNull { it.first == p[2] }
+        val target = if (existing != null) DocumentsContract.buildDocumentUriUsingTree(tree, existing.second)
+            else DocumentsContract.createDocument(contentResolver, DocumentsContract.buildDocumentUriUsingTree(tree, dirId), "application/octet-stream", p[2])
+                ?: throw IOException("cannot make " + p[2])
+        (contentResolver.openOutputStream(target, "wt") ?: throw IOException("cannot write " + p[2])).use { it.write(bytes) }
+        "ok\n"
+    } catch (e: Exception) {
+        "error\n" + (e.message ?: e.toString())
+    }
+
+    /** Called from Rust: put Bible text on the clipboard. */
+    fun copyText(text: String) {
+        runOnUiThread {
+            val cm = getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+            cm.setPrimaryClip(android.content.ClipData.newPlainText("Bible text", text))
+        }
+    }
+
+    /** Called from Rust: offer text to other apps (the system share sheet). */
+    fun shareText(text: String) {
+        runOnUiThread {
+            val send = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, text)
+            }
+            startActivity(Intent.createChooser(send, null))
+        }
+    }
+
+    /** "Open with Barley" and "Share to Barley". */
+    @Suppress("DEPRECATION")
+    private fun receive(intent: Intent?) {
+        if (intent == null) return
+        val uris = mutableListOf<Uri>()
+        when (intent.action) {
+            Intent.ACTION_VIEW -> intent.data?.let { uris.add(it) }
+            Intent.ACTION_SEND -> intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)?.let { uris.add(it) }
+            Intent.ACTION_SEND_MULTIPLE -> intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)?.let { uris.addAll(it) }
+        }
+        if (uris.isNotEmpty()) inBackground { copyFiles(uris) }
+    }
+
+    private fun inBackground(work: () -> File) {
+        Thread {
+            try {
+                val dir = work()
+                done("ok\n" + dir.absolutePath)
+            } catch (e: Exception) {
+                done("error\n" + (e.message ?: e.toString()))
+            }
+        }.start()
+    }
+
+    private fun inbox(): File = File(filesDir, "inbox").apply { mkdirs() }
+
+    /** Report to the Rust side; written atomically. */
+    private fun done(msg: String) {
+        val tmp = File(inbox(), ".barley-picked.tmp")
+        tmp.writeText(msg)
+        tmp.renameTo(File(inbox(), ".barley-picked"))
+    }
+
+    /** A file name with no path separators or leading dots. */
+    private fun safe(name: String): String {
+        val n = name.replace(Regex("[^A-Za-z0-9._ ()-]"), "_").trimStart('.').take(120)
+        return n.ifEmpty { "file" }
+    }
+
+    private fun newDir(base: String): File {
+        var d = File(inbox(), safe(base))
+        var k = 2
+        while (d.exists()) {
+            d = File(inbox(), safe(base) + " " + k)
+            k++
+        }
+        if (!d.mkdirs()) throw IOException("cannot create " + d)
+        return d
+    }
+
+    private fun displayName(uri: Uri): String {
+        try {
+            contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                if (c.moveToFirst()) c.getString(0)?.let { return it }
+            }
+        } catch (_: Exception) {
+        }
+        return uri.lastPathSegment ?: "file"
+    }
+
+    private fun copy(uri: Uri, dest: File) {
+        val input = contentResolver.openInputStream(uri) ?: throw IOException("cannot open " + uri)
+        input.use { inp ->
+            dest.outputStream().use { out ->
+                val buf = ByteArray(1 shl 16)
+                var total = 0L
+                while (true) {
+                    val n = inp.read(buf)
+                    if (n < 0) break
+                    total += n
+                    if (total > MAX_BYTES) {
+                        out.close()
+                        dest.delete()
+                        throw IOException("a file is larger than 1 GiB")
+                    }
+                    out.write(buf, 0, n)
+                }
+            }
+        }
+    }
+
+    private fun copyFiles(uris: List<Uri>): File {
+        val dir = newDir("received")
+        for (u in uris.take(MAX_FILES)) {
+            val name = safe(displayName(u))
+            if (wanted(name)) {
+                copy(u, File(dir, name))
+                continue
+            }
+            // downloads may lose the extension: look at the first bytes to
+            // choose one. Barley checks the content anyway.
+            val f = File(dir, "$name.part")
+            copy(u, f)
+            val head = ByteArray(16)
+            val n = f.inputStream().use { it.read(head) }
+            val start = if (n > 0) String(head, 0, n, Charsets.ISO_8859_1) else ""
+            val ext = when {
+                start.startsWith("SQLite format 3") -> ".sheaf"
+                start.startsWith("sheaf-key ") -> ".pub"
+                else -> ".sheafpack"
+            }
+            if (!f.renameTo(File(dir, name + ext))) throw IOException("cannot store " + name)
+        }
+        return dir
+    }
+
+    private fun copyTree(tree: Uri): File {
+        val rootId = DocumentsContract.getTreeDocumentId(tree)
+        val rootName = try {
+            displayName(DocumentsContract.buildDocumentUriUsingTree(tree, rootId))
+        } catch (_: Exception) {
+            "folder"
+        }
+        val dir = newDir(rootName)
+        val n = copyChildren(tree, rootId, dir, 0)
+        if (n == 0) throw IOException("no Sheaf files or repository found in " + rootName)
+        return dir
+    }
+
+    /** Files Barley reads from a folder; it checks their content itself. */
+    private fun wanted(name: String) = name == "index.sheafindex" || name == "trust.sheaftrust" ||
+        name.endsWith(".sheafpack") || name.endsWith(".sheaf") || name.endsWith(".pub")
+
+    /** Copy the files Barley reads, two folder levels deep. */
+    private fun copyChildren(tree: Uri, docId: String, dest: File, depth: Int): Int {
+        val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, docId)
+        var n = 0
+        contentResolver.query(children, arrayOf(Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_MIME_TYPE), null, null, null)?.use { c ->
+            while (c.moveToNext() && n < MAX_FILES) {
+                val id = c.getString(0) ?: continue
+                val name = c.getString(1) ?: continue
+                if (c.getString(2) == Document.MIME_TYPE_DIR) {
+                    if (depth < 2) {
+                        val sub = File(dest, safe(name))
+                        sub.mkdirs()
+                        n += copyChildren(tree, id, sub, depth + 1)
+                    }
+                } else if (wanted(name)) {
+                    copy(DocumentsContract.buildDocumentUriUsingTree(tree, id), File(dest, safe(name)))
+                    n++
+                }
+            }
+        }
+        return n
+    }
+}

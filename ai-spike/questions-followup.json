@@ -1,0 +1,14 @@
+[
+  {"id": "f-lk24", "passage": "Luke 24:1-8", "question": "Who came to the tomb?", "expect": ["bible"], "follow": "Why were they afraid?", "follow_expect": ["bible", "commentary"]},
+  {"id": "f-jn3", "passage": "John 3:1-8", "question": "Who came to Jesus by night?", "expect": ["bible"], "follow": "Why did he come at night?", "follow_expect": ["commentary"]},
+  {"id": "f-gen22", "passage": "Genesis 22:1-14", "question": "What did God tell Abraham to do?", "expect": ["bible"], "follow": "What did he call the place afterwards?", "follow_expect": ["bible"]},
+  {"id": "f-mk4", "passage": "Mark 4:13-20", "question": "What is the seed in this parable?", "expect": ["bible"], "follow": "What happens to it on rocky ground?", "follow_expect": ["bible"]},
+  {"id": "f-lk15", "passage": "Luke 15:11-24", "question": "What did the younger son ask his father for?", "expect": ["bible"], "follow": "How did the father respond when he came back?", "follow_expect": ["bible"]},
+  {"id": "f-ex3", "passage": "Exodus 3:1-15", "question": "Where did God appear to Moses?", "expect": ["bible"], "follow": "What name did he tell Moses to give the Israelites?", "follow_expect": ["bible"]},
+  {"id": "f-acts9", "passage": "Acts 9:1-19", "question": "What happened to Saul on the road to Damascus?", "expect": ["bible"], "follow": "Who was sent to him afterwards, and why?", "follow_expect": ["bible"]},
+  {"id": "f-ruth1", "passage": "Ruth 1:1-18", "question": "Why did Naomi's family go to Moab?", "expect": ["bible"], "follow": "What did Ruth say when Naomi told her to go back?", "follow_expect": ["bible"]},
+  {"id": "f-mt5", "passage": "Matthew 5:1-12", "question": "Who does Jesus call blessed?", "expect": ["bible"], "follow": "What does poor in spirit mean?", "follow_expect": ["commentary"]},
+  {"id": "f-1sam17", "passage": "1 Samuel 17:38-50", "question": "What did David use to defeat Goliath?", "expect": ["bible"], "follow": "Why did he refuse Saul's armour?", "follow_expect": ["bible", "commentary"]},
+  {"id": "f-jonah1", "passage": "Jonah 1:1-17", "question": "Why did Jonah run away?", "expect": ["bible"], "follow": "What happened to him then?", "follow_expect": ["bible"]},
+  {"id": "f-forgive", "passage": "", "question": "What does the Bible say about forgiving others?", "expect": ["bible"], "follow": "How many times should we forgive?", "follow_expect": ["bible"]}
+]

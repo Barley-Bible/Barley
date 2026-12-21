@@ -1,0 +1,15 @@
+[package]
+name = "sync-spike"
+version = "0.0.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+# its own workspace: a trial, not part of Barley
+[workspace]
+
+[dependencies]
+iroh = { version = "1.6.0", default-features = false, features = ["tls-ring"] }
+iroh-mdns-address-lookup = "0.6.1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time"] }
+anyhow = "1"

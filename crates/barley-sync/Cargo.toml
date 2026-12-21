@@ -1,0 +1,27 @@
+[package]
+name = "barley-sync"
+description = "Device sync for Barley: pairing, encrypted bundles and peer-to-peer exchange over iroh (PLAN.md D32)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+# peer-to-peer QUIC between devices, authenticated by Ed25519 keys (TLS 1.3, rustls + ring)
+iroh = { version = "1.6.0", default-features = false, features = ["tls-ring"] }
+iroh-mdns-address-lookup = "0.6.1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync"] }
+# XChaCha20-Poly1305 for bundles (RustCrypto); random numbers from the OS
+chacha20poly1305 = { version = "0.11.0", default-features = false, features = ["alloc"] }
+getrandom = "0.4"
+# names the group's folder from a hash of its key
+sha2 = "0.11.2"
+# PEM certificates for an own relay
+rustls-pki-types = { version = "1.12", features = ["std"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+thiserror = "2.0.21"
+
+[dev-dependencies]
+serde_json = "1.0.154"
+# a local relay server with a self-signed certificate, for the relay test
+iroh-relay = { version = "1.6.0", features = ["server", "test-utils"] }

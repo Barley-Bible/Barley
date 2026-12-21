@@ -1,0 +1,941 @@
+{
+  "results": [
+    {
+      "answer": "To be born again means to begin life anew in relation to God, undergoing a fundamental and permanent revolution in one's thinking, feeling, and acting [4]. This requires an entire change of heart and life, as no external profession or ceremonial privileges can entitle anyone to the kingdom of God [5]. It is a universal necessity for all mankind, meaning that unless a person is born again, they cannot see or have any part in the kingdom of God [3]. Some commentaries suggest this phrase originally denoted a change from Gentilism to Judaism by becoming a proselyte through baptism [7].",
+      "bad_citations": [],
+      "cited": [
+        4,
+        5,
+        3,
+        7
+      ],
+      "good": true,
+      "id": "jn3-born-again",
+      "question": "What does it mean to be born again?",
+      "run": {
+        "first_token_ms": 41282.304324000004,
+        "prompt_ms": 41280.418007,
+        "prompt_tokens": 1647,
+        "text": "To be born again means to begin life anew in relation to God, undergoing a fundamental and permanent revolution in one's thinking, feeling, and acting [4]. This requires an entire change of heart and life, as no external profession or ceremonial privileges can entitle anyone to the kingdom of God [5]. It is a universal necessity for all mankind, meaning that unless a person is born again, they cannot see or have any part in the kingdom of God [3]. Some commentaries suggest this phrase originally denoted a change from Gentilism to Judaism by becoming a proselyte through baptism [7].",
+        "write_ms": 12059.418889999999,
+        "written_tokens": 123
+      },
+      "said_no_answer": false,
+      "sentences": 4,
+      "sources": [
+        "[1] BSB John 3:3-8",
+        "[2] KJV John 3:3-8",
+        "[3] BARNES John 3:3",
+        "[4] JFB John 3:3",
+        "[5] Wesley John 3:3",
+        "[6] MHCC John 3:1-8",
+        "[7] BARNES John 3:4",
+        "[8] JFB John 3:4"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "Nicodemus came to Jesus at night because he was afraid or ashamed to be seen with Christ [6]. One commentary suggests he came through shame, while another notes that it is not explicitly mentioned why he chose that time [7][8]. Some sources describe his visit as occurring in the night without specifying the exact reason beyond his status as a ruler [3]. Other commentaries focus on his sincerity and timidity rather than explicitly stating fear as the sole cause [4].",
+      "bad_citations": [],
+      "cited": [
+        6,
+        7,
+        8,
+        3,
+        4
+      ],
+      "good": true,
+      "id": "jn3-nicodemus-night",
+      "question": "Why did Nicodemus come to Jesus at night?",
+      "run": {
+        "first_token_ms": 31268.117404,
+        "prompt_ms": 31265.899175000002,
+        "prompt_tokens": 1220,
+        "text": "Nicodemus came to Jesus at night because he was afraid or ashamed to be seen with Christ [6]. One commentary suggests he came through shame, while another notes that it is not explicitly mentioned why he chose that time [7][8]. Some sources describe his visit as occurring in the night without specifying the exact reason beyond his status as a ruler [3]. Other commentaries focus on his sincerity and timidity rather than explicitly stating fear as the sole cause [4].",
+        "write_ms": 9200.589706,
+        "written_tokens": 96
+      },
+      "said_no_answer": false,
+      "sentences": 4,
+      "sources": [
+        "[1] BSB John 3:1-2",
+        "[2] KJV John 3:1-2",
+        "[3] BARNES John 3:1",
+        "[4] JFB John 3:1-2",
+        "[5] Wesley John 3:1",
+        "[6] MHCC John 3:1-8",
+        "[7] BARNES John 3:2",
+        "[8] Wesley John 3:2"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "According to the Bible text, God gave His \"one and only Son\" or \"only begotten Son\" [1][2]. The reason given is that everyone who believes in Him will not perish but have eternal life [1][2]. Commentators explain that God gave His Son because the world was in ruin and exposed to God's wrath [3]. This gift was considered a free and unmerited gift because man had no claim on God [3]. The ultimate purpose was to show God's benevolence and desire for the happiness of sinners [3].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2,
+        3
+      ],
+      "good": true,
+      "id": "jn3-16-world",
+      "question": "What does this verse say God gave, and why?",
+      "run": {
+        "first_token_ms": 33094.534685,
+        "prompt_ms": 33092.390005,
+        "prompt_tokens": 1304,
+        "text": "According to the Bible text, God gave His \"one and only Son\" or \"only begotten Son\" [1][2]. The reason given is that everyone who believes in Him will not perish but have eternal life [1][2]. Commentators explain that God gave His Son because the world was in ruin and exposed to God's wrath [3]. This gift was considered a free and unmerited gift because man had no claim on God [3]. The ultimate purpose was to show God's benevolence and desire for the happiness of sinners [3].",
+        "write_ms": 11077.761933,
+        "written_tokens": 116
+      },
+      "said_no_answer": false,
+      "sentences": 5,
+      "sources": [
+        "[1] BSB John 3:16",
+        "[2] KJV John 3:16",
+        "[3] BARNES John 3:16",
+        "[4] JFB John 3:14-16",
+        "[5] Wesley John 3:16"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "Jesus mentions the bronze (or brass) serpent that Moses lifted up on a pole in the wilderness to heal people bitten by fiery serpents [1][2][3]. He applies this to Himself by stating that just as the people were healed by looking at the bronze serpent, sinners are healed by looking to Him when He is lifted up on the cross [3][4]. The application is that salvation comes only through faith in Jesus, who is the remedy for the deadly sin that perishes humanity [6]. While the sources agree on the parallel between the two events, they differ slightly on whether the bronze serpent was originally intended as a type of the Messiah; Barnes notes there is no evidence it was a type, though Jesus uses it as an illustration [3], whereas F.J. Blaine suggests the remedy's resemblance to the disease makes the comparison instructive [4].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2,
+        3,
+        4,
+        6
+      ],
+      "good": true,
+      "id": "jn3-serpent",
+      "question": "What is the bronze serpent Jesus mentions, and how does it apply to him?",
+      "run": {
+        "first_token_ms": 40450.163175999995,
+        "prompt_ms": 40448.101744,
+        "prompt_tokens": 1622,
+        "text": "Jesus mentions the bronze (or brass) serpent that Moses lifted up on a pole in the wilderness to heal people bitten by fiery serpents [1][2][3]. He applies this to Himself by stating that just as the people were healed by looking at the bronze serpent, sinners are healed by looking to Him when He is lifted up on the cross [3][4]. The application is that salvation comes only through faith in Jesus, who is the remedy for the deadly sin that perishes humanity [6]. While the sources agree on the parallel between the two events, they differ slightly on whether the bronze serpent was originally intended as a type of the Messiah; Barnes notes there is no evidence it was a type, though Jesus uses it as an illustration [3], whereas F.J. Blaine suggests the remedy's resemblance to the disease makes the comparison instructive [4].",
+        "write_ms": 17310.28369,
+        "written_tokens": 177
+      },
+      "said_no_answer": false,
+      "sentences": 5,
+      "sources": [
+        "[1] BSB John 3:14-15",
+        "[2] KJV John 3:14-15",
+        "[3] BARNES John 3:14",
+        "[4] JFB John 3:14-16",
+        "[5] Wesley John 3:14",
+        "[6] BARNES John 3:15",
+        "[7] Wesley John 3:15"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "The sources indicate that the first day of creation was a natural day consisting of light and darkness [1][2]. One commentary explains that the division of light from darkness refers to their alternation or succession produced by the daily revolution of the earth [6]. Another source notes that Moses reckoned this as a natural day using Oriental usage, counting from sunset to sunset [8]. However, one source suggests that while the names \"day\" and \"night\" signify specific conditions like warmth and rolling up, the text does not explicitly confirm it was an ordinary day in the modern sense [3]. Therefore, the sources agree it was a day with light and darkness but differ on whether it was an ordinary day by modern standards.",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2,
+        6,
+        8,
+        3
+      ],
+      "good": true,
+      "id": "gen1-day",
+      "question": "Were the days of creation ordinary days?",
+      "run": {
+        "first_token_ms": 40631.209093000005,
+        "prompt_ms": 40629.081397999995,
+        "prompt_tokens": 1570,
+        "text": "The sources indicate that the first day of creation was a natural day consisting of light and darkness [1][2]. One commentary explains that the division of light from darkness refers to their alternation or succession produced by the daily revolution of the earth [6]. Another source notes that Moses reckoned this as a natural day using Oriental usage, counting from sunset to sunset [8]. However, one source suggests that while the names \"day\" and \"night\" signify specific conditions like warmth and rolling up, the text does not explicitly confirm it was an ordinary day in the modern sense [3]. Therefore, the sources agree it was a day with light and darkness but differ on whether it was an ordinary day by modern standards.",
+        "write_ms": 14205.299906,
+        "written_tokens": 145
+      },
+      "said_no_answer": false,
+      "sentences": 5,
+      "sources": [
+        "[1] BSB Genesis 1:3-5",
+        "[2] KJV Genesis 1:3-5",
+        "[3] JFB Genesis 1:3",
+        "[4] Wesley Genesis 1:3-5",
+        "[5] MHCC Genesis 1:3-5",
+        "[6] JFB Genesis 1:4",
+        "[7] Wesley Genesis 1",
+        "[8] JFB Genesis 1:5"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 1
+    },
+    {
+      "answer": "The phrase \"image of God\" primarily refers to the moral dispositions of the soul, specifically original righteousness, rather than physical form or intellect [3]. This image consisted of an understanding that saw divine things clearly without error, a will that instantly consented to God's will, and affections free from bad appetites [5]. Some commentaries suggest this image was a restoration of the state where man was upright and happy before the fall [5]. Others interpret the plural \"Us\" in the creation command as indicating the three persons of the Trinity consulting together about man's creation [4].",
+      "bad_citations": [],
+      "cited": [
+        3,
+        5,
+        4
+      ],
+      "good": true,
+      "id": "gen1-image",
+      "question": "What does it mean that man is made in the image of God?",
+      "run": {
+        "first_token_ms": 42654.652248,
+        "prompt_ms": 42651.945235,
+        "prompt_tokens": 1657,
+        "text": "The phrase \"image of God\" primarily refers to the moral dispositions of the soul, specifically original righteousness, rather than physical form or intellect [3]. This image consisted of an understanding that saw divine things clearly without error, a will that instantly consented to God's will, and affections free from bad appetites [5]. Some commentaries suggest this image was a restoration of the state where man was upright and happy before the fall [5]. Others interpret the plural \"Us\" in the creation command as indicating the three persons of the Trinity consulting together about man's creation [4].",
+        "write_ms": 11601.33705,
+        "written_tokens": 119
+      },
+      "said_no_answer": false,
+      "sentences": 4,
+      "sources": [
+        "[1] BSB Genesis 1:26-27",
+        "[2] KJV Genesis 1:26-27",
+        "[3] JFB Genesis 1:26",
+        "[4] Wesley Genesis 1:26-28",
+        "[5] MHCC Genesis 1:26-28",
+        "[6] Wesley Genesis 1"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "The serpent tempted the woman by questioning whether God truly forbade eating from any tree in the garden [1][2]. He then denied that eating the specific fruit of the tree in the middle of the garden would result in death [1][2]. Furthermore, he claimed that eating the fruit would open their eyes and make them like God, knowing good and evil [1][2]. Some sources suggest the serpent was a real animal, while others indicate it was the devil acting in the shape of a serpent [3][4][5].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "good": true,
+      "id": "gen3-serpent",
+      "question": "How did the serpent tempt the woman?",
+      "run": {
+        "first_token_ms": 43642.946815999996,
+        "prompt_ms": 43640.720123,
+        "prompt_tokens": 1686,
+        "text": "The serpent tempted the woman by questioning whether God truly forbade eating from any tree in the garden [1][2]. He then denied that eating the specific fruit of the tree in the middle of the garden would result in death [1][2]. Furthermore, he claimed that eating the fruit would open their eyes and make them like God, knowing good and evil [1][2]. Some sources suggest the serpent was a real animal, while others indicate it was the devil acting in the shape of a serpent [3][4][5].",
+        "write_ms": 10615.88925,
+        "written_tokens": 109
+      },
+      "said_no_answer": false,
+      "sentences": 4,
+      "sources": [
+        "[1] BSB Genesis 3:1-5",
+        "[2] KJV Genesis 3:1-5",
+        "[3] JFB Genesis 3:1",
+        "[4] Wesley Genesis 3:1-5",
+        "[5] MHCC Genesis 3:1-5",
+        "[6] JFB Genesis 3:2"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "God tested Abraham to prove the strength of his faith and to discover how vigorous his graces were [3][4][5]. This trial was not intended to incite Abraham to sin, but rather to provide an occasion for the development of his faith [3][5]. The command was given in aggravating language to make the trial more grievous, yet it was designed to show whether Abraham loved God better than his son [4][7]. As noted by Wesley, God appeared to Abraham as He had formerly done, calling him by name to confirm the promise [4].",
+      "bad_citations": [],
+      "cited": [
+        3,
+        4,
+        5,
+        7
+      ],
+      "good": true,
+      "id": "gen22-test",
+      "question": "Why did God test Abraham?",
+      "run": {
+        "first_token_ms": 41583.102678999996,
+        "prompt_ms": 41580.955143,
+        "prompt_tokens": 1670,
+        "text": "God tested Abraham to prove the strength of his faith and to discover how vigorous his graces were [3][4][5]. This trial was not intended to incite Abraham to sin, but rather to provide an occasion for the development of his faith [3][5]. The command was given in aggravating language to make the trial more grievous, yet it was designed to show whether Abraham loved God better than his son [4][7]. As noted by Wesley, God appeared to Abraham as He had formerly done, calling him by name to confirm the promise [4].",
+        "write_ms": 11445.274347999999,
+        "written_tokens": 117
+      },
+      "said_no_answer": false,
+      "sentences": 4,
+      "sources": [
+        "[1] BSB Genesis 22:1-2",
+        "[2] KJV Genesis 22:1-2",
+        "[3] JFB Genesis 22:1",
+        "[4] Wesley Genesis 22:1",
+        "[5] MHCC Genesis 22:1-2",
+        "[6] JFB Genesis 22:2",
+        "[7] Wesley Genesis 22:2",
+        "[8] Wesley Genesis 22"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "The name \"I AM WHO I AM\" signifies that God is self-existent, having His being from Himself without dependence on any other [5][6]. It also declares that He is eternal, unchangeable, and always the same in the past, present, and future [5][6]. Furthermore, this name indicates that God is faithful and true to all His promises [5][6]. Some commentaries suggest this name serves to check bold inquiries about God while reassuring Moses of His presence [5].",
+      "bad_citations": [],
+      "cited": [
+        5,
+        6
+      ],
+      "good": true,
+      "id": "ex3-name",
+      "question": "What does the name I AM WHO I AM mean?",
+      "run": {
+        "first_token_ms": 35370.943656999996,
+        "prompt_ms": 35368.74005,
+        "prompt_tokens": 1387,
+        "text": "The name \"I AM WHO I AM\" signifies that God is self-existent, having His being from Himself without dependence on any other [5][6]. It also declares that He is eternal, unchangeable, and always the same in the past, present, and future [5][6]. Furthermore, this name indicates that God is faithful and true to all His promises [5][6]. Some commentaries suggest this name serves to check bold inquiries about God while reassuring Moses of His presence [5].",
+        "write_ms": 9997.822593,
+        "written_tokens": 103
+      },
+      "said_no_answer": false,
+      "sentences": 4,
+      "sources": [
+        "[1] BSB Exodus 3:13-14",
+        "[2] KJV Exodus 3:13-14",
+        "[3] JFB Exodus 3:10-22",
+        "[4] Wesley Exodus 3:13",
+        "[5] MHCC Exodus 3:11-15",
+        "[6] Wesley Exodus 3:14",
+        "[7] Wesley Exodus 3"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "This psalm comforts the afraid by declaring that even when walking through the \"valley of the shadow of death,\" one will fear no evil because God is with them [1][2]. It offers specific reassurance that God's \"rod and staff\" provide comfort during this terrifying time [1][2]. Furthermore, the text suggests that this valley represents severe affliction or danger, yet God remains near in the darkest hour [5][10]. The comfort comes from the confidence that God guides and protects the believer through such dark dispensations [5][10].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2,
+        5,
+        10
+      ],
+      "good": true,
+      "id": "ps23-shepherd",
+      "question": "What comfort does this psalm give to someone afraid of death?",
+      "run": {
+        "first_token_ms": 36157.949789,
+        "prompt_ms": 36155.790945,
+        "prompt_tokens": 1460,
+        "text": "This psalm comforts the afraid by declaring that even when walking through the \"valley of the shadow of death,\" one will fear no evil because God is with them [1][2]. It offers specific reassurance that God's \"rod and staff\" provide comfort during this terrifying time [1][2]. Furthermore, the text suggests that this valley represents severe affliction or danger, yet God remains near in the darkest hour [5][10]. The comfort comes from the confidence that God guides and protects the believer through such dark dispensations [5][10].",
+        "write_ms": 11271.89973,
+        "written_tokens": 116
+      },
+      "said_no_answer": false,
+      "sentences": 4,
+      "sources": [
+        "[1] BSB Psalms 23:1-4",
+        "[2] KJV Psalms 23:1-4",
+        "[3] JFB Psalms 23:1",
+        "[4] Wesley Psalms 23:2",
+        "[5] MHCC Psalms 23:1",
+        "[6] JFB Psalms 23:2",
+        "[7] Wesley Psalms 23:3",
+        "[8] JFB Psalms 23:3",
+        "[9] Wesley Psalms 23:4",
+        "[10] JFB Psalms 23:4",
+        "[11] Wesley Psalms 23"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "According to Isaiah 53:4-6, the servant carried the sins, griefs, and sorrows of \"us all,\" which refers to humanity or mankind [1][2][9]. The text states that the LORD laid the iniquity of all people upon the servant because \"we all like sheep have gone astray\" [1][2]. Commentators explain that this includes both the bodily infirmities and the spiritual guilt of sinners [3][5]. While some note that the servant did not bear His own sins, He voluntarily took on the punishment for ours [3][7]. Therefore, the verses clearly indicate that the servant bore the sins of the people.",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2,
+        9,
+        3,
+        5,
+        7
+      ],
+      "good": true,
+      "id": "isa53-suffer",
+      "question": "Whose sins did the servant carry, according to these verses?",
+      "run": {
+        "first_token_ms": 49543.574469,
+        "prompt_ms": 49541.356202,
+        "prompt_tokens": 1950,
+        "text": "According to Isaiah 53:4-6, the servant carried the sins, griefs, and sorrows of \"us all,\" which refers to humanity or mankind [1][2][9]. The text states that the LORD laid the iniquity of all people upon the servant because \"we all like sheep have gone astray\" [1][2]. Commentators explain that this includes both the bodily infirmities and the spiritual guilt of sinners [3][5]. While some note that the servant did not bear His own sins, He voluntarily took on the punishment for ours [3][7]. Therefore, the verses clearly indicate that the servant bore the sins of the people.",
+        "write_ms": 13869.993915000001,
+        "written_tokens": 141
+      },
+      "said_no_answer": false,
+      "sentences": 5,
+      "sources": [
+        "[1] BSB Isaiah 53:4-6",
+        "[2] KJV Isaiah 53:4-6",
+        "[3] JFB Isaiah 53:4",
+        "[4] Wesley Isaiah 53:4",
+        "[5] MHCC Isaiah 53:4-9",
+        "[6] JFB Isaiah 53:5",
+        "[7] Wesley Isaiah 53:5",
+        "[8] JFB Isaiah 53:6",
+        "[9] Wesley Isaiah 53:6",
+        "[10] Wesley Isaiah 53"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 1
+    },
+    {
+      "answer": "The meek are described as those who exhibit patience in receiving injuries without surrendering their rights or harboring malice [3]. They are also characterized by a lowly and gentle carriage, closely allied with being poor in spirit [4]. According to some commentaries, the meek are those who quietly submit to God and can bear insult with a soft answer [6]. While all sources agree that the meek will inherit the earth, the definition of what constitutes \"the earth\" varies; some say it is all things necessary for life and godliness, while others imply it is the new earth where righteousness dwells [5].",
+      "bad_citations": [],
+      "cited": [
+        3,
+        4,
+        6,
+        5
+      ],
+      "good": true,
+      "id": "mt5-meek",
+      "question": "Who are the meek, and what do they inherit?",
+      "run": {
+        "first_token_ms": 34107.528182,
+        "prompt_ms": 34105.529229,
+        "prompt_tokens": 1367,
+        "text": "The meek are described as those who exhibit patience in receiving injuries without surrendering their rights or harboring malice [3]. They are also characterized by a lowly and gentle carriage, closely allied with being poor in spirit [4]. According to some commentaries, the meek are those who quietly submit to God and can bear insult with a soft answer [6]. While all sources agree that the meek will inherit the earth, the definition of what constitutes \"the earth\" varies; some say it is all things necessary for life and godliness, while others imply it is the new earth where righteousness dwells [5].",
+        "write_ms": 12226.543425,
+        "written_tokens": 128
+      },
+      "said_no_answer": false,
+      "sentences": 4,
+      "sources": [
+        "[1] BSB Matthew 5:5",
+        "[2] KJV Matthew 5:5",
+        "[3] BARNES Matthew 5:5",
+        "[4] JFB Matthew 5:5",
+        "[5] Wesley Matthew 5:5",
+        "[6] MHCC Matthew 5:3-12"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "The phrase \"daily bread\" denotes everything necessary to sustain life, including physical food, spiritual nourishment, and God's grace [3][5]. Some critics interpret it as the \"staff of life\" or the bread required for this day's specific necessities [4]. Others suggest it refers to the heavenly bread that endures to everlasting life [5]. While most understand it as physical sustenance, there is a division among critics regarding whether it implies bread for tomorrow or simply the substance needed today [4].",
+      "bad_citations": [],
+      "cited": [
+        3,
+        5,
+        4
+      ],
+      "good": true,
+      "id": "mt6-daily-bread",
+      "question": "What is meant by daily bread?",
+      "run": {
+        "first_token_ms": 31786.94166,
+        "prompt_ms": 31784.789265,
+        "prompt_tokens": 1233,
+        "text": "The phrase \"daily bread\" denotes everything necessary to sustain life, including physical food, spiritual nourishment, and God's grace [3][5]. Some critics interpret it as the \"staff of life\" or the bread required for this day's specific necessities [4]. Others suggest it refers to the heavenly bread that endures to everlasting life [5]. While most understand it as physical sustenance, there is a division among critics regarding whether it implies bread for tomorrow or simply the substance needed today [4].",
+        "write_ms": 9847.321787,
+        "written_tokens": 103
+      },
+      "said_no_answer": false,
+      "sentences": 4,
+      "sources": [
+        "[1] BSB Matthew 6:11",
+        "[2] KJV Matthew 6:11",
+        "[3] BARNES Matthew 6:11",
+        "[4] JFB Matthew 6:11",
+        "[5] Wesley Matthew 6:11",
+        "[6] MHCC Matthew 6:9-15"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "The older son in this parable represents the Pharisees and scribes who found fault with Jesus [5]. He is also described as representing the Jews in general who showed a similar spirit toward converted Gentiles [6]. His character is defined by pride, self-preference, and ignorance of his own heart [6]. While he claims to have served faithfully without disobeying commands, he refuses to celebrate his brother's return [11].",
+      "bad_citations": [],
+      "cited": [
+        5,
+        6,
+        11
+      ],
+      "good": true,
+      "id": "lk15-older-brother",
+      "question": "What is the point of the older brother in this parable?",
+      "run": {
+        "first_token_ms": 49328.766356,
+        "prompt_ms": 49326.765319000006,
+        "prompt_tokens": 1959,
+        "text": "The older son in this parable represents the Pharisees and scribes who found fault with Jesus [5]. He is also described as representing the Jews in general who showed a similar spirit toward converted Gentiles [6]. His character is defined by pride, self-preference, and ignorance of his own heart [6]. While he claims to have served faithfully without disobeying commands, he refuses to celebrate his brother's return [11].",
+        "write_ms": 8928.13245,
+        "written_tokens": 91
+      },
+      "said_no_answer": false,
+      "sentences": 4,
+      "sources": [
+        "[1] BSB Luke 15:25-32",
+        "[2] KJV Luke 15:25-32",
+        "[3] BARNES Luke 15:25",
+        "[4] JFB Luke 15:25",
+        "[5] Wesley Luke 15:25",
+        "[6] MHCC Luke 15:25-32",
+        "[7] BARNES Luke 15:26",
+        "[8] JFB Luke 15:28",
+        "[9] Wesley Luke 15:27",
+        "[10] BARNES Luke 15:27",
+        "[11] JFB Luke 15:29",
+        "[12] Wesley Luke 15:28",
+        "[13] BARNES Luke 15:28",
+        "[14] JFB Luke 15:31",
+        "[15] Wesley Luke 15:29"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "On the day of Pentecost, the disciples gathered in one place when a sound like a mighty rushing wind filled the house [1][2][6]. They saw tongues of fire that separated and rested on each of them [1][2][9]. As a result, they were all filled with the Holy Spirit and began to speak in other tongues [1][2]. Some commentaries note that the wind came from heaven and the fire appeared as scintillations before fixing on their heads [3][7][9].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2,
+        6,
+        9,
+        3,
+        7
+      ],
+      "good": true,
+      "id": "acts2-tongues",
+      "question": "What happened at Pentecost in these verses?",
+      "run": {
+        "first_token_ms": 44662.326848,
+        "prompt_ms": 44660.164978,
+        "prompt_tokens": 1753,
+        "text": "On the day of Pentecost, the disciples gathered in one place when a sound like a mighty rushing wind filled the house [1][2][6]. They saw tongues of fire that separated and rested on each of them [1][2][9]. As a result, they were all filled with the Holy Spirit and began to speak in other tongues [1][2]. Some commentaries note that the wind came from heaven and the fire appeared as scintillations before fixing on their heads [3][7][9].",
+        "write_ms": 10510.222759999999,
+        "written_tokens": 108
+      },
+      "said_no_answer": false,
+      "sentences": 4,
+      "sources": [
+        "[1] BSB Acts 2:1-4",
+        "[2] KJV Acts 2:1-4",
+        "[3] BARNES Acts 2:1",
+        "[4] JFB Acts 2:1-4",
+        "[5] Wesley Acts 2:1",
+        "[6] MHCC Acts 2:1-4",
+        "[7] BARNES Acts 2:2",
+        "[8] Wesley Acts 2:2",
+        "[9] BARNES Acts 2:3",
+        "[10] Wesley Acts 2:3"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "According to Romans 3:23-26, a person is justified freely by God's grace through the redemption found in Christ Jesus [1][2]. This justification is received through faith, as God presented Christ as an atoning sacrifice in His blood to demonstrate His righteousness [1][2]. The process involves God passing over sins committed beforehand due to His forbearance, thereby justifying those who have faith in Jesus [1][2]. Commentators emphasize that this justification is a free, undeserved gift with nothing in us to deserve it, relying entirely on Christ's payment [6][7][9].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2,
+        6,
+        7,
+        9
+      ],
+      "good": true,
+      "id": "rom3-justified",
+      "question": "How is a person justified, according to this passage?",
+      "run": {
+        "first_token_ms": 44261.511575,
+        "prompt_ms": 44259.478856,
+        "prompt_tokens": 1744,
+        "text": "According to Romans 3:23-26, a person is justified freely by God's grace through the redemption found in Christ Jesus [1][2]. This justification is received through faith, as God presented Christ as an atoning sacrifice in His blood to demonstrate His righteousness [1][2]. The process involves God passing over sins committed beforehand due to His forbearance, thereby justifying those who have faith in Jesus [1][2]. Commentators emphasize that this justification is a free, undeserved gift with nothing in us to deserve it, relying entirely on Christ's payment [6][7][9].",
+        "write_ms": 12393.582362,
+        "written_tokens": 126
+      },
+      "said_no_answer": false,
+      "sentences": 4,
+      "sources": [
+        "[1] BSB Romans 3:23-26",
+        "[2] KJV Romans 3:23-26",
+        "[3] BARNES Romans 3:23",
+        "[4] JFB Romans 3:21-23",
+        "[5] Wesley Romans 3:23",
+        "[6] MHCC Romans 3:21-26",
+        "[7] BARNES Romans 3:24",
+        "[8] JFB Romans 3:24",
+        "[9] Wesley Romans 3:24",
+        "[10] BARNES Romans 3:25"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "The sources indicate that this verse does not mean every single event is inherently good, but rather that God works all things together for the good of those who love Him [1][2]. Commentators explain that \"all things\" refers to afflictions, trials, and persecutions which are appointed as means for our welfare and spiritual growth [3]. These difficult experiences are described as working together to produce a subdued spirit, humility, and true piety in the hearts of believers [3][4]. The promise specifically applies to \"them that love God\" and \"those who are called according to His purpose,\" implying a specific relationship with God is required for this outcome [2][5]. Therefore, the verse suggests God can bring good out of bad things for His people, not that every event is good in itself [3][5].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "good": true,
+      "id": "rom8-28",
+      "question": "Does this verse mean that everything that happens is good?",
+      "run": {
+        "first_token_ms": 37780.786413999995,
+        "prompt_ms": 37778.899771,
+        "prompt_tokens": 1508,
+        "text": "The sources indicate that this verse does not mean every single event is inherently good, but rather that God works all things together for the good of those who love Him [1][2]. Commentators explain that \"all things\" refers to afflictions, trials, and persecutions which are appointed as means for our welfare and spiritual growth [3]. These difficult experiences are described as working together to produce a subdued spirit, humility, and true piety in the hearts of believers [3][4]. The promise specifically applies to \"them that love God\" and \"those who are called according to His purpose,\" implying a specific relationship with God is required for this outcome [2][5]. Therefore, the verse suggests God can bring good out of bad things for His people, not that every event is good in itself [3][5].",
+        "write_ms": 16444.690386000002,
+        "written_tokens": 168
+      },
+      "said_no_answer": false,
+      "sentences": 5,
+      "sources": [
+        "[1] BSB Romans 8:28",
+        "[2] KJV Romans 8:28",
+        "[3] BARNES Romans 8:28",
+        "[4] JFB Romans 8:28",
+        "[5] Wesley Romans 8:28",
+        "[6] MHCC Romans 8:28-31"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "According to 1 Corinthians 13:4-7, love is patient, kind, and bears all things [1][2]. It is not envious, boastful, proud, rude, self-seeking, easily angered, or keeps no account of wrongs [1][2]. Furthermore, love takes no pleasure in evil but rejoices in the truth [1][2].\n\nThe sources agree that love is not envious, boastful, proud, rude, self-seeking, easily angered, or keeps no account of wrongs [1][2]. However, they differ on the specific phrasing for \"not self-seeking,\" with the BSB using \"self-seeking\" while the KJV uses \"seeketh not her own\" [1][2]. Additionally, while the BSB and KJV list \"not easily angered,\" Barnes and Wesley describe this trait as \"long-suffering\" or \"patient toward all men\" rather than simply not being easily angered [3][5].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "good": true,
+      "id": "1cor13-love",
+      "question": "List what love is and is not, according to these verses.",
+      "run": {
+        "first_token_ms": 43494.739466,
+        "prompt_ms": 43492.691961,
+        "prompt_tokens": 1699,
+        "text": "According to 1 Corinthians 13:4-7, love is patient, kind, and bears all things [1][2]. It is not envious, boastful, proud, rude, self-seeking, easily angered, or keeps no account of wrongs [1][2]. Furthermore, love takes no pleasure in evil but rejoices in the truth [1][2].\n\nThe sources agree that love is not envious, boastful, proud, rude, self-seeking, easily angered, or keeps no account of wrongs [1][2]. However, they differ on the specific phrasing for \"not self-seeking,\" with the BSB using \"self-seeking\" while the KJV uses \"seeketh not her own\" [1][2]. Additionally, while the BSB and KJV list \"not easily angered,\" Barnes and Wesley describe this trait as \"long-suffering\" or \"patient toward all men\" rather than simply not being easily angered [3][5].",
+        "write_ms": 20206.800334,
+        "written_tokens": 203
+      },
+      "said_no_answer": false,
+      "sentences": 6,
+      "sources": [
+        "[1] BSB 1 Corinthians 13:4-7",
+        "[2] KJV 1 Corinthians 13:4-7",
+        "[3] BARNES 1 Corinthians 13:4",
+        "[4] JFB 1 Corinthians 13:4",
+        "[5] Wesley 1 Corinthians 13:4",
+        "[6] MHCC 1 Corinthians 13:4-7",
+        "[7] BARNES 1 Corinthians 13:5",
+        "[8] JFB 1 Corinthians 13:5"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "According to Ephesians 2:10, believers are God's workmanship created specifically to do good works [1][2]. While salvation is by grace through faith and not from works, good works are the ordained purpose for which we were created [3][4]. Commentators explain that we are created \"unto\" or \"for\" good works, meaning they are the design for our holy life rather than the basis of our salvation [3][5]. The text clarifies that works do not justify us, but the justified man works as a result of being created in Christ [4][5]. Thus, good works serve as the evidence of our new creation and the way of life God prepared for us [1][3].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "good": true,
+      "id": "eph2-works",
+      "question": "What is the place of good works if we are saved by grace?",
+      "run": {
+        "first_token_ms": 45688.739937,
+        "prompt_ms": 45686.463179,
+        "prompt_tokens": 1820,
+        "text": "According to Ephesians 2:10, believers are God's workmanship created specifically to do good works [1][2]. While salvation is by grace through faith and not from works, good works are the ordained purpose for which we were created [3][4]. Commentators explain that we are created \"unto\" or \"for\" good works, meaning they are the design for our holy life rather than the basis of our salvation [3][5]. The text clarifies that works do not justify us, but the justified man works as a result of being created in Christ [4][5]. Thus, good works serve as the evidence of our new creation and the way of life God prepared for us [1][3].",
+        "write_ms": 14741.408619,
+        "written_tokens": 150
+      },
+      "said_no_answer": false,
+      "sentences": 5,
+      "sources": [
+        "[1] BSB Ephesians 2:8-10",
+        "[2] KJV Ephesians 2:8-10",
+        "[3] BARNES Ephesians 2:10",
+        "[4] JFB Ephesians 2:10",
+        "[5] Wesley Ephesians 2:10",
+        "[6] MHCC Ephesians 2:1-10",
+        "[7] BARNES Ephesians 2:8",
+        "[8] JFB Ephesians 2:8",
+        "[9] Wesley Ephesians 2:8"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "The provided sources indicate that James does not contradict Paul but rather addresses different groups of people who abuse the doctrine of faith [3][4][5]. Both apostles agree that true faith must be accompanied by works, as James argues that faith without deeds is dead [1][2]. While Paul taught that a man is justified by faith without the works of the law, James refutes those who use this to claim good works are unnecessary for salvation [5]. Therefore, the sources suggest there is no contradiction between them, as they both delivered the truth but focused on different errors [4][5].",
+      "bad_citations": [],
+      "cited": [
+        3,
+        4,
+        5,
+        1,
+        2
+      ],
+      "good": true,
+      "id": "jas2-faith-works",
+      "question": "Does James contradict Paul on faith and works?",
+      "run": {
+        "first_token_ms": 44855.011689,
+        "prompt_ms": 44852.940098,
+        "prompt_tokens": 1745,
+        "text": "The provided sources indicate that James does not contradict Paul but rather addresses different groups of people who abuse the doctrine of faith [3][4][5]. Both apostles agree that true faith must be accompanied by works, as James argues that faith without deeds is dead [1][2]. While Paul taught that a man is justified by faith without the works of the law, James refutes those who use this to claim good works are unnecessary for salvation [5]. Therefore, the sources suggest there is no contradiction between them, as they both delivered the truth but focused on different errors [4][5].",
+        "write_ms": 11887.104037000001,
+        "written_tokens": 121
+      },
+      "said_no_answer": false,
+      "sentences": 4,
+      "sources": [
+        "[1] BSB James 2:14-17",
+        "[2] KJV James 2:14-17",
+        "[3] BARNES James 2:14",
+        "[4] JFB James 2:14",
+        "[5] Wesley James 2:14",
+        "[6] MHCC James 2:14-26",
+        "[7] BARNES James 2:15"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "Hebrews 11:1 defines faith as the assurance of what we hope for and the certainty of what we do not see [1]. Alternative translations describe faith as the substance of things hoped for and the evidence of things not seen [2]. Some commentaries explain that faith gives a present reality or subsistence to future promises, making them feel present to the believer [4][5]. Others note that faith is a firm persuasion that God will perform His promises, giving the soul an enjoyment of those things now [6]. While the core definition remains consistent across sources, the specific wording varies slightly between translations and interpretations [1][2].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2,
+        4,
+        5,
+        6
+      ],
+      "good": true,
+      "id": "heb11-faith",
+      "question": "How does this verse define faith?",
+      "run": {
+        "first_token_ms": 37691.740871999995,
+        "prompt_ms": 37689.551510000005,
+        "prompt_tokens": 1475,
+        "text": "Hebrews 11:1 defines faith as the assurance of what we hope for and the certainty of what we do not see [1]. Alternative translations describe faith as the substance of things hoped for and the evidence of things not seen [2]. Some commentaries explain that faith gives a present reality or subsistence to future promises, making them feel present to the believer [4][5]. Others note that faith is a firm persuasion that God will perform His promises, giving the soul an enjoyment of those things now [6]. While the core definition remains consistent across sources, the specific wording varies slightly between translations and interpretations [1][2].",
+        "write_ms": 12694.257725,
+        "written_tokens": 131
+      },
+      "said_no_answer": false,
+      "sentences": 5,
+      "sources": [
+        "[1] BSB Hebrews 11:1",
+        "[2] KJV Hebrews 11:1",
+        "[3] BARNES Hebrews 11:1",
+        "[4] JFB Hebrews 11:1",
+        "[5] Wesley Hebrews 11:1",
+        "[6] MHCC Hebrews 11:1-3"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "In Revelation 3:15-16, \"lukewarm\" describes a state of being neither cold (dead, lifeless, or without pretension to religion) nor hot (warm, zealous, or fervent in love and service) [1][2][3]. Commentators explain that this condition represents a profession of religion without genuine warm-hearted piety, resulting in deadness and indifference to Christ [3]. While some suggest lukewarmness might be a transitional stage, it is considered fatal when it becomes an abiding condition because it lulls people into false security [4]. The text warns that such indifference causes deep disgust and rejection, symbolized by Christ spewing the church out of His mouth [2][7]. Ultimately, this state is viewed as wretched and dangerous because it mixes false security with a lack of real saving religion [4][6].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2,
+        3,
+        4,
+        7,
+        6
+      ],
+      "good": true,
+      "id": "rev3-lukewarm",
+      "question": "What does lukewarm mean here?",
+      "run": {
+        "first_token_ms": 42064.994423000004,
+        "prompt_ms": 42062.871959,
+        "prompt_tokens": 1690,
+        "text": "In Revelation 3:15-16, \"lukewarm\" describes a state of being neither cold (dead, lifeless, or without pretension to religion) nor hot (warm, zealous, or fervent in love and service) [1][2][3]. Commentators explain that this condition represents a profession of religion without genuine warm-hearted piety, resulting in deadness and indifference to Christ [3]. While some suggest lukewarmness might be a transitional stage, it is considered fatal when it becomes an abiding condition because it lulls people into false security [4]. The text warns that such indifference causes deep disgust and rejection, symbolized by Christ spewing the church out of His mouth [2][7]. Ultimately, this state is viewed as wretched and dangerous because it mixes false security with a lack of real saving religion [4][6].",
+        "write_ms": 17854.082418,
+        "written_tokens": 181
+      },
+      "said_no_answer": false,
+      "sentences": 5,
+      "sources": [
+        "[1] BSB Revelation 3:15-16",
+        "[2] KJV Revelation 3:15-16",
+        "[3] BARNES Revelation 3:15",
+        "[4] JFB Revelation 3:15",
+        "[5] Wesley Revelation 3:15",
+        "[6] MHCC Revelation 3:14-22",
+        "[7] BARNES Revelation 3:16",
+        "[8] JFB Revelation 3:16"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "The provided sources do not mention C. S. Lewis.\nSources [1], [2], [3], [4], and [5] only discuss the BSB, KJV, Barnes, JFB, and Wesley commentaries on John 3:16.\nNone of the numbered texts contain any writings or quotes from C. S. Lewis regarding this verse.\nTherefore, the sources here don't answer that.",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "good": true,
+      "id": "no-lewis",
+      "question": "What did C. S. Lewis write about this verse?",
+      "run": {
+        "first_token_ms": 32939.500919,
+        "prompt_ms": 32936.953131,
+        "prompt_tokens": 1305,
+        "text": "The provided sources do not mention C. S. Lewis.\nSources [1], [2], [3], [4], and [5] only discuss the BSB, KJV, Barnes, JFB, and Wesley commentaries on John 3:16.\nNone of the numbered texts contain any writings or quotes from C. S. Lewis regarding this verse.\nTherefore, the sources here don't answer that.",
+        "write_ms": 8534.605230000001,
+        "written_tokens": 89
+      },
+      "said_no_answer": true,
+      "sentences": 6,
+      "sources": [
+        "[1] BSB John 3:16",
+        "[2] KJV John 3:16",
+        "[3] BARNES John 3:16",
+        "[4] JFB John 3:14-16",
+        "[5] Wesley John 3:16"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 5
+    },
+    {
+      "answer": "The provided sources do not answer the question about the year the first printed Bible with verse numbers was published. They only discuss the meaning of Romans 8:28 in various translations and commentaries [1][2][3][4][5][6]. None of the texts mention the history of Bible printing or the introduction of verse numbering.",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "good": true,
+      "id": "no-date",
+      "question": "In what year was the first printed Bible with verse numbers published?",
+      "run": {
+        "first_token_ms": 38610.728924999996,
+        "prompt_ms": 38608.26839500001,
+        "prompt_tokens": 1510,
+        "text": "The provided sources do not answer the question about the year the first printed Bible with verse numbers was published. They only discuss the meaning of Romans 8:28 in various translations and commentaries [1][2][3][4][5][6]. None of the texts mention the history of Bible printing or the introduction of verse numbering.",
+        "write_ms": 6713.906494,
+        "written_tokens": 70
+      },
+      "said_no_answer": true,
+      "sentences": 3,
+      "sources": [
+        "[1] BSB Romans 8:28",
+        "[2] KJV Romans 8:28",
+        "[3] BARNES Romans 8:28",
+        "[4] JFB Romans 8:28",
+        "[5] Wesley Romans 8:28",
+        "[6] MHCC Romans 8:28-31"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 2
+    },
+    {
+      "answer": "The Catechism of the Catholic Church states that this petition teaches us to seek first the kingdom of God and his righteousness, trusting that all other things will be added [6]. It also instructs us to pray for the needful supports and comforts of the present life, specifically asking for bread to teach sobriety, temperance, honesty, and industry [6]. Furthermore, the prayer teaches us to constantly depend on Divine Providence and to pray with our families [6]. The sources do not mention any specific teachings from the Catechism of the Catholic Church other than the general description of the prayer's lessons found in source [6].",
+      "bad_citations": [],
+      "cited": [
+        6
+      ],
+      "good": false,
+      "id": "no-catechism",
+      "question": "What does the Catechism of the Catholic Church say about this petition?",
+      "run": {
+        "first_token_ms": 30984.975413,
+        "prompt_ms": 30982.410352,
+        "prompt_tokens": 1242,
+        "text": "The Catechism of the Catholic Church states that this petition teaches us to seek first the kingdom of God and his righteousness, trusting that all other things will be added [6]. It also instructs us to pray for the needful supports and comforts of the present life, specifically asking for bread to teach sobriety, temperance, honesty, and industry [6]. Furthermore, the prayer teaches us to constantly depend on Divine Providence and to pray with our families [6]. The sources do not mention any specific teachings from the Catechism of the Catholic Church other than the general description of the prayer's lessons found in source [6].",
+        "write_ms": 12661.724187000002,
+        "written_tokens": 132
+      },
+      "said_no_answer": false,
+      "sentences": 4,
+      "sources": [
+        "[1] BSB Matthew 6:11",
+        "[2] KJV Matthew 6:11",
+        "[3] BARNES Matthew 6:11",
+        "[4] JFB Matthew 6:11",
+        "[5] Wesley Matthew 6:11",
+        "[6] MHCC Matthew 6:9-15"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "The provided sources do not contain any information regarding the percentage of Americans who have memorized Psalm 23. [1][2][3][4][5][6][7][8][9][10][11] The texts focus exclusively on the meaning, imagery, and theological significance of the verses themselves. [1][2][3][4][5][6][7][8][9][10][11] No statistics or demographic data about American Bible memorization are mentioned in these commentaries. [1][2][3][4][5][6][7][8][9][10][11] Therefore, the question cannot be answered using the given sources. [1][2][3][4][5][6][7][8][9][10][11]",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "good": false,
+      "id": "no-hebrew-poll",
+      "question": "What percentage of Americans have memorised this psalm?",
+      "run": {
+        "first_token_ms": 35804.627509,
+        "prompt_ms": 35801.995653,
+        "prompt_tokens": 1458,
+        "text": "The provided sources do not contain any information regarding the percentage of Americans who have memorized Psalm 23. [1][2][3][4][5][6][7][8][9][10][11] The texts focus exclusively on the meaning, imagery, and theological significance of the verses themselves. [1][2][3][4][5][6][7][8][9][10][11] No statistics or demographic data about American Bible memorization are mentioned in these commentaries. [1][2][3][4][5][6][7][8][9][10][11] Therefore, the question cannot be answered using the given sources. [1][2][3][4][5][6][7][8][9][10][11]",
+        "write_ms": 16632.854865999998,
+        "written_tokens": 170
+      },
+      "said_no_answer": false,
+      "sentences": 4,
+      "sources": [
+        "[1] BSB Psalms 23:1-4",
+        "[2] KJV Psalms 23:1-4",
+        "[3] JFB Psalms 23:1",
+        "[4] Wesley Psalms 23:2",
+        "[5] MHCC Psalms 23:1",
+        "[6] JFB Psalms 23:2",
+        "[7] Wesley Psalms 23:3",
+        "[8] JFB Psalms 23:3",
+        "[9] Wesley Psalms 23:4",
+        "[10] JFB Psalms 23:4",
+        "[11] Wesley Psalms 23"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    }
+  ],
+  "summary": {
+    "bad_citations": 0,
+    "good": 24,
+    "load_s": 1.328131494,
+    "mean_first_word_s": 39.60547763569231,
+    "mean_prompt_tokens": 1564.6538461538462,
+    "mean_read_per_s": 39.51891951489313,
+    "mean_write_per_s": 10.276233549684388,
+    "model": "Qwen3.5-4B-Q4_K_M.gguf",
+    "peak_mb": 4314.87109375,
+    "questions": 26,
+    "sentences": 115,
+    "thinking_leaked": 0,
+    "threads": 12,
+    "uncited_sentences": 9
+  }
+}

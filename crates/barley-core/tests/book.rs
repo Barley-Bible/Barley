@@ -1,0 +1,110 @@
+//! Books (SPEC.md §14): contents, stepping through sections, links, notes.
+
+use barley_core::{Library, Query, TextEntry, TextKind};
+use sheaf_core::Writer;
+use sheaf_import_commentary::{Run, Section, write_book};
+use sheaf_refs::parse_verse;
+
+fn run(text: &str, refs: &[&str], footnotes: &[&str]) -> Run {
+    Run { text: text.into(), space: true, refs: refs.iter().map(|s| s.to_string()).collect(), footnotes: footnotes.iter().map(|s| s.to_string()).collect(), ..Run::default() }
+}
+
+#[test]
+fn contents_sections_links_and_notes() {
+    let d = std::env::temp_dir().join(format!("barley-book-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).unwrap();
+    // a Bible with Romans 10:17 and Hebrews 11:1
+    let mut w = Writer::create(d.join("b.sheaf")).unwrap();
+    for (k, v) in [
+        ("resource.id", "test.bible"), ("resource.version", "1"), ("resource.title", "Bible"), ("resource.profile", "bible"), ("resource.language", "en"),
+        ("resource.versification", "bible.kjv"), ("license.spdx", "CC0-1.0"), ("license.permitted_uses", "display"), ("provenance.source", "t"), ("provenance.converter", "t"),
+    ] {
+        w.set_meta(k, v).unwrap();
+    }
+    w.add_scheme("bible.kjv", "bible", "KJV").unwrap();
+    w.add_stream("main", "", "").unwrap();
+    for r in ["Rom.10.17", "Heb.11.1"] {
+        let p = w.push_token("main", "word", " ").unwrap();
+        w.add_verse("bible.kjv", &parse_verse(r).unwrap(), p, p).unwrap();
+    }
+    w.finish().unwrap();
+
+    let sections = vec![
+        Section { title: "Part I".into(), depth: 0, runs: vec![] },
+        Section { title: "Hope".into(), depth: 1, runs: vec![run("Hope comes by hearing", &["Rom.10.17"], &["See Romans 10:17 and Heb. xi. 1; also Gen 1:1."]), run("see faith", &["section:2"], &[])] },
+        Section { title: "Faith".into(), depth: 1, runs: vec![run("Faith is the substance.", &[], &[])] },
+        Section { title: "Love".into(), depth: 0, runs: vec![run("The greatest.", &[], &[])] },
+    ];
+    let meta: Vec<(String, String)> = [
+        ("resource.id", "test.book"), ("resource.version", "1"), ("resource.title", "Sermons"), ("resource.language", "en"),
+        ("license.spdx", "LicenseRef-public-domain"), ("license.permitted_uses", "display"), ("provenance.source", "t"), ("provenance.converter", "t"),
+    ]
+    .map(|(a, b)| (a.to_string(), b.to_string()))
+    .to_vec();
+    write_book(&sections, &meta, "sermons", &d.join("s.sheaf")).unwrap();
+
+    let (lib, problems) = Library::open_dir(&d).unwrap();
+    assert!(problems.is_empty(), "{problems:?}");
+    assert_eq!(lib.books.len(), 1);
+    let toc = lib.book_contents(0).unwrap();
+    let seen: Vec<(&str, &str, usize)> = toc.iter().map(|s| (s.key.as_str(), s.title.as_str(), s.depth)).collect();
+    assert_eq!(seen, [("1", "Part I", 0), ("1.1", "Hope", 1), ("1.2", "Faith", 1), ("2", "Love", 0)]);
+
+    // a part without text of its own shows its title
+    let part = lib.book_text(&toc[0]).unwrap();
+    assert_eq!((part[0].text.as_str(), part[0].block.as_deref()), ("Part I", Some("heading")));
+
+    let hope = lib.book_text(&toc[1]).unwrap();
+    assert_eq!(hope[0].place.map(|p| (p.book.osis, p.chapter, p.verse)), Some(("Rom", 10, Some(17))));
+    assert_eq!(hope[1].entry.as_deref(), Some("1.2"), "a link to another section");
+    assert!(hope[1].place.is_none());
+
+    // stepping through, and the ends
+    assert_eq!(lib.book_step(&toc[1], 1).unwrap().unwrap().title, "Faith");
+    assert_eq!(lib.book_step(&toc[0], -1).unwrap(), None);
+    assert_eq!(lib.book_step(&toc[3], 1).unwrap(), None);
+    assert_eq!(lib.book_section(0, "2").unwrap().unwrap().title, "Love");
+    assert!(lib.book_section(0, "9").unwrap().is_none());
+
+    // references in a note become links where the library has the verse
+    let parts = lib.note_parts(&hope[0].footnotes[0]);
+    let linked: Vec<(&str, bool)> = parts.iter().map(|p| (p.text.as_str(), p.place.is_some())).collect();
+    assert_eq!(linked, [("See ", false), ("Romans 10:17", true), (" and ", false), ("Heb. xi. 1", true), ("; also Gen 1:1.", false)]);
+
+    // cited elsewhere: by the text's references, and by those written in its notes
+    let rom = sheaf_refs::book("Rom").unwrap();
+    let g = lib.cited_in(rom, 10, 17, 17).unwrap();
+    assert_eq!(g.len(), 1);
+    assert_eq!((g[0].kind, g[0].title.as_str(), g[0].entries.len()), (TextKind::Book, "Sermons", 1));
+    let c = lib.citations(&g[0], 0, 10).unwrap();
+    assert!(matches!(&c[0].entry, TextEntry::Book(b) if b.section.key == "1.1"));
+    assert_eq!((c[0].run, c[0].note), (Some(0), None));
+    assert!(c[0].snippet.iter().any(|(t, m)| *m && t.contains("Hope comes by hearing")), "{:?}", c[0].snippet);
+    let heb = sheaf_refs::book("Heb").unwrap();
+    let g = lib.cited_in(heb, 11, 1, 1).unwrap();
+    assert_eq!(g.len(), 1, "a reference only in a note counts");
+    let c = lib.citations(&g[0], 0, 10).unwrap();
+    assert_eq!((c[0].run, c[0].note), (Some(0), Some(0)), "at the word the note is on, in its first note");
+    let snip: Vec<(&str, bool)> = c[0].snippet.iter().map(|(t, m)| (t.as_str(), *m)).collect();
+    assert_eq!(snip, [("Note: ", false), ("See Romans 10:17 and ", false), ("Heb. xi. 1", true), ("; also Gen 1:1.", false)]);
+    assert!(lib.cited_in(sheaf_refs::book("Gen").unwrap(), 2, 1, 1).unwrap().is_empty());
+
+    // search: unified, and in one book; with and without the full-text index
+    for indexed in [false, true] {
+        if indexed {
+            assert!(barley_core::library::ensure_search_index(&d).unwrap().is_empty());
+        }
+        let (lib, _) = Library::open_dir(&d).unwrap();
+        let q = Query::parse("faith").unwrap();
+        let groups = lib.search_texts(&q).unwrap();
+        let g = groups.iter().find(|g| g.kind == TextKind::Book).expect("the book is searched");
+        assert_eq!((g.title.as_str(), g.keys.clone()), ("Sermons", vec!["1.1".to_string(), "1.2".into()]), "indexed: {indexed}");
+        assert_eq!(lib.search_book(0, &q).unwrap().as_ref(), Some(g));
+        let hits = lib.text_hits(g, &q, 0, 10).unwrap();
+        let TextEntry::Book(h) = &hits[1].entry else { panic!("a book hit") };
+        assert_eq!((h.title.as_str(), h.section.title.as_str()), ("Sermons", "Faith"));
+        assert_eq!(hits[1].snippet.iter().filter(|x| x.1).map(|x| x.0.trim()).collect::<Vec<_>>(), ["Faith"]);
+        assert_eq!(lib.search_book(0, &Query::parse("hearing substance").unwrap()).unwrap(), None, "all the words, in one section");
+    }
+}

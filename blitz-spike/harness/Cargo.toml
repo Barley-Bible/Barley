@@ -1,0 +1,21 @@
+[package]
+name = "blitz-shot"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[features]
+floats = ["blitz-dom/floats"]
+
+[dependencies]
+blitz-dom = { path = "../blitz-checkout/packages/blitz-dom" }
+blitz-html = { path = "../blitz-checkout/packages/blitz-html" }
+blitz-paint = { path = "../blitz-checkout/packages/blitz-paint" }
+blitz-net = { path = "../blitz-checkout/packages/blitz-net" }
+blitz-traits = { path = "../blitz-checkout/packages/blitz-traits" }
+anyrender = "0.15.0"
+anyrender_vello_cpu = "0.19.0"
+peniko = "*"
+png = "0.18"
+tokio = { version = "1.42", features = ["macros", "rt-multi-thread"] }
+url = "2"

@@ -1,0 +1,6 @@
+SmolLM3-Q4_K_M.gguf	threads 12	load 2.4 s	read 1567 tokens 28.7 s (54.7/s)	write 128 tokens (14.4/s)	first word 28.7 s	peak 3532 MB
+Ministral-3-3B-Instruct-2512-Q4_K_M.gguf	threads 12	load 2.6 s	read 1522 tokens 30.0 s (50.7/s)	write 128 tokens (12.2/s)	first word 30.0 s	peak 3995 MB
+Qwen3.5-2B-Q4_K_M.gguf	threads 12	load 0.9 s	read 1533 tokens 14.8 s (103.8/s)	write 128 tokens (21.7/s)	first word 14.8 s	peak 1946 MB
+Qwen3.5-4B-Q4_K_M.gguf	threads 12	load 1.5 s	read 1533 tokens 37.6 s (40.7/s)	write 128 tokens (10.3/s)	first word 37.6 s	peak 4278 MB
+gemma-4-E2B-it-Q4_K_M.gguf	threads 12	load 3.2 s	read 1531 tokens 20.9 s (73.1/s)	write 128 tokens (15.1/s)	first word 20.9 s	peak 4319 MB
+gemma-4-E4B-it-Q4_K_M.gguf	threads 12	load 4.7 s	read 1531 tokens 39.4 s (38.9/s)	write 128 tokens (8.9/s)	first word 39.4 s	peak 7350 MB

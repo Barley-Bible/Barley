@@ -1,0 +1,8 @@
+[application]
+name = "Barley"
+android_main_activity = "MainActivity.kt.hbs"
+android_manifest = "AndroidManifest.xml"
+
+[bundle]
+identifier = "io.github.barley_bible.barley"
+publisher = "Barley"

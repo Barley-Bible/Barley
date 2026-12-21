@@ -1,0 +1,13 @@
+[workspace]
+resolver = "3"
+# barley-core; the app (apps/barley) is its own workspace because of Blitz's
+# large dependency tree; the Sheaf crates come from the sheaf/ submodule.
+members = ["crates/*"]
+# barley-llm builds llama.cpp (C++: cmake and libclang needed), so it is a
+# workspace of its own and the rest builds without them
+exclude = ["sheaf", "apps", "blitz-spike", "sync-spike", "data", "crates/barley-llm"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"

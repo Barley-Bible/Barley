@@ -1,0 +1,19 @@
+/target/
+# source data, generated files, and a dev app data folder (inbox, trust.keys)
+/data/
+*.sheaf
+*.sheaf-journal
+# Research spike: keep the report and our own harness code, not downloaded third-party material
+/blitz-spike/blitz-checkout/
+/blitz-spike/fonts/
+/blitz-spike/harness/target/
+
+# signing keys: never commit secret keys
+*.key
+/apps/*/target/
+dist/
+*.jks
+*.keystore
+/sync-spike/target/
+/ai-spike/target/
+__pycache__/

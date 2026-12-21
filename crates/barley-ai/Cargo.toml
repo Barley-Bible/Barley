@@ -1,0 +1,16 @@
+[package]
+name = "barley-ai"
+description = "Barley's study assistant without a model: retrieval from the library, the prompt, and checking answers against their sources (D36)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+barley-core = { path = "../barley-core" }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+sheaf-core = { path = "../../sheaf/crates/sheaf-core" }
+sheaf-refs = { path = "../../sheaf/crates/sheaf-refs" }
+sheaf-import-stepbible = { path = "../../sheaf/crates/sheaf-import-stepbible" }

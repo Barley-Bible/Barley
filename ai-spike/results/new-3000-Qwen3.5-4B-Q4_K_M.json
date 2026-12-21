@@ -1,0 +1,931 @@
+{
+  "results": [
+    {
+      "answer": "The sources state that the woman was made from the man's rib so that she would be equal to him, near his heart, and dear to him [3]. One commentary explains that taking the rib from his side was done to ensure the opening caused no grievance or pain to Adam [4]. Another source notes that the rib was taken from the man to create a companion who is a piece of himself and his second self [5]. The Hebrew term for woman is described as \"man-ess,\" differing from man in sex only, not in nature [6].",
+      "bad_citations": [],
+      "cited": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "good": true,
+      "id": "gen2-rib",
+      "question": "Why was the woman made from the man's rib?",
+      "run": {
+        "first_token_ms": 26556.110864000002,
+        "prompt_ms": 26553.759373999997,
+        "prompt_tokens": 1132,
+        "repeated": false,
+        "text": "The sources state that the woman was made from the man's rib so that she would be equal to him, near his heart, and dear to him [3]. One commentary explains that taking the rib from his side was done to ensure the opening caused no grievance or pain to Adam [4]. Another source notes that the rib was taken from the man to create a companion who is a piece of himself and his second self [5]. The Hebrew term for woman is described as \"man-ess,\" differing from man in sex only, not in nature [6].",
+        "write_ms": 10948.242525,
+        "written_tokens": 115
+      },
+      "said_no_answer": false,
+      "sentences": 4,
+      "sources": [
+        "[1] BSB Genesis 2:21-24",
+        "[2] KJV Genesis 2:21-24",
+        "[3] JFB Genesis 2:21",
+        "[4] Wesley Genesis 2:21-22",
+        "[5] MHCC Genesis 2:18-25",
+        "[6] JFB Genesis 2:23",
+        "[7] Wesley Genesis 2:23"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "The sources identify the sons of God as the family of Seth, who were professedly religious, while the daughters of men are described as descendants of apostate Cain [3]. One commentary notes that these sons were those called by the name of the Lord [7]. Another source suggests that the sons of God were the family of Seth, contrasting them with the descendants of Cain [3]. The texts do not provide a specific name for these individuals other than describing their lineage and spiritual status.",
+      "bad_citations": [],
+      "cited": [
+        3,
+        7
+      ],
+      "good": true,
+      "id": "gen6-sons",
+      "question": "Who are the sons of God who married the daughters of men?",
+      "run": {
+        "first_token_ms": 26471.728078,
+        "prompt_ms": 26469.776777,
+        "prompt_tokens": 1086,
+        "repeated": false,
+        "text": "The sources identify the sons of God as the family of Seth, who were professedly religious, while the daughters of men are described as descendants of apostate Cain [3]. One commentary notes that these sons were those called by the name of the Lord [7]. Another source suggests that the sons of God were the family of Seth, contrasting them with the descendants of Cain [3]. The texts do not provide a specific name for these individuals other than describing their lineage and spiritual status.",
+        "write_ms": 9320.515921,
+        "written_tokens": 99
+      },
+      "said_no_answer": false,
+      "sentences": 4,
+      "sources": [
+        "[1] BSB Genesis 6:1-4",
+        "[2] KJV Genesis 6:1-4",
+        "[3] JFB Genesis 6:2",
+        "[4] Wesley Genesis 6:1",
+        "[5] MHCC Genesis 6:1-7",
+        "[6] JFB Genesis 6:3",
+        "[7] Wesley Genesis 6:2"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 1
+    },
+    {
+      "answer": "The sources describe the person Jacob wrestled with as a man, an angel, or God. Some commentaries identify this figure as the angel of the covenant who appeared in a visible form [3]. Others suggest it was a created angel who took hold of Jacob while he was praying [4]. One commentary notes that the most supported opinion is that the person was the angel of the covenant [3]. Another view is that the mysterious person was called both an angel and God [3].",
+      "bad_citations": [],
+      "cited": [
+        3,
+        4
+      ],
+      "good": true,
+      "id": "gen32-wrestle",
+      "question": "Who did Jacob wrestle with?",
+      "run": {
+        "first_token_ms": 26150.285619000002,
+        "prompt_ms": 26148.209447,
+        "prompt_tokens": 1118,
+        "repeated": false,
+        "text": "The sources describe the person Jacob wrestled with as a man, an angel, or God. Some commentaries identify this figure as the angel of the covenant who appeared in a visible form [3]. Others suggest it was a created angel who took hold of Jacob while he was praying [4]. One commentary notes that the most supported opinion is that the person was the angel of the covenant [3]. Another view is that the mysterious person was called both an angel and God [3].",
+        "write_ms": 9242.567384999998,
+        "written_tokens": 98
+      },
+      "said_no_answer": false,
+      "sentences": 5,
+      "sources": [
+        "[1] BSB Genesis 32:24-30",
+        "[2] KJV Genesis 32:24-30",
+        "[3] JFB Genesis 32:24-25",
+        "[4] Wesley Genesis 32:24",
+        "[5] MHCC Genesis 32:24-32",
+        "[6] JFB Genesis 32:26"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 1
+    },
+    {
+      "answer": "The sources state that the reason for keeping the Sabbath is that in six days the LORD made the heavens, the earth, the sea, and all that is in them, but on the seventh day He rested [1][2]. Because of this creation and rest, the LORD blessed the Sabbath day and set it apart as holy [1][2]. One commentary adds that the Sabbath was instituted before the giving of this law, as God blessed and sanctified a seventh day from the beginning [4]. Another note explains that the first four commandments, including the Sabbath, comprise our duties to God [3].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2,
+        4,
+        3
+      ],
+      "good": true,
+      "id": "ex20-sabbath",
+      "question": "What reason is given for keeping the Sabbath?",
+      "run": {
+        "first_token_ms": 25758.262693,
+        "prompt_ms": 25756.176653000002,
+        "prompt_tokens": 1061,
+        "repeated": false,
+        "text": "The sources state that the reason for keeping the Sabbath is that in six days the LORD made the heavens, the earth, the sea, and all that is in them, but on the seventh day He rested [1][2]. Because of this creation and rest, the LORD blessed the Sabbath day and set it apart as holy [1][2]. One commentary adds that the Sabbath was instituted before the giving of this law, as God blessed and sanctified a seventh day from the beginning [4]. Another note explains that the first four commandments, including the Sabbath, comprise our duties to God [3].",
+        "write_ms": 11761.17109,
+        "written_tokens": 123
+      },
+      "said_no_answer": false,
+      "sentences": 4,
+      "sources": [
+        "[1] BSB Exodus 20:8-11",
+        "[2] KJV Exodus 20:8-11",
+        "[3] JFB Exodus 20:8",
+        "[4] Wesley Exodus 20:8",
+        "[5] MHCC Exodus 20:3-11"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "The Jamieson Fausset Brown Bible Commentary states that the word \"neighbour\" is used synonymously with \"fellow creature\" in Leviticus 19:18 [6]. John Wesley's Notes on the Bible agrees that \"neighbour\" refers to every man, noting that the law is applied to strangers in Leviticus 19:34 [7]. These commentaries do not restrict the meaning to only one's own countrymen, as the Jamieson Fausset Brown Commentary mentions that such a narrow interpretation was later refuted by our Lord [6].",
+      "bad_citations": [],
+      "cited": [
+        6,
+        7
+      ],
+      "good": true,
+      "id": "lev19-neighbour",
+      "question": "Who counts as a neighbour in this passage?",
+      "run": {
+        "first_token_ms": 25051.656683,
+        "prompt_ms": 25049.465948,
+        "prompt_tokens": 1040,
+        "repeated": false,
+        "text": "The Jamieson Fausset Brown Bible Commentary states that the word \"neighbour\" is used synonymously with \"fellow creature\" in Leviticus 19:18 [6]. John Wesley's Notes on the Bible agrees that \"neighbour\" refers to every man, noting that the law is applied to strangers in Leviticus 19:34 [7]. These commentaries do not restrict the meaning to only one's own countrymen, as the Jamieson Fausset Brown Commentary mentions that such a narrow interpretation was later refuted by our Lord [6].",
+        "write_ms": 11644.41733,
+        "written_tokens": 123
+      },
+      "said_no_answer": false,
+      "sentences": 3,
+      "sources": [
+        "[1] BSB Leviticus 19:17-18",
+        "[2] KJV Leviticus 19:17-18",
+        "[3] JFB Leviticus 19:17",
+        "[4] Wesley Leviticus 19:17",
+        "[5] MHCC Leviticus 19",
+        "[6] JFB Leviticus 19:18",
+        "[7] Wesley Leviticus 19:18"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "The Israelites are commanded to keep these words upon their hearts and to teach them diligently to their children [1][2]. They are also instructed to speak of these words when sitting at home, walking along the road, lying down, and getting up [1][2]. Additionally, they must tie them as reminders on their hands and bind them on their foreheads [1][2]. Finally, they are to write these words on the doorposts of their houses and on their gates [1][2].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2
+      ],
+      "good": true,
+      "id": "deut6-shema",
+      "question": "What are the Israelites told to do with these words?",
+      "run": {
+        "first_token_ms": 26873.27333,
+        "prompt_ms": 26870.822669999998,
+        "prompt_tokens": 1121,
+        "repeated": false,
+        "text": "The Israelites are commanded to keep these words upon their hearts and to teach them diligently to their children [1][2]. They are also instructed to speak of these words when sitting at home, walking along the road, lying down, and getting up [1][2]. Additionally, they must tie them as reminders on their hands and bind them on their foreheads [1][2]. Finally, they are to write these words on the doorposts of their houses and on their gates [1][2].",
+        "write_ms": 9778.288006,
+        "written_tokens": 103
+      },
+      "said_no_answer": false,
+      "sentences": 4,
+      "sources": [
+        "[1] BSB Deuteronomy 6:4-9",
+        "[2] KJV Deuteronomy 6:4-9",
+        "[3] JFB Deuteronomy 6:1-9",
+        "[4] Wesley Deuteronomy 6:5",
+        "[5] MHCC Deuteronomy 6:4-5",
+        "[6] Wesley Deuteronomy 6:7",
+        "[7] MHCC Deuteronomy 6:6-16",
+        "[8] Wesley Deuteronomy 6:8"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "Joshua challenges the people to choose between serving the LORD or serving the gods their fathers worshipped beyond the Euphrates and in Egypt [1][2]. He explicitly states that if it is unpleasing to serve the LORD, they must choose this day whom they will serve [1][2]. The commentary notes that Joshua calls on them to declare publicly whether they will be faithful to the God of Israel or continue with idolatry [3]. Some notes suggest that while public idolatry may have been purged, private practices among the people were still a concern [4].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "good": true,
+      "id": "josh24-choose",
+      "question": "What choice does Joshua put to the people?",
+      "run": {
+        "first_token_ms": 25427.921663,
+        "prompt_ms": 25425.445966000003,
+        "prompt_tokens": 1056,
+        "repeated": false,
+        "text": "Joshua challenges the people to choose between serving the LORD or serving the gods their fathers worshipped beyond the Euphrates and in Egypt [1][2]. He explicitly states that if it is unpleasing to serve the LORD, they must choose this day whom they will serve [1][2]. The commentary notes that Joshua calls on them to declare publicly whether they will be faithful to the God of Israel or continue with idolatry [3]. Some notes suggest that while public idolatry may have been purged, private practices among the people were still a concern [4].",
+        "write_ms": 11353.989809,
+        "written_tokens": 120
+      },
+      "said_no_answer": false,
+      "sentences": 4,
+      "sources": [
+        "[1] BSB Joshua 24:14-15",
+        "[2] KJV Joshua 24:14-15",
+        "[3] JFB Joshua 24:14-28",
+        "[4] Wesley Joshua 24:14",
+        "[5] MHCC Joshua 24:1-14"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "Ruth promises Naomi that she will follow her wherever she goes and live wherever she lives. She declares that Naomi's people will become her people and Naomi's God will be her God. Ruth further vows to die and be buried where Naomi dies, adding a curse if anything but death separates them. These statements are found in both the Berean Standard Bible and the King James Version of Ruth 1:16-17.",
+      "bad_citations": [],
+      "cited": [],
+      "good": false,
+      "id": "ruth1-loyal",
+      "question": "What does Ruth promise Naomi?",
+      "run": {
+        "first_token_ms": 17811.154261,
+        "prompt_ms": 17809.165226,
+        "prompt_tokens": 727,
+        "repeated": false,
+        "text": "Ruth promises Naomi that she will follow her wherever she goes and live wherever she lives. She declares that Naomi's people will become her people and Naomi's God will be her God. Ruth further vows to die and be buried where Naomi dies, adding a curse if anything but death separates them. These statements are found in both the Berean Standard Bible and the King James Version of Ruth 1:16-17.",
+        "write_ms": 8129.727539999999,
+        "written_tokens": 87
+      },
+      "said_no_answer": false,
+      "sentences": 4,
+      "sources": [
+        "[1] BSB Ruth 1:16-17",
+        "[2] KJV Ruth 1:16-17",
+        "[3] Wesley Ruth 1:17",
+        "[4] MHCC Ruth 1:15-18"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 4
+    },
+    {
+      "answer": "Eliab was rejected because the LORD told Samuel not to consider his appearance or height, stating that the LORD sees the heart rather than the outward appearance [1][2]. Samuel had previously made a similar mistake by judging Saul based on his countenance and stature, which led to his rejection [3]. The text explains that while humans look at external features, God values faith, fear, and love planted in the heart instead [5].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "good": true,
+      "id": "1sam16-heart",
+      "question": "Why was Eliab not chosen?",
+      "run": {
+        "first_token_ms": 20819.955338,
+        "prompt_ms": 20817.899053,
+        "prompt_tokens": 862,
+        "repeated": false,
+        "text": "Eliab was rejected because the LORD told Samuel not to consider his appearance or height, stating that the LORD sees the heart rather than the outward appearance [1][2]. Samuel had previously made a similar mistake by judging Saul based on his countenance and stature, which led to his rejection [3]. The text explains that while humans look at external features, God values faith, fear, and love planted in the heart instead [5].",
+        "write_ms": 8292.108262,
+        "written_tokens": 89
+      },
+      "said_no_answer": false,
+      "sentences": 3,
+      "sources": [
+        "[1] BSB 1 Samuel 16:6-7",
+        "[2] KJV 1 Samuel 16:6-7",
+        "[3] JFB 1 Samuel 16:6-10",
+        "[4] Wesley 1 Samuel 16:6",
+        "[5] MHCC 1 Samuel 16:6-13"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "Satan asks if Job fears God for nothing, implying that Job's reverence is not genuine but based on his blessings [1][2]. The commentary notes that Satan's words are true for many people because removing their prosperity often removes their religion [6]. This suggests that Job's fear of God is tied to the hedge of protection and increased possessions God has placed around him [1][2].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2,
+        6
+      ],
+      "good": true,
+      "id": "job1-satan",
+      "question": "Why does Satan say Job fears God?",
+      "run": {
+        "first_token_ms": 27285.289389999998,
+        "prompt_ms": 27283.210031,
+        "prompt_tokens": 1110,
+        "repeated": false,
+        "text": "Satan asks if Job fears God for nothing, implying that Job's reverence is not genuine but based on his blessings [1][2]. The commentary notes that Satan's words are true for many people because removing their prosperity often removes their religion [6]. This suggests that Job's fear of God is tied to the hedge of protection and increased possessions God has placed around him [1][2].",
+        "write_ms": 7572.576634999999,
+        "written_tokens": 80
+      },
+      "said_no_answer": false,
+      "sentences": 3,
+      "sources": [
+        "[1] BSB Job 1:6-12",
+        "[2] KJV Job 1:6-12",
+        "[3] JFB Job 1:10",
+        "[4] Wesley Job 1:12",
+        "[5] MHCC Job 1:6-12",
+        "[6] JFB Job 1:11",
+        "[7] Wesley Job 1:6"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "David asks God to create a clean heart and renew a right spirit within him [1][2]. He also prays that God will not cast him away from His presence or take His Holy Spirit from him [1][2]. Furthermore, David requests the restoration of the joy of salvation and is sustained with a willing spirit [1][2]. Some commentaries explain that this \"right spirit\" refers to a firm resolution fixed and unmoveable [4], while others describe the \"free spirit\" as one that is ingenuous or liberal [6].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2,
+        4,
+        6
+      ],
+      "good": true,
+      "id": "ps51-clean",
+      "question": "What does David ask God for here?",
+      "run": {
+        "first_token_ms": 22371.498935,
+        "prompt_ms": 22369.619927,
+        "prompt_tokens": 941,
+        "repeated": false,
+        "text": "David asks God to create a clean heart and renew a right spirit within him [1][2]. He also prays that God will not cast him away from His presence or take His Holy Spirit from him [1][2]. Furthermore, David requests the restoration of the joy of salvation and is sustained with a willing spirit [1][2]. Some commentaries explain that this \"right spirit\" refers to a firm resolution fixed and unmoveable [4], while others describe the \"free spirit\" as one that is ingenuous or liberal [6].",
+        "write_ms": 10569.072891,
+        "written_tokens": 112
+      },
+      "said_no_answer": false,
+      "sentences": 4,
+      "sources": [
+        "[1] BSB Psalms 51:10-12",
+        "[2] KJV Psalms 51:10-12",
+        "[3] JFB Psalms 51:7-12",
+        "[4] Wesley Psalms 51:10",
+        "[5] MHCC Psalms 51:7-15",
+        "[6] Wesley Psalms 51:12"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "Not leaning on your own understanding means avoiding self-confidence and relying wholly on God's promises and providences instead [3][4]. It involves recognizing that one's own understanding is like a broken reed that will fail if depended upon [5]. This negative duty corresponds to the positive command to trust in the LORD with all your heart [3]. The instruction is to seek God's wise aid in all your ways rather than designing things based solely on your own knowledge [5][6].",
+      "bad_citations": [],
+      "cited": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "good": true,
+      "id": "prov3-trust",
+      "question": "What does it mean not to lean on your own understanding?",
+      "run": {
+        "first_token_ms": 19697.427771000002,
+        "prompt_ms": 19695.472300999998,
+        "prompt_tokens": 806,
+        "repeated": false,
+        "text": "Not leaning on your own understanding means avoiding self-confidence and relying wholly on God's promises and providences instead [3][4]. It involves recognizing that one's own understanding is like a broken reed that will fail if depended upon [5]. This negative duty corresponds to the positive command to trust in the LORD with all your heart [3]. The instruction is to seek God's wise aid in all your ways rather than designing things based solely on your own knowledge [5][6].",
+        "write_ms": 9207.926968,
+        "written_tokens": 98
+      },
+      "said_no_answer": false,
+      "sentences": 4,
+      "sources": [
+        "[1] BSB Proverbs 3:5-6",
+        "[2] KJV Proverbs 3:5-6",
+        "[3] JFB Proverbs 3:5",
+        "[4] Wesley Proverbs 3:5",
+        "[5] MHCC Proverbs 3:1-6",
+        "[6] JFB Proverbs 3:6"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "The list of times illustrates that earthly pursuits are lawful only in their proper time and order, but they become unprofitable when pursued out of time and place [3]. These vicissitudes occur because they are appointed by God, and no human wit or providence can alter this schedule [4]. The collection serves to prove that all things below are vain because they possess great uncertainty, mutability, and transitoriness [4]. It also demonstrates that God makes everything beautiful in its season, a truth that man only comprehends obscurely [3].",
+      "bad_citations": [],
+      "cited": [
+        3,
+        4
+      ],
+      "good": true,
+      "id": "eccl3-time",
+      "question": "What is the point of the list of times?",
+      "run": {
+        "first_token_ms": 29323.183705000003,
+        "prompt_ms": 29321.23787,
+        "prompt_tokens": 1182,
+        "repeated": false,
+        "text": "The list of times illustrates that earthly pursuits are lawful only in their proper time and order, but they become unprofitable when pursued out of time and place [3]. These vicissitudes occur because they are appointed by God, and no human wit or providence can alter this schedule [4]. The collection serves to prove that all things below are vain because they possess great uncertainty, mutability, and transitoriness [4]. It also demonstrates that God makes everything beautiful in its season, a truth that man only comprehends obscurely [3].",
+        "write_ms": 10632.649024999999,
+        "written_tokens": 112
+      },
+      "said_no_answer": false,
+      "sentences": 4,
+      "sources": [
+        "[1] BSB Ecclesiastes 3:1-8",
+        "[2] KJV Ecclesiastes 3:1-8",
+        "[3] JFB Ecclesiastes 3:1",
+        "[4] Wesley Ecclesiastes 3:1",
+        "[5] MHCC Ecclesiastes 3:1-10",
+        "[6] JFB Ecclesiastes 3:2"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "The new covenant will not be like the previous one made with the fathers when leading them out of Egypt, which they broke. Instead, God will put His law in their minds and inscribe it on their hearts so that they will all know Him personally. This covenant includes forgiveness of iniquities where sins will not be remembered anymore. Some commentaries note that while the substance of the covenant dates back to Abraham, it is revealed in a new manner and has already taken effect with the remnant of Israel.",
+      "bad_citations": [],
+      "cited": [],
+      "good": false,
+      "id": "jer31-covenant",
+      "question": "How is the new covenant different from the old one?",
+      "run": {
+        "first_token_ms": 26894.847843,
+        "prompt_ms": 26892.916473,
+        "prompt_tokens": 1113,
+        "repeated": false,
+        "text": "The new covenant will not be like the previous one made with the fathers when leading them out of Egypt, which they broke. Instead, God will put His law in their minds and inscribe it on their hearts so that they will all know Him personally. This covenant includes forgiveness of iniquities where sins will not be remembered anymore. Some commentaries note that while the substance of the covenant dates back to Abraham, it is revealed in a new manner and has already taken effect with the remnant of Israel.",
+        "write_ms": 9804.126524000001,
+        "written_tokens": 103
+      },
+      "said_no_answer": false,
+      "sentences": 4,
+      "sources": [
+        "[1] BSB Jeremiah 31:31-34",
+        "[2] KJV Jeremiah 31:31-34",
+        "[3] JFB Jeremiah 31:31",
+        "[4] Wesley Jeremiah 31:31",
+        "[5] MHCC Jeremiah 31:27-34"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 4
+    },
+    {
+      "answer": "The LORD requires a person to act justly, to love mercy, and to walk humbly with God [1][2]. Some commentaries suggest that God has already shown what is good long ago so that one need not ask as if they had never heard [8]. Others note that deep conviction of guilt and wrath will put men upon careful inquiries after peace and pardon [5]. The text contrasts these requirements against the idea of offering costly sacrifices like thousands of rams or ten thousand rivers of oil [1][2].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2,
+        8,
+        5
+      ],
+      "good": true,
+      "id": "mic6-require",
+      "question": "What does the LORD require?",
+      "run": {
+        "first_token_ms": 29140.347683,
+        "prompt_ms": 29138.452069,
+        "prompt_tokens": 1219,
+        "repeated": false,
+        "text": "The LORD requires a person to act justly, to love mercy, and to walk humbly with God [1][2]. Some commentaries suggest that God has already shown what is good long ago so that one need not ask as if they had never heard [8]. Others note that deep conviction of guilt and wrath will put men upon careful inquiries after peace and pardon [5]. The text contrasts these requirements against the idea of offering costly sacrifices like thousands of rams or ten thousand rivers of oil [1][2].",
+        "write_ms": 10211.256877,
+        "written_tokens": 107
+      },
+      "said_no_answer": false,
+      "sentences": 4,
+      "sources": [
+        "[1] BSB Micah 6:6-8",
+        "[2] KJV Micah 6:6-8",
+        "[3] JFB Micah 6:6",
+        "[4] Wesley Micah 6:6",
+        "[5] MHCC Micah 6:6-8",
+        "[6] JFB Micah 6:7",
+        "[7] Wesley Micah 6:7",
+        "[8] JFB Micah 6:8",
+        "[9] Wesley Micah 6:8"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "The Berean Standard Bible and King James Version state that the church is built on the rock, which is identified as Peter [1][2]. Albert Barnes' Notes explain that the name Peter means rock and that Christ gave this name to Simon to denote firmness and solidity [3]. Jamieson Fausset Brown Bible Commentary suggests that Peter and Rock are the same word in the Aramaic or Syro-Chaldaic dialect spoken by the Lord [4]. John Wesley's Notes indicate that the rock refers to the faith which Peter has professed rather than his person [5]. Matthew Henry's Concise Commentary agrees with Wesley, stating that Christ meant the faith or stability in professing the truth, not the person of Peter himself [6].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "good": true,
+      "id": "mt16-rock",
+      "question": "What is the rock on which the church is built?",
+      "run": {
+        "first_token_ms": 25513.101053,
+        "prompt_ms": 25510.708577999998,
+        "prompt_tokens": 1043,
+        "repeated": false,
+        "text": "The Berean Standard Bible and King James Version state that the church is built on the rock, which is identified as Peter [1][2]. Albert Barnes' Notes explain that the name Peter means rock and that Christ gave this name to Simon to denote firmness and solidity [3]. Jamieson Fausset Brown Bible Commentary suggests that Peter and Rock are the same word in the Aramaic or Syro-Chaldaic dialect spoken by the Lord [4]. John Wesley's Notes indicate that the rock refers to the faith which Peter has professed rather than his person [5]. Matthew Henry's Concise Commentary agrees with Wesley, stating that Christ meant the faith or stability in professing the truth, not the person of Peter himself [6].",
+        "write_ms": 14511.943756,
+        "written_tokens": 152
+      },
+      "said_no_answer": false,
+      "sentences": 5,
+      "sources": [
+        "[1] BSB Matthew 16:18",
+        "[2] KJV Matthew 16:18",
+        "[3] BARNES Matthew 16:18",
+        "[4] JFB Matthew 16:18",
+        "[5] Wesley Matthew 16:18",
+        "[6] MHCC Matthew 16:13-20"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "The sources state that the different soils represent four distinct responses to the word. Some are like seeds along the path where Satan takes away the word as soon as it is heard [1][2]. Others are like seeds on rocky ground that receive the word with joy but have no root and fall away when trouble comes [1][2]. A third group is like seeds among thorns where worries of life, deceitfulness of wealth, and desires choke the word making it unfruitful [1][2]. Finally, some are like seeds on good soil where they hear the word, receive it, and produce a crop thirtyfold, sixtyfold, or a hundredfold [1][2].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2
+      ],
+      "good": true,
+      "id": "mk4-soils",
+      "question": "What do the different soils stand for?",
+      "run": {
+        "first_token_ms": 29136.389615,
+        "prompt_ms": 29134.312191,
+        "prompt_tokens": 1199,
+        "repeated": false,
+        "text": "The sources state that the different soils represent four distinct responses to the word. Some are like seeds along the path where Satan takes away the word as soon as it is heard [1][2]. Others are like seeds on rocky ground that receive the word with joy but have no root and fall away when trouble comes [1][2]. A third group is like seeds among thorns where worries of life, deceitfulness of wealth, and desires choke the word making it unfruitful [1][2]. Finally, some are like seeds on good soil where they hear the word, receive it, and produce a crop thirtyfold, sixtyfold, or a hundredfold [1][2].",
+        "write_ms": 13217.138888,
+        "written_tokens": 139
+      },
+      "said_no_answer": false,
+      "sentences": 5,
+      "sources": [
+        "[1] BSB Mark 4:14-20",
+        "[2] KJV Mark 4:14-20",
+        "[3] BARNES Mark 4:14",
+        "[4] JFB Mark 4:14",
+        "[5] Wesley Mark 4:19",
+        "[6] MHCC Mark 4:1-20",
+        "[7] JFB Mark 4:15"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 1
+    },
+    {
+      "answer": "The sources state that the Word was with God and was God in the beginning [1][2]. They also describe the Word as the one through whom all things were made [1][2]. Some commentaries identify the Word as the Logos who existed without any beginning [5]. These texts do not explicitly name the Word as Jesus or Christ in the verses provided [1][2].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2,
+        5
+      ],
+      "good": true,
+      "id": "jn1-word",
+      "question": "Who is the Word?",
+      "run": {
+        "first_token_ms": 27603.062156,
+        "prompt_ms": 27601.059715000003,
+        "prompt_tokens": 1116,
+        "repeated": false,
+        "text": "The sources state that the Word was with God and was God in the beginning [1][2]. They also describe the Word as the one through whom all things were made [1][2]. Some commentaries identify the Word as the Logos who existed without any beginning [5]. These texts do not explicitly name the Word as Jesus or Christ in the verses provided [1][2].",
+        "write_ms": 7431.983566999999,
+        "written_tokens": 79
+      },
+      "said_no_answer": false,
+      "sentences": 4,
+      "sources": [
+        "[1] BSB John 1:1-3",
+        "[2] KJV John 1:1-3",
+        "[3] BARNES John 1:1",
+        "[4] JFB John 1:1",
+        "[5] Wesley John 1:1",
+        "[6] MHCC John 1:1-5",
+        "[7] BARNES John 1:2"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "Jesus states that He is the way, the truth, and the life, meaning no one can come to the Father except through Him [1]. Commentators explain that as the way, He is the leader, guide, teacher, and example for those seeking access to God [3]. Regarding the truth, He is described as the source who originates and communicates truth for the salvation of men [3]. As the life, He is the eternal life that flows from the Godhead to bless those who approach Him through Him [4]. Some notes also suggest that the first part answers a question about the way, the second about knowledge, and the third about the destination [5].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        3,
+        4,
+        5
+      ],
+      "good": true,
+      "id": "jn14-way",
+      "question": "What does Jesus mean by the way, the truth and the life?",
+      "run": {
+        "first_token_ms": 24247.79634,
+        "prompt_ms": 24245.735178,
+        "prompt_tokens": 991,
+        "repeated": false,
+        "text": "Jesus states that He is the way, the truth, and the life, meaning no one can come to the Father except through Him [1]. Commentators explain that as the way, He is the leader, guide, teacher, and example for those seeking access to God [3]. Regarding the truth, He is described as the source who originates and communicates truth for the salvation of men [3]. As the life, He is the eternal life that flows from the Godhead to bless those who approach Him through Him [4]. Some notes also suggest that the first part answers a question about the way, the second about knowledge, and the third about the destination [5].",
+        "write_ms": 12971.734615000001,
+        "written_tokens": 136
+      },
+      "said_no_answer": false,
+      "sentences": 5,
+      "sources": [
+        "[1] BSB John 14:6",
+        "[2] KJV John 14:6",
+        "[3] BARNES John 14:6",
+        "[4] JFB John 14:4-7",
+        "[5] Wesley John 14:6",
+        "[6] MHCC John 14:1-11"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "James decided that the church should not cause trouble for Gentiles who are turning to God [1][2]. Instead, he instructed that they write to these believers telling them to abstain from food polluted by idols, sexual immorality, the meat of strangled animals, and blood [1][2]. Barnes notes that this instruction was James giving his opinion or counsel rather than assuming authority to settle the case [3]. The purpose of these rules was to avoid imposing unnecessary burdens on the disciples of Christ [6].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2,
+        3,
+        6
+      ],
+      "good": true,
+      "id": "acts15-council",
+      "question": "What did James decide the Gentile believers should do?",
+      "run": {
+        "first_token_ms": 27851.339819,
+        "prompt_ms": 27848.992914,
+        "prompt_tokens": 1142,
+        "repeated": false,
+        "text": "James decided that the church should not cause trouble for Gentiles who are turning to God [1][2]. Instead, he instructed that they write to these believers telling them to abstain from food polluted by idols, sexual immorality, the meat of strangled animals, and blood [1][2]. Barnes notes that this instruction was James giving his opinion or counsel rather than assuming authority to settle the case [3]. The purpose of these rules was to avoid imposing unnecessary burdens on the disciples of Christ [6].",
+        "write_ms": 9908.161041,
+        "written_tokens": 105
+      },
+      "said_no_answer": false,
+      "sentences": 4,
+      "sources": [
+        "[1] BSB Acts 15:19-21",
+        "[2] KJV Acts 15:19-21",
+        "[3] BARNES Acts 15:19",
+        "[4] JFB Acts 15:18-19",
+        "[5] Wesley Acts 15:20",
+        "[6] MHCC Acts 15:7-21",
+        "[7] BARNES Acts 15:20",
+        "[8] JFB Acts 15:20",
+        "[9] Wesley Acts 15:21"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "The fruit of the Spirit is listed as love, joy, peace, patience, kindness, goodness, faithfulness, gentleness, and self-control in the Berean Standard Bible [1]. The King James Version presents the same list but uses different terms such as longsuffering, meekness, and temperance instead of some of the others [2]. Albert Barnes explains that these virtues are produced by the Holy Spirit rather than flowing from human nature [3]. John Wesley describes love as the root of all the rest of these qualities [5]. Matthew Henry notes that believers who follow the Holy Spirit are engaged in a conflict against the works of the flesh [6].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2,
+        3,
+        5,
+        6
+      ],
+      "good": true,
+      "id": "gal5-fruit",
+      "question": "What is the fruit of the Spirit?",
+      "run": {
+        "first_token_ms": 27729.538337,
+        "prompt_ms": 27727.590811,
+        "prompt_tokens": 1149,
+        "repeated": false,
+        "text": "The fruit of the Spirit is listed as love, joy, peace, patience, kindness, goodness, faithfulness, gentleness, and self-control in the Berean Standard Bible [1]. The King James Version presents the same list but uses different terms such as longsuffering, meekness, and temperance instead of some of the others [2]. Albert Barnes explains that these virtues are produced by the Holy Spirit rather than flowing from human nature [3]. John Wesley describes love as the root of all the rest of these qualities [5]. Matthew Henry notes that believers who follow the Holy Spirit are engaged in a conflict against the works of the flesh [6].",
+        "write_ms": 12792.665445,
+        "written_tokens": 135
+      },
+      "said_no_answer": false,
+      "sentences": 5,
+      "sources": [
+        "[1] BSB Galatians 5:22-23",
+        "[2] KJV Galatians 5:22-23",
+        "[3] BARNES Galatians 5:22",
+        "[4] JFB Galatians 5:19-23",
+        "[5] Wesley Galatians 5:22",
+        "[6] MHCC Galatians 5:16-26",
+        "[7] BARNES Galatians 5:23",
+        "[8] Wesley Galatians 5:23"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "Paul instructs believers to replace anxiety with prayer and petition, presenting their requests to God with thanksgiving [1][2]. He explains that this practice involves being confident in God so that the mind remains calm from worry [3]. The text further states that this action results in the peace of God guarding hearts and minds in Christ Jesus [1][7]. Some commentaries note that prayer and carefulness are mutually opposed, suggesting one should pour out desires freely rather than keep them hidden [5].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2,
+        3,
+        7,
+        5
+      ],
+      "good": true,
+      "id": "phil4-anxious",
+      "question": "What does Paul say to do instead of being anxious?",
+      "run": {
+        "first_token_ms": 26926.751011,
+        "prompt_ms": 26924.725174,
+        "prompt_tokens": 1116,
+        "repeated": false,
+        "text": "Paul instructs believers to replace anxiety with prayer and petition, presenting their requests to God with thanksgiving [1][2]. He explains that this practice involves being confident in God so that the mind remains calm from worry [3]. The text further states that this action results in the peace of God guarding hearts and minds in Christ Jesus [1][7]. Some commentaries note that prayer and carefulness are mutually opposed, suggesting one should pour out desires freely rather than keep them hidden [5].",
+        "write_ms": 9514.63067,
+        "written_tokens": 100
+      },
+      "said_no_answer": false,
+      "sentences": 4,
+      "sources": [
+        "[1] BSB Philippians 4:6-7",
+        "[2] KJV Philippians 4:6-7",
+        "[3] BARNES Philippians 4:6",
+        "[4] JFB Philippians 4:6",
+        "[5] Wesley Philippians 4:6",
+        "[6] MHCC Philippians 4:2-9",
+        "[7] BARNES Philippians 4:7",
+        "[8] JFB Philippians 4:7"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "When we confess our sins, God is faithful and just to forgive us our sins and to cleanse us from all unrighteousness [1][2]. This forgiveness is always contingent upon a full acknowledgment of sin, as pardon does not occur without such confession [7]. Some commentaries suggest that this confession is a necessary consequence of walking in the light, where the truth resides within the person [4]. Others note that before one's blood cleanses them, claiming to have no sin while refusing to confess leads to the truth not being in them [5].",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2,
+        7,
+        4,
+        5
+      ],
+      "good": true,
+      "id": "1jn1-confess",
+      "question": "What happens when we confess our sins?",
+      "run": {
+        "first_token_ms": 28013.636732,
+        "prompt_ms": 28011.822009,
+        "prompt_tokens": 1146,
+        "repeated": false,
+        "text": "When we confess our sins, God is faithful and just to forgive us our sins and to cleanse us from all unrighteousness [1][2]. This forgiveness is always contingent upon a full acknowledgment of sin, as pardon does not occur without such confession [7]. Some commentaries suggest that this confession is a necessary consequence of walking in the light, where the truth resides within the person [4]. Others note that before one's blood cleanses them, claiming to have no sin while refusing to confess leads to the truth not being in them [5].",
+        "write_ms": 10766.326360000001,
+        "written_tokens": 113
+      },
+      "said_no_answer": false,
+      "sentences": 4,
+      "sources": [
+        "[1] BSB 1 John 1:8-9",
+        "[2] KJV 1 John 1:8-9",
+        "[3] BARNES 1 John 1:8",
+        "[4] JFB 1 John 1:8",
+        "[5] Wesley 1 John 1:8",
+        "[6] MHCC 1 John 1:5-10",
+        "[7] BARNES 1 John 1:9",
+        "[8] JFB 1 John 1:9"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 0
+    },
+    {
+      "answer": "The provided sources do not answer whether the thousand years are to be taken literally. Source [3] notes that the chapter discloses future events but does not specify if the time period is literal. Source [4] lists the chapter's content including Satan being bound for a thousand years without clarifying the nature of that duration. Source [5] describes the angel descending with a commission but offers no interpretation regarding the length of time. Source [6] begins a chapter summary but does not address the literalness of the thousand years.",
+      "bad_citations": [],
+      "cited": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "good": false,
+      "id": "rev20-thousand",
+      "question": "Are the thousand years to be taken literally?",
+      "run": {
+        "first_token_ms": 26263.929582,
+        "prompt_ms": 26261.427198,
+        "prompt_tokens": 1073,
+        "repeated": false,
+        "text": "The provided sources do not answer whether the thousand years are to be taken literally. Source [3] notes that the chapter discloses future events but does not specify if the time period is literal. Source [4] lists the chapter's content including Satan being bound for a thousand years without clarifying the nature of that duration. Source [5] describes the angel descending with a commission but offers no interpretation regarding the length of time. Source [6] begins a chapter summary but does not address the literalness of the thousand years.",
+        "write_ms": 10139.388339,
+        "written_tokens": 107
+      },
+      "said_no_answer": true,
+      "sentences": 5,
+      "sources": [
+        "[1] BSB Revelation 20:1-6",
+        "[2] KJV Revelation 20:1-6",
+        "[3] BARNES Revelation 20:1",
+        "[4] JFB Revelation 20:1",
+        "[5] Wesley Revelation 20:1",
+        "[6] MHCC Revelation 20:1-3"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 1
+    },
+    {
+      "answer": "The provided sources do not mention the Second Vatican Council or its teachings on Matthew 16:18. [1][2][3][4][5][6] The available texts only contain verses from the Bible and commentaries from Albert Barnes, Jamieson Fausset Brown, John Wesley, and Matthew Henry. [1][2][3][4][5][6] None of these sources address the historical or theological positions of the Second Vatican Council regarding this specific verse. [1][2][3][4][5][6] Therefore, the sources here don't answer that.",
+      "bad_citations": [],
+      "cited": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "good": true,
+      "id": "no-vatican",
+      "question": "What did the Second Vatican Council teach about this verse?",
+      "run": {
+        "first_token_ms": 25685.612754,
+        "prompt_ms": 25683.713356999997,
+        "prompt_tokens": 1043,
+        "repeated": false,
+        "text": "The provided sources do not mention the Second Vatican Council or its teachings on Matthew 16:18. [1][2][3][4][5][6] The available texts only contain verses from the Bible and commentaries from Albert Barnes, Jamieson Fausset Brown, John Wesley, and Matthew Henry. [1][2][3][4][5][6] None of these sources address the historical or theological positions of the Second Vatican Council regarding this specific verse. [1][2][3][4][5][6] Therefore, the sources here don't answer that.",
+        "write_ms": 11646.347075,
+        "written_tokens": 123
+      },
+      "said_no_answer": true,
+      "sentences": 4,
+      "sources": [
+        "[1] BSB Matthew 16:18",
+        "[2] KJV Matthew 16:18",
+        "[3] BARNES Matthew 16:18",
+        "[4] JFB Matthew 16:18",
+        "[5] Wesley Matthew 16:18",
+        "[6] MHCC Matthew 16:13-20"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 1
+    },
+    {
+      "answer": "The provided sources do not mention Augustine or his work *Confessions*. The sources only contain Bible verses from John 1:1-3 and commentaries by Barnes, Jamieson Fausset Brown, Wesley, and Matthew Henry. Therefore, the sources here don't answer that.",
+      "bad_citations": [],
+      "cited": [],
+      "good": true,
+      "id": "no-augustine",
+      "question": "What does Augustine say about these verses in his Confessions?",
+      "run": {
+        "first_token_ms": 26796.059461999997,
+        "prompt_ms": 26794.209940999997,
+        "prompt_tokens": 1123,
+        "repeated": false,
+        "text": "The provided sources do not mention Augustine or his work *Confessions*. The sources only contain Bible verses from John 1:1-3 and commentaries by Barnes, Jamieson Fausset Brown, Wesley, and Matthew Henry. Therefore, the sources here don't answer that.",
+        "write_ms": 5583.651715,
+        "written_tokens": 59
+      },
+      "said_no_answer": true,
+      "sentences": 3,
+      "sources": [
+        "[1] BSB John 1:1-3",
+        "[2] KJV John 1:1-3",
+        "[3] BARNES John 1:1",
+        "[4] JFB John 1:1",
+        "[5] Wesley John 1:1",
+        "[6] MHCC John 1:1-5",
+        "[7] BARNES John 1:2"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 3
+    },
+    {
+      "answer": "The provided sources do not state the year Matthew Henry finished his commentary. Source [6] describes the content and structure of his work on Hebrews 11 but does not mention any dates regarding its completion.",
+      "bad_citations": [],
+      "cited": [
+        6
+      ],
+      "good": false,
+      "id": "no-henry-year",
+      "question": "In what year did Matthew Henry finish his commentary?",
+      "run": {
+        "first_token_ms": 23655.787282999998,
+        "prompt_ms": 23653.881878,
+        "prompt_tokens": 986,
+        "repeated": false,
+        "text": "The provided sources do not state the year Matthew Henry finished his commentary. Source [6] describes the content and structure of his work on Hebrews 11 but does not mention any dates regarding its completion.",
+        "write_ms": 4011.847536,
+        "written_tokens": 43
+      },
+      "said_no_answer": false,
+      "sentences": 2,
+      "sources": [
+        "[1] BSB Hebrews 11:1",
+        "[2] KJV Hebrews 11:1",
+        "[3] BARNES Hebrews 11:1",
+        "[4] JFB Hebrews 11:1",
+        "[5] Wesley Hebrews 11:1",
+        "[6] MHCC Hebrews 11:1-3"
+      ],
+      "thinking_leaked": false,
+      "uncited_sentences": 1
+    }
+  ],
+  "summary": {
+    "bad_citations": 0,
+    "budget": 3000,
+    "good": 23,
+    "load_s": 1.5216772710000002,
+    "mean_first_word_s": 25.74281288888888,
+    "mean_prompt_tokens": 1063.0,
+    "mean_read_per_s": 41.29735280956462,
+    "mean_write_per_s": 10.565530189611577,
+    "model": "Qwen3.5-4B-Q4_K_M.gguf",
+    "peak_mb": 4313.015625,
+    "questions": 27,
+    "repeated": 0,
+    "sentences": 108,
+    "thinking_leaked": 0,
+    "threads": 12,
+    "uncited_sentences": 17,
+    "version": 2
+  }
+}

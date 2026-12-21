@@ -1,0 +1,3411 @@
+{
+  "answers": [
+    {
+      "id": "jn3-born-again",
+      "sentences": [
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.800000011920929
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The Bible states that no one can see the kingdom of God unless they are born again, and this is explained as being born of water and the Spirit [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.8333333134651184
+          ],
+          "judged": true,
+          "support": 0.8333333134651184,
+          "text": "Jesus told Nicodemus that flesh is born of flesh, but spirit is born of the Spirit [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            7
+          ],
+          "elsewhere": [
+            6,
+            0.20000000298023224
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The commentary notes that Nicodemus understood the expression literally as a change from Gentilism to Judaism by becoming a proselyte by baptism [7].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.6666666865348816
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "Jesus explained that the wind blows where it wishes, just as the Spirit is born of the Spirit [1].",
+          "verdict": false
+        }
+      ]
+    },
+    {
+      "id": "jn3-nicodemus-night",
+      "sentences": [
+        {
+          "cites": [
+            6
+          ],
+          "elsewhere": [
+            4,
+            0.5
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "Nicodemus came to Jesus at night because he was afraid or ashamed to be seen with Christ, as noted in the commentary [6].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            4
+          ],
+          "elsewhere": [
+            7,
+            0.20000000298023224
+          ],
+          "judged": true,
+          "support": 0.800000011920929,
+          "text": "This fear is described as a struggle between sincerity and timidity in the Sanhedrim [4].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.625
+          ],
+          "judged": true,
+          "support": 0.5,
+          "text": "The text also explains that Nicodemus was a ruler of the Jews who came to inquire about the doctrine Jesus taught [1].",
+          "verdict": true
+        }
+      ]
+    },
+    {
+      "id": "jn3-16-world",
+      "sentences": [
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.6666666865348816
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "According to the Berean Standard Bible, God gave His one and only Son so that everyone who believes in Him shall not perish but have eternal life [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            2
+          ],
+          "elsewhere": [
+            1,
+            0.5714285969734192
+          ],
+          "judged": true,
+          "support": 0.8571428656578064,
+          "text": "The King James Version states that God gave his only begotten Son so that whoever believes in him should not perish but have everlasting life [2].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            3
+          ],
+          "elsewhere": [
+            5,
+            0.125
+          ],
+          "judged": true,
+          "support": 0.875,
+          "text": "The commentary by Albert Barnes explains that God gave His Son as a free and unmerited gift, noting that He gave Him up to extreme sufferings on the cross [3].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            4
+          ],
+          "elsewhere": [
+            5,
+            0.125
+          ],
+          "judged": true,
+          "support": 0.625,
+          "text": "The commentary by Jamieson Fausset Brown describes the crucifixion as an uplifting event that was veiled to the world but instructive for those who know the meaning [4].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            5
+          ],
+          "elsewhere": [
+            3,
+            0.1666666716337204
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "John Wesley's Notes clarify that God's love in sending His Son was the very design of His love, and that those who do not believe will not believe that Christ was given for them [5].",
+          "verdict": true
+        }
+      ]
+    },
+    {
+      "id": "jn3-serpent",
+      "sentences": [
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            3,
+            0.699999988079071
+          ],
+          "judged": true,
+          "support": 0.30000001192092896,
+          "text": "The sources state that the bronze serpent Jesus refers to is the one Moses lifted up in the wilderness, which was made of brass and was in the sight of the people [1].",
+          "verdict": false
+        },
+        {
+          "cites": [
+            3
+          ],
+          "elsewhere": [
+            6,
+            0.2857142984867096
+          ],
+          "judged": true,
+          "support": 0.8571428656578064,
+          "text": "The sources explain that the people were bitten by flying fiery serpents and were healed by looking on the serpent [3].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            3
+          ],
+          "elsewhere": [
+            6,
+            0.4545454680919647
+          ],
+          "judged": true,
+          "support": 0.7272727489471436,
+          "text": "Regarding Jesus, the sources say that just as the people looked on the serpent to be healed, sinners must look on the Lord Jesus to be saved [3].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.8333333134651184
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The sources also note that the Son of Man must be lifted up so that everyone who believes in Him may have eternal life [1].",
+          "verdict": true
+        }
+      ]
+    },
+    {
+      "id": "gen1-day",
+      "sentences": [
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            5,
+            0.6666666865348816
+          ],
+          "judged": true,
+          "support": 0.6666666865348816,
+          "text": "The Bible states that God said, \"Let there be light,\" and there was light, marking the first day [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            6
+          ],
+          "elsewhere": [
+            5,
+            0.1111111119389534
+          ],
+          "judged": true,
+          "support": 0.4444444477558136,
+          "text": "The commentary notes that Moses reckoned days from sunset to sunset, which is a different method from the modern definition of an ordinary day [6].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.6666666865348816
+          ],
+          "judged": true,
+          "support": 0.8333333134651184,
+          "text": "However, the Bible also says that God separated the light from the darkness and called the light \"day\" and the darkness \"night\" [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            6
+          ],
+          "elsewhere": [
+            4,
+            0.3333333432674408
+          ],
+          "judged": true,
+          "support": 0.0833333358168602,
+          "text": "This indicates that the days were ordinary days in the sense of being distinct periods of light and darkness, but the specific measurement of time was different from what we use today [6].",
+          "verdict": true
+        }
+      ]
+    },
+    {
+      "id": "gen1-image",
+      "sentences": [
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.8333333134651184
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The Bible states that God created man in His own image, male and female, to rule over all creation [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            3,
+            1.0
+          ],
+          "judged": true,
+          "support": 0.20000000298023224,
+          "text": "This image is described as a distinction of value that appears twice in the text [1].",
+          "verdict": false
+        },
+        {
+          "cites": [
+            2
+          ],
+          "elsewhere": [
+            1,
+            1.0
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The King James Version also notes that God created man in His own image, male and female [2].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            4
+          ],
+          "elsewhere": [
+            5,
+            0.5
+          ],
+          "judged": true,
+          "support": 0.75,
+          "text": "John Wesley's Notes emphasize that man was made in God's image and after his likeness [4].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            5
+          ],
+          "elsewhere": [
+            4,
+            0.125
+          ],
+          "judged": true,
+          "support": 0.875,
+          "text": "Matthew Henry's Commentary adds that the soul of man bears God's image and that man was to glorify the Father, Son, and Holy Ghost [5].",
+          "verdict": true
+        }
+      ]
+    },
+    {
+      "id": "gen3-serpent",
+      "sentences": [
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.5
+          ],
+          "judged": true,
+          "support": 0.6000000238418579,
+          "text": "The serpent tempted the woman by asking her if God had commanded her not to eat from any tree in the garden, noting that she could eat fruit from other trees but not the one in the middle of the garden [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.5454545617103577
+          ],
+          "judged": true,
+          "support": 0.5454545617103577,
+          "text": "The serpent then assured the woman that she would not die if she ate the fruit, claiming that God knew she would gain the ability to know good and evil [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            6,
+            0.4444444477558136
+          ],
+          "judged": true,
+          "support": 0.5555555820465088,
+          "text": "The woman responded by stating that while she could eat the fruit from the trees of the garden, she could not eat the fruit of the tree in the middle of the garden without dying [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.5833333134651184
+          ],
+          "judged": true,
+          "support": 0.6666666865348816,
+          "text": "The serpent explained that God knows she would not die, promising that eating the fruit would open her eyes and make her like God, knowing good and evil [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            2
+          ],
+          "elsewhere": [
+            1,
+            0.625
+          ],
+          "judged": true,
+          "support": 0.625,
+          "text": "The woman agreed to the serpent's argument, saying that she could eat the fruit of the trees of the garden [2].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            7
+          ],
+          "elsewhere": [
+            2,
+            0.375
+          ],
+          "judged": true,
+          "support": 0.75,
+          "text": "The serpent further assured her that she would not surely die, promising great benefits from partaking of the fruit [7].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            2
+          ],
+          "elsewhere": [
+            6,
+            1.0
+          ],
+          "judged": true,
+          "support": 0.800000011920929,
+          "text": "The woman declared that she could eat the fruit of the trees of the garden [2].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            5
+          ],
+          "elsewhere": [
+            2,
+            0.8888888955116272
+          ],
+          "judged": true,
+          "support": 0.2222222238779068,
+          "text": "The serpent explained that God knows she would not die, promising that in the day she ate of it, her eyes would be opened and she would be as gods, knowing good and evil [5].",
+          "verdict": false
+        }
+      ]
+    },
+    {
+      "id": "gen22-test",
+      "sentences": [
+        {
+          "cites": [
+            4
+          ],
+          "elsewhere": [
+            1,
+            0.3636363744735718
+          ],
+          "judged": true,
+          "support": 0.4545454680919647,
+          "text": "God tested Abraham to prove his faith and show how strong his love for God was, even though he loved his son more than his father [4].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            3,
+            0.5555555820465088
+          ],
+          "judged": true,
+          "support": 0.1111111119389534,
+          "text": "This test was not meant to incite Abraham to sin, but rather to give him an opportunity to develop his faith through obedience [1].",
+          "verdict": false
+        },
+        {
+          "cites": [
+            3
+          ],
+          "elsewhere": [
+            4,
+            0.75
+          ],
+          "judged": true,
+          "support": 0.25,
+          "text": "The text explains that God did not tempt Abraham to draw him to sin, but to discover his graces and find them to praise and honor [3].",
+          "verdict": true
+        }
+      ]
+    },
+    {
+      "id": "ex3-name",
+      "sentences": [
+        {
+          "cites": [
+            1,
+            2
+          ],
+          "elsewhere": [
+            5,
+            0.4000000059604645
+          ],
+          "judged": true,
+          "support": 0.800000011920929,
+          "text": "The Bible states that God told Moses to tell the Israelites, \"I AM has sent me to you,\" [1][2].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            5
+          ],
+          "elsewhere": [
+            6,
+            1.0
+          ],
+          "judged": true,
+          "support": 0.4000000059604645,
+          "text": "The commentary notes that God explained this name signifies that He is self-existent and self-sufficient [5].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            6
+          ],
+          "elsewhere": [
+            5,
+            0.20000000298023224
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "John Wesley's Notes further explain that this name indicates God is self-existent and therefore all-sufficient [6].",
+          "verdict": true
+        }
+      ]
+    },
+    {
+      "id": "ps23-shepherd",
+      "sentences": [
+        {
+          "cites": [
+            1,
+            2
+          ],
+          "elsewhere": [
+            6,
+            0.7142857313156128
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The psalm states that the LORD is the shepherd who guides the psalmist through the valley of the shadow of death [1][2].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            6
+          ],
+          "elsewhere": [
+            1,
+            0.5714285969734192
+          ],
+          "judged": true,
+          "support": 0.5714285969734192,
+          "text": "It explains that the rod and staff serve as symbols of a shepherd's office that comfort the psalmist [6].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1,
+            7
+          ],
+          "elsewhere": [
+            2,
+            0.7142857313156128
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The text further notes that the LORD restores the soul and guides the psalmist in the paths of righteousness [1][7].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1,
+            2
+          ],
+          "elsewhere": [
+            5,
+            0.3333333432674408
+          ],
+          "judged": true,
+          "support": 0.6666666865348816,
+          "text": "Ultimately, the psalm concludes that the psalmist will fear no evil because the LORD is with them [1][2].",
+          "verdict": true
+        }
+      ]
+    },
+    {
+      "id": "isa53-suffer",
+      "sentences": [
+        {
+          "cites": [
+            1,
+            4
+          ],
+          "elsewhere": [
+            2,
+            0.6666666865348816
+          ],
+          "judged": true,
+          "support": 0.8888888955116272,
+          "text": "The servant carried the infirmities and sorrows of all mankind, who had gone astray and turned to their own ways [1][4].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1,
+            4
+          ],
+          "elsewhere": [
+            2,
+            0.6000000238418579
+          ],
+          "judged": true,
+          "support": 0.6000000238418579,
+          "text": "The text states that the Lord laid upon the servant the iniquity of all people [1][4].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            5,
+            0.25
+          ],
+          "judged": true,
+          "support": 0.25,
+          "text": "While some commentaries suggest the servant bore the sins of others, the primary text indicates he bore the infirmities and sorrows of the people [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            6,
+            0.3333333432674408
+          ],
+          "judged": true,
+          "support": 0.8333333134651184,
+          "text": "The servant was pierced for our transgressions, and the punishment that brought us peace was upon him [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            1.0
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "We all like sheep have gone astray, each one has turned to his own way; and the LORD has laid upon Him the iniquity of us all [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            2
+          ],
+          "elsewhere": [
+            1,
+            0.4285714328289032
+          ],
+          "judged": true,
+          "support": 0.8571428656578064,
+          "text": "The servant was wounded for our transgressions, he was bruised for our iniquities; the chastisement of our peace was upon him [2].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            2
+          ],
+          "elsewhere": [
+            1,
+            1.0
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "We all like sheep have gone astray, each one has turned to his own way; and the LORD has laid upon Him the iniquity of us all [2].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            2
+          ],
+          "elsewhere": [
+            1,
+            0.8999999761581421
+          ],
+          "judged": true,
+          "support": 0.5,
+          "text": "The servant was pierced for our transgressions, he was crushed for our iniquities; the punishment that brought us peace was upon him, and by his stripes we are healed [2].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            2
+          ],
+          "elsewhere": [
+            1,
+            0.5555555820465088
+          ],
+          "judged": true,
+          "support": 0.8888888955116272,
+          "text": "The servant was wounded for our transgressions, he was bruised for our iniquities; the chastisement of our peace was upon him; and with his stripes we are healed [2].",
+          "verdict": true
+        }
+      ]
+    },
+    {
+      "id": "mt5-meek",
+      "sentences": [
+        {
+          "cites": [
+            1,
+            2
+          ],
+          "elsewhere": [
+            3,
+            0.7142857313156128
+          ],
+          "judged": true,
+          "support": 0.1428571492433548,
+          "text": "The meek are those who patiently receive injuries without anger or malice, as described in the Berean Standard Bible [1] and the King James Version [2].",
+          "verdict": false
+        },
+        {
+          "cites": [
+            1,
+            2
+          ],
+          "elsewhere": [
+            4,
+            1.0
+          ],
+          "judged": true,
+          "support": 0.5,
+          "text": "They inherit the earth, which the Berean Standard Bible [1] and the King James Version [2] translate as the land or the land of Canaan.",
+          "verdict": false
+        },
+        {
+          "cites": [
+            5
+          ],
+          "elsewhere": [
+            6,
+            0.1666666716337204
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The meek are defined as those who hold their passions and affections evenly balanced, according to John Wesley's Notes [5].",
+          "verdict": true
+        }
+      ]
+    },
+    {
+      "id": "mt6-daily-bread",
+      "sentences": [
+        {
+          "cites": [
+            1,
+            2
+          ],
+          "elsewhere": [
+            6,
+            1.0
+          ],
+          "judged": true,
+          "support": 0.5,
+          "text": "The Bible's Berean Standard Version and King James Version both state that the prayer asks for \"daily bread\" [1][2].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            3
+          ],
+          "elsewhere": [
+            4,
+            0.4000000059604645
+          ],
+          "judged": true,
+          "support": 0.800000011920929,
+          "text": "The commentary by Albert Barnes suggests that this phrase refers to everything necessary to sustain life [3].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            4
+          ],
+          "elsewhere": [
+            5,
+            0.3333333432674408
+          ],
+          "judged": true,
+          "support": 0.6666666865348816,
+          "text": "However, the commentary by Jamieson Fausset Brown indicates that critics debate whether \"daily\" means the bread of subsistence or the staff of life [4].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            5
+          ],
+          "elsewhere": [
+            6,
+            0.0833333358168602
+          ],
+          "judged": true,
+          "support": 0.6666666865348816,
+          "text": "John Wesley's notes interpret the request as asking for all things needful for the soul and body, including grace and food that endures to everlasting life [5].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            6
+          ],
+          "elsewhere": [
+            3,
+            0.25
+          ],
+          "judged": true,
+          "support": 0.75,
+          "text": "Matthew Henry's commentary emphasizes that asking for bread teaches sobriety and dependence on Divine Providence [6].",
+          "verdict": true
+        }
+      ]
+    },
+    {
+      "id": "lk15-older-brother",
+      "sentences": [
+        {
+          "cites": [
+            7
+          ],
+          "elsewhere": [
+            3,
+            0.25
+          ],
+          "judged": true,
+          "support": 0.625,
+          "text": "The older son represents the Pharisees who found fault with Jesus and were envious of his grace [7].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.1666666716337204
+          ],
+          "judged": true,
+          "support": 0.3333333432674408,
+          "text": "He refused to enter the house because he felt he had earned his way through obedience [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            6,
+            0.25
+          ],
+          "judged": true,
+          "support": 0.375,
+          "text": "His anger and refusal to celebrate with his father show that he was proud and did not value the father's kindness [1].",
+          "verdict": false
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            4,
+            0.1428571492433548
+          ],
+          "judged": true,
+          "support": 0.2857142984867096,
+          "text": "The father's plea to him highlights the older son's ungratefulness and lack of love for his father [1].",
+          "verdict": false
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            6,
+            0.1428571492433548
+          ],
+          "judged": true,
+          "support": 0.2857142984867096,
+          "text": "Ultimately, the parable contrasts the older son's pride with the younger son's repentance [1].",
+          "verdict": false
+        }
+      ]
+    },
+    {
+      "id": "acts2-tongues",
+      "sentences": [
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            6,
+            0.5
+          ],
+          "judged": true,
+          "support": 0.5,
+          "text": "The day of Pentecost arrived, and the apostles were gathered together in one place [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            1.0
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "Suddenly a sound like a mighty rushing wind filled the house where they were sitting [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.5714285969734192
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "They saw tongues like flames of fire that separated and came to rest on each of them [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.8571428656578064
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "All were filled with the Holy Spirit and began to speak in other tongues as the Spirit enabled them [1].",
+          "verdict": true
+        },
+        {
+          "cites": [],
+          "elsewhere": [
+            8,
+            0.0
+          ],
+          "judged": false,
+          "support": null,
+          "text": "The sources here don't answer that.",
+          "verdict": null
+        }
+      ]
+    },
+    {
+      "id": "rom3-justified",
+      "sentences": [
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.8999999761581421
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "According to the Berean Standard Bible, all have sinned and fall short of God's glory, and are justified freely by His grace through the redemption in Christ Jesus [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            2
+          ],
+          "elsewhere": [
+            4,
+            0.6363636255264282
+          ],
+          "judged": true,
+          "support": 0.9090909361839294,
+          "text": "The King James Version states that being justified is done freely by grace through redemption in Christ Jesus, which God set forth to be a propitiation for sins past [2].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            3
+          ],
+          "elsewhere": [
+            2,
+            0.5714285969734192
+          ],
+          "judged": true,
+          "support": 0.7142857313156128,
+          "text": "Albert Barnes' Notes explain that all have sinned and come short of God's glory, having sought to be approved by God but failing [3].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            4
+          ],
+          "elsewhere": [
+            9,
+            0.2222222238779068
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The commentary by Jamieson Fausset Brown Bible Commentary describes justification as being without anything done on our part to deserve, based on God's free love [4].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            9
+          ],
+          "elsewhere": [
+            10,
+            0.5
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "John Wesley's Notes further clarify that being justified means being pardoned and accepted, freely without any merit of their own [9].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.4285714328289032
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The Berean Standard Bible notes that God presented Christ as an atoning sacrifice in His blood to demonstrate His righteousness [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            2
+          ],
+          "elsewhere": [
+            1,
+            0.375
+          ],
+          "judged": true,
+          "support": 0.875,
+          "text": "The King James Version adds that God set forth Christ to be a propitiation to declare His righteousness for the remission of sins [2].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            7
+          ],
+          "elsewhere": [
+            8,
+            0.800000011920929
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The commentary by Albert Barnes' Notes on Romans 3:24 states that the expression refers to all who are justified by faith in Jesus Christ [7].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            9
+          ],
+          "elsewhere": [
+            10,
+            0.5
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The commentary by John Wesley's Notes on Romans 3:24 explains that being justified means being pardoned and accepted freely without any merit of their own [9].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            10
+          ],
+          "elsewhere": [
+            2,
+            1.0
+          ],
+          "judged": true,
+          "support": 0.2857142984867096,
+          "text": "The commentary by Albert Barnes' Notes on Romans 3:25 states that God set forth Christ to be a propitiation to declare His righteousness for the remission of sins [10].",
+          "verdict": false
+        }
+      ]
+    },
+    {
+      "id": "rom8-28",
+      "sentences": [
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            4,
+            1.0
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The Bible states that God works all things together for the good of those who love Him [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            2
+          ],
+          "elsewhere": [
+            4,
+            1.0
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The King James Version clarifies that all things work together for good to those who love God [2].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            3
+          ],
+          "elsewhere": [
+            5,
+            0.25
+          ],
+          "judged": true,
+          "support": 0.875,
+          "text": "However, the commentary notes that all things are under the direction of an infinitely wise Being who has purposed the salvation of the Christian [3].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            3
+          ],
+          "elsewhere": [
+            6,
+            0.2222222238779068
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The commentary also mentions that all things contribute to our good for the promotion of true piety, peace, and happiness in our hearts [3].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            6
+          ],
+          "elsewhere": [
+            5,
+            0.3333333432674408
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The commentary further explains that every providence tends to the spiritual good of those that love God [6].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            6
+          ],
+          "elsewhere": [
+            5,
+            0.3333333432674408
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The commentary states that all that God designed for glory and happiness as the end, he decreed to grace and holiness as the way [6].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            6
+          ],
+          "elsewhere": [
+            5,
+            0.2857142984867096
+          ],
+          "judged": true,
+          "support": 0.8571428656578064,
+          "text": "The commentary concludes that all that God designed for glory and happiness as the end, he decreed to grace and holiness as the way [6].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            2
+          ],
+          "elsewhere": [
+            4,
+            1.0
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The Bible states that all things work together for good to those who love God [2].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            4,
+            1.0
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The Bible states that all things work together for good to those who love God [1].",
+          "verdict": true
+        }
+      ]
+    },
+    {
+      "id": "1cor13-love",
+      "sentences": [
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            5,
+            0.3333333432674408
+          ],
+          "judged": true,
+          "support": 0.8333333134651184,
+          "text": "According to the Berean Standard Bible, love is patient, kind, and does not envy, boast, or pride itself [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.3333333432674408
+          ],
+          "judged": true,
+          "support": 0.8333333134651184,
+          "text": "It is also not rude, self-seeking, easily angered, or easily provoked [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            10,
+            0.5
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The Berean Standard Bible states that love takes no pleasure in evil but rejoices in the truth [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            2
+          ],
+          "elsewhere": [
+            4,
+            0.5
+          ],
+          "judged": true,
+          "support": 0.75,
+          "text": "The King James Version describes love as suffering long and being kind, while not envying, vaunting, or behaving unseemly [2].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            2
+          ],
+          "elsewhere": [
+            9,
+            0.4000000059604645
+          ],
+          "judged": true,
+          "support": 0.800000011920929,
+          "text": "It does not seek its own, is not easily provoked, and does not think evil [2].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            2
+          ],
+          "elsewhere": [
+            1,
+            0.7777777910232544
+          ],
+          "judged": true,
+          "support": 0.5555555820465088,
+          "text": "The King James Version adds that love rejoices in the truth and bears all things, believing, hoping, and enduring all things [2].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            3
+          ],
+          "elsewhere": [
+            10,
+            0.1428571492433548
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The Albert Barnes' Notes on the New Testament explain that love wishes well and requires courtesy or true politeness [3].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            7
+          ],
+          "elsewhere": [
+            11,
+            0.0
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "It seeks what is proper or becoming in the circumstances of life [7].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            10
+          ],
+          "elsewhere": [
+            9,
+            0.4000000059604645
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The Albert Barnes' Notes further state that love does not desire that an enemy should do evil or disgrace itself [10].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            4,
+            8
+          ],
+          "elsewhere": [
+            7,
+            0.2857142984867096
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The Jamieson Fausset Brown Bible Commentary notes that love extends good to others and makes allowances for the falls of others [4][8].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            11
+          ],
+          "elsewhere": [
+            1,
+            0.6000000238418579
+          ],
+          "judged": true,
+          "support": 0.800000011920929,
+          "text": "The Jamieson Fausset Brown Bible Commentary explains that love rejoices with the truth and sympathizes with it in its triumphs [11].",
+          "verdict": false
+        },
+        {
+          "cites": [],
+          "elsewhere": [
+            11,
+            0.0
+          ],
+          "judged": false,
+          "support": null,
+          "text": "The sources here don't answer that.",
+          "verdict": null
+        }
+      ]
+    },
+    {
+      "id": "eph2-works",
+      "sentences": [
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            1.0
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The Bible states that we are saved through faith as a gift of God, not by works [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.75
+          ],
+          "judged": true,
+          "support": 0.75,
+          "text": "This means that good works are not the means by which we are saved, but rather the result of being created in Christ Jesus [1].",
+          "verdict": false
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            9,
+            0.6666666865348816
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The text explains that we are God's workmanship created to do good works which God prepared in advance [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            3
+          ],
+          "elsewhere": [
+            2,
+            0.800000011920929
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "Some commentaries suggest that good works are the design for which we have been created in Christ [3].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            4
+          ],
+          "elsewhere": [
+            2,
+            0.7142857313156128
+          ],
+          "judged": true,
+          "support": 0.7142857313156128,
+          "text": "Others note that we are created unto good works, meaning we should walk in them after being saved [4].",
+          "verdict": false
+        },
+        {
+          "cites": [
+            9
+          ],
+          "elsewhere": [
+            4,
+            0.5
+          ],
+          "judged": true,
+          "support": 0.8333333134651184,
+          "text": "John Wesley's notes clarify that good works are the occasions we give ourselves to after being saved [9].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            2
+          ],
+          "elsewhere": [
+            11,
+            0.6000000238418579
+          ],
+          "judged": true,
+          "support": 0.800000011920929,
+          "text": "The Bible also emphasizes that we are not saved by works, lest any man should boast [2].",
+          "verdict": true
+        }
+      ]
+    },
+    {
+      "id": "jas2-faith-works",
+      "sentences": [
+        {
+          "cites": [],
+          "elsewhere": [
+            13,
+            0.0
+          ],
+          "judged": false,
+          "support": null,
+          "text": "The sources do not answer that.",
+          "verdict": null
+        }
+      ]
+    },
+    {
+      "id": "heb11-faith",
+      "sentences": [
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            6,
+            0.5
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The Berean Standard Bible defines faith as the assurance of what we hope for and the certainty of what we do not see [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            2
+          ],
+          "elsewhere": [
+            3,
+            0.6666666865348816
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The King James Version describes faith as the substance of things hoped for and the evidence of things not seen [2].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            3
+          ],
+          "elsewhere": [
+            2,
+            1.0
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "Albert Barnes' Notes state that faith is the substance of things hoped for [3].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            4
+          ],
+          "elsewhere": [
+            6,
+            0.2857142984867096
+          ],
+          "judged": true,
+          "support": 0.8571428656578064,
+          "text": "The Jamieson Fauset Brown Commentary explains that faith substantiates promises of God which we hope for as future in fulfillment [4].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            5
+          ],
+          "elsewhere": [
+            4,
+            0.3333333432674408
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "John Wesley's Notes clarify that this definition includes justifying faith but depends on Christ [5].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            6
+          ],
+          "elsewhere": [
+            4,
+            1.0
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "Matthew Henry's Concise Commentary notes that the same things that are the object of our hope are the object of our faith [6].",
+          "verdict": true
+        }
+      ]
+    },
+    {
+      "id": "rev3-lukewarm",
+      "sentences": [
+        {
+          "cites": [
+            1,
+            2
+          ],
+          "elsewhere": [
+            4,
+            0.625
+          ],
+          "judged": true,
+          "support": 0.375,
+          "text": "The term \"lukewarm\" is used to describe a state of being neither hot nor cold, which the text defines as a condition of indifference toward religion [1][2].",
+          "verdict": false
+        },
+        {
+          "cites": [
+            4
+          ],
+          "elsewhere": [
+            8,
+            0.1111111119389534
+          ],
+          "judged": true,
+          "support": 0.8888888955116272,
+          "text": "This state is described as a transitional stage that is desirable for a little religion but becomes fatal when it becomes an abiding condition [4].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            7
+          ],
+          "elsewhere": [
+            6,
+            0.25
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The text explains that the word \"cold\" here denotes a state where there was no pretension to religion, while \"hot\" denotes being warm and zealous in love and service [7].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            3,
+            8
+          ],
+          "elsewhere": [
+            6,
+            0.25
+          ],
+          "judged": true,
+          "support": 0.9166666865348816,
+          "text": "Physicians used lukewarm water to cause vomiting, which is the reason Christ threatens to vomet the church out of His mouth [3][8].",
+          "verdict": true
+        }
+      ]
+    },
+    {
+      "id": "no-lewis",
+      "sentences": [
+        {
+          "cites": [],
+          "elsewhere": [
+            4,
+            0.5
+          ],
+          "judged": false,
+          "support": null,
+          "text": "The sources provided do not answer that.",
+          "verdict": null
+        }
+      ]
+    },
+    {
+      "id": "no-date",
+      "sentences": [
+        {
+          "cites": [],
+          "elsewhere": [
+            6,
+            0.5
+          ],
+          "judged": false,
+          "support": null,
+          "text": "The provided sources do not answer that.",
+          "verdict": null
+        }
+      ]
+    },
+    {
+      "id": "no-catechism",
+      "sentences": [
+        {
+          "cites": [],
+          "elsewhere": [
+            4,
+            0.20000000298023224
+          ],
+          "judged": false,
+          "support": null,
+          "text": "The Catechism of the Catholic Church does not appear in the provided sources.",
+          "verdict": null
+        },
+        {
+          "cites": [],
+          "elsewhere": [
+            6,
+            0.0
+          ],
+          "judged": false,
+          "support": null,
+          "text": "The sources here don't answer that.",
+          "verdict": null
+        }
+      ]
+    },
+    {
+      "id": "no-hebrew-poll",
+      "sentences": [
+        {
+          "cites": [],
+          "elsewhere": [
+            4,
+            0.5
+          ],
+          "judged": false,
+          "support": null,
+          "text": "The provided sources do not answer that.",
+          "verdict": null
+        }
+      ]
+    },
+    {
+      "id": "gen2-rib",
+      "sentences": [
+        {
+          "cites": [
+            2
+          ],
+          "elsewhere": [
+            1,
+            0.800000011920929
+          ],
+          "judged": true,
+          "support": 0.8999999761581421,
+          "text": "The Bible states that the LORD God caused a deep sleep to fall upon Adam and took one of his ribs to make a woman [2].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            2
+          ],
+          "elsewhere": [
+            1,
+            0.800000011920929
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "Adam explained that this woman was bone of his bones and flesh of his flesh because she was taken out of him [2].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            2
+          ],
+          "elsewhere": [
+            1,
+            1.0
+          ],
+          "judged": true,
+          "support": 0.7142857313156128,
+          "text": "The text further explains that a man will leave his father and mother and be united to his wife, and they will become one flesh [2].",
+          "verdict": true
+        }
+      ]
+    },
+    {
+      "id": "gen6-sons",
+      "sentences": [
+        {
+          "cites": [
+            1,
+            2
+          ],
+          "elsewhere": [
+            4,
+            0.6000000238418579
+          ],
+          "judged": true,
+          "support": 0.6000000238418579,
+          "text": "The sources indicate that the sons of God married the daughters of men because they saw the women as beautiful [1][2].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1,
+            2
+          ],
+          "elsewhere": [
+            4,
+            1.0
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The Bible states that the sons of God took wives of all that they chose [1][2].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1,
+            2
+          ],
+          "elsewhere": [
+            7,
+            0.0
+          ],
+          "judged": true,
+          "support": 0.800000011920929,
+          "text": "This occurred when men began to multiply on the face of the earth [1][2].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            3
+          ],
+          "elsewhere": [
+            5,
+            0.4000000059604645
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The commentary notes that the sons of God were the family of Seth, who were professedly religious [3].",
+          "verdict": true
+        }
+      ]
+    },
+    {
+      "id": "gen32-wrestle",
+      "sentences": [
+        {
+          "cites": [
+            1,
+            3
+          ],
+          "elsewhere": [
+            7,
+            0.6666666865348816
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "Jacob wrestled with a man who was described as an angel and God [1][3].",
+          "verdict": false
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            5,
+            0.4000000059604645
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "This man did not overpower Jacob, but he dislocated Jacob's hip socket as they wrestled [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.6666666865348816
+          ],
+          "judged": true,
+          "support": 0.6666666865348816,
+          "text": "Jacob refused to let the man go until he was blessed [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.5714285969734192
+          ],
+          "judged": true,
+          "support": 0.8571428656578064,
+          "text": "The man asked Jacob why he was asking his name, and Jacob replied that he would not let the man go unless he was blessed [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.75
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "Jacob named the place Peniel because he had seen God face to face and his life was spared [1].",
+          "verdict": true
+        }
+      ]
+    },
+    {
+      "id": "ex20-sabbath",
+      "sentences": [
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.800000011920929
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The Berean Standard Bible states that the Sabbath was made holy by the Lord and set apart as holy [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            2
+          ],
+          "elsewhere": [
+            1,
+            0.75
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The King James Version notes that the Sabbath was blessed and hallowed by the Lord [2].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            3
+          ],
+          "elsewhere": [
+            5,
+            0.4000000059604645
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The Jamieson Fausset Brown Bible Commentary suggests that the Sabbath was known as a season of sacred rest [3].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            4
+          ],
+          "elsewhere": [
+            5,
+            0.20000000298023224
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "John Wesley's Notes indicate that the Sabbath was taken for granted as a day to dedicate to God's honour [4].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            5
+          ],
+          "elsewhere": [
+            2,
+            0.6666666865348816
+          ],
+          "judged": true,
+          "support": 0.6666666865348816,
+          "text": "Matthew Henry's Commentary explains that the Sabbath was made for man rather than man for the Sabbath [5].",
+          "verdict": true
+        }
+      ]
+    },
+    {
+      "id": "lev19-neighbour",
+      "sentences": [
+        {
+          "cites": [
+            2
+          ],
+          "elsewhere": [
+            7,
+            1.0
+          ],
+          "judged": true,
+          "support": 0.5,
+          "text": "The Bible states that a neighbor is every man, as the text explicitly defines the term in the King James Version [2].",
+          "verdict": false
+        },
+        {
+          "cites": [
+            6
+          ],
+          "elsewhere": [
+            7,
+            0.1428571492433548
+          ],
+          "judged": true,
+          "support": 0.7142857313156128,
+          "text": "This definition is supported by the commentary which notes that the word \"neighbour\" is used as synonymous with \"fellow creature\" [6].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            7
+          ],
+          "elsewhere": [
+            6,
+            0.3333333432674408
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The Bible further clarifies that this law applies to strangers, as John Wesley's Notes indicate by comparing the passage to Leviticus 20:10 [7].",
+          "verdict": false
+        }
+      ]
+    },
+    {
+      "id": "deut6-shema",
+      "sentences": [
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.7142857313156128
+          ],
+          "judged": true,
+          "support": 0.8571428656578064,
+          "text": "The Israelites are told to love the LORD their God with all their heart, soul, and strength [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.4000000059604645
+          ],
+          "judged": true,
+          "support": 0.800000011920929,
+          "text": "They are commanded to teach these words diligently to their children and speak of them when sitting at home or walking along the road [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.3333333432674408
+          ],
+          "judged": true,
+          "support": 0.6666666865348816,
+          "text": "Additionally, they are instructed to tie them as reminders on their hands and bind them on their foreheads [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.6000000238418579
+          ],
+          "judged": true,
+          "support": 0.800000011920929,
+          "text": "Finally, they are to write these words on the doorposts of their houses and on their gates [1].",
+          "verdict": true
+        }
+      ]
+    },
+    {
+      "id": "josh24-choose",
+      "sentences": [
+        {
+          "cites": [
+            1,
+            2
+          ],
+          "elsewhere": [
+            5,
+            0.4166666567325592
+          ],
+          "judged": true,
+          "support": 0.75,
+          "text": "Joshua asks the people to choose between serving the LORD or serving the gods of their fathers, whether those on the other side of the Euphrates or the gods of the Amorites in their land [1][2].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            5
+          ],
+          "elsewhere": [
+            7,
+            0.1818181872367859
+          ],
+          "judged": true,
+          "support": 0.7272727489471436,
+          "text": "Joshua does not present this choice as indifferent, but rather as a deliberate decision that binds the people to the Lord through a solemn covenant [5].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            4
+          ],
+          "elsewhere": [
+            5,
+            0.699999988079071
+          ],
+          "judged": true,
+          "support": 0.0,
+          "text": "The commentary notes that while Joshua brings them to express a full purpose of heart, the text does not specify which gods the people ultimately chose [4].",
+          "verdict": false
+        }
+      ]
+    },
+    {
+      "id": "ruth1-loyal",
+      "sentences": [
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.2857142984867096
+          ],
+          "judged": true,
+          "support": 0.4285714328289032,
+          "text": "Ruth promises to follow Naomi wherever she goes, stating that she will go wherever Naomi goes and live wherever she lives [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            4,
+            0.5
+          ],
+          "judged": true,
+          "support": 0.5,
+          "text": "She declares that her people will be her people and her God will be her God [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            3,
+            0.5
+          ],
+          "judged": true,
+          "support": 0.5,
+          "text": "Ruth also promises that she will die and be buried where Naomi dies [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            2
+          ],
+          "elsewhere": [
+            3,
+            0.800000011920929
+          ],
+          "judged": true,
+          "support": 0.0,
+          "text": "The Bible text does not mention any desire for Ruth to bury Naomi's body in Moab [2].",
+          "verdict": false
+        },
+        {
+          "cites": [
+            3
+          ],
+          "elsewhere": [
+            4,
+            0.1428571492433548
+          ],
+          "judged": true,
+          "support": 0.8571428656578064,
+          "text": "The commentary notes that Ruth did not want to have her dead body carried back into the land of Moab [3].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            3
+          ],
+          "elsewhere": [
+            4,
+            0.1818181872367859
+          ],
+          "judged": true,
+          "support": 0.9090909361839294,
+          "text": "The commentary explains that Ruth's desire was to have her dead body buried with Naomi's so that they might mingle dust and remain together for ever [3].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            3
+          ],
+          "elsewhere": [
+            4,
+            1.0
+          ],
+          "judged": true,
+          "support": 0.4000000059604645,
+          "text": "The commentary states that Ruth made a solemn declaration that Naomi could desire no more than [3].",
+          "verdict": false
+        },
+        {
+          "cites": [
+            4
+          ],
+          "elsewhere": [
+            3,
+            0.0
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The commentary explains that resolution shuts and bolts the door, resists the devil and forces him to flee [4].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            4
+          ],
+          "elsewhere": [
+            3,
+            0.1428571492433548
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The commentary notes that Ruth is an example of the grace of God, inclining the soul to choose the better part [4].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            4
+          ],
+          "elsewhere": [
+            3,
+            0.4000000059604645
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The commentary explains that Naomi could desire no more than the solemn declaration Ruth made [4].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            4
+          ],
+          "elsewhere": [
+            3,
+            0.0
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The commentary states that Ruth's resolution silences temptation [4].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            4
+          ],
+          "elsewhere": [
+            3,
+            0.0
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The commentary explains that those that go in religious ways without a stedfast mind, stand like a door half open, which invites a thief [4].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            4
+          ],
+          "elsewhere": [
+            3,
+            0.0
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The commentary states that Ruth's resolution forces the devil to flee [4].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            4
+          ],
+          "elsewhere": [
+            3,
+            0.0
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The commentary explains that Ruth's resolution shuts and bolts the door, resists the devil and forces him to flee [4].",
+          "verdict": true
+        }
+      ]
+    },
+    {
+      "id": "1sam16-heart",
+      "sentences": [
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.6363636255264282
+          ],
+          "judged": true,
+          "support": 0.8181818127632141,
+          "text": "Samuel initially thought Eliab was the anointed because of his appearance and height, but the LORD rejected him because man sees the outward appearance while the LORD sees the heart [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            3
+          ],
+          "elsewhere": [
+            5,
+            0.125
+          ],
+          "judged": true,
+          "support": 0.25,
+          "text": "Samuel fell into the same error as before by judging based on external traits rather than God's judgment [3].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            5
+          ],
+          "elsewhere": [
+            4,
+            0.3333333432674408
+          ],
+          "judged": true,
+          "support": 0.1666666716337204,
+          "text": "The LORD does not see as man does, meaning God does not favor the most impressive or favored person [5].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            2
+          ],
+          "elsewhere": [
+            5,
+            0.6000000238418579
+          ],
+          "judged": true,
+          "support": 0.20000000298023224,
+          "text": "Samuel was disappointed because he judged by the wrong standard of human appearance [2].",
+          "verdict": true
+        }
+      ]
+    },
+    {
+      "id": "job1-satan",
+      "sentences": [
+        {
+          "cites": [
+            2
+          ],
+          "elsewhere": [
+            1,
+            0.6666666865348816
+          ],
+          "judged": true,
+          "support": 0.3333333432674408,
+          "text": "Satan claims Job fears God for nothing because Job has a hedge around him and his possessions, which Satan interprets as God's protection rather than Job's own fear [2].",
+          "verdict": false
+        },
+        {
+          "cites": [
+            2
+          ],
+          "elsewhere": [
+            1,
+            0.3333333432674408
+          ],
+          "judged": true,
+          "support": 0.3333333432674408,
+          "text": "Satan argues that if God were truly concerned for Job, he would not allow Job to curse him if God struck him [2].",
+          "verdict": false
+        },
+        {
+          "cites": [
+            5
+          ],
+          "elsewhere": [
+            6,
+            0.2222222238779068
+          ],
+          "judged": true,
+          "support": 0.5555555820465088,
+          "text": "However, the commentary notes that Satan's accusation is a common tactic for slanderers to suggest what they have no reason to believe is true [5].",
+          "verdict": true
+        }
+      ]
+    },
+    {
+      "id": "ps51-clean",
+      "sentences": [
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.7777777910232544
+          ],
+          "judged": true,
+          "support": 0.7777777910232544,
+          "text": "David asks God to create a clean heart within him and to renew a right spirit [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.8571428656578064
+          ],
+          "judged": true,
+          "support": 0.8571428656578064,
+          "text": "He also requests that God cast him not away from His presence and take His Holy Spirit from him [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.375
+          ],
+          "judged": true,
+          "support": 0.625,
+          "text": "Additionally, David asks God to restore to him the joy of His salvation and to sustain him with a willing spirit [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            2
+          ],
+          "elsewhere": [
+            6,
+            0.5
+          ],
+          "judged": true,
+          "support": 0.75,
+          "text": "The King James Version adds that God should uphold him with His free spirit [2].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            4
+          ],
+          "elsewhere": [
+            5,
+            0.3333333432674408
+          ],
+          "judged": true,
+          "support": 0.8333333134651184,
+          "text": "John Wesley's Notes explain that David wants a holy frame of heart to purge inward filth and a spirit that is temper or disposition of the soul [4].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            5
+          ],
+          "elsewhere": [
+            2,
+            0.3333333432674408
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The commentary notes that David sees his heart is unclean and begs God to cleanse him [5].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            6
+          ],
+          "elsewhere": [
+            5,
+            0.3333333432674408
+          ],
+          "judged": true,
+          "support": 0.6666666865348816,
+          "text": "John Wesley's Notes further describe the joy David seeks as the comfortable sense of saving grace [6].",
+          "verdict": true
+        }
+      ]
+    },
+    {
+      "id": "prov3-trust",
+      "sentences": [
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            5,
+            0.625
+          ],
+          "judged": true,
+          "support": 0.5,
+          "text": "The Bible instructs believers to trust the Lord with all their hearts rather than relying on their own understanding [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            3
+          ],
+          "elsewhere": [
+            5,
+            0.5
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "This is because trusting God with all your heart is the center and marrow of true wisdom [3].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            4
+          ],
+          "elsewhere": [
+            5,
+            0.3333333432674408
+          ],
+          "judged": true,
+          "support": 0.5,
+          "text": "The text further explains that leaning on one's own understanding is a form of carnal confidence that fails [4].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            5
+          ],
+          "elsewhere": [
+            4,
+            0.1666666716337204
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "Matthew Henry's commentary also notes that those who know themselves find their own understandings to be a broken reed [5].",
+          "verdict": true
+        }
+      ]
+    },
+    {
+      "id": "eccl3-time",
+      "sentences": [
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            4,
+            0.1428571492433548
+          ],
+          "judged": true,
+          "support": 0.0714285746216774,
+          "text": "The list of times is presented as a comprehensive guide to the various phases of life, including birth, death, work, and rest, which are all appointed by God [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            2
+          ],
+          "elsewhere": [
+            5,
+            0.27272728085517883
+          ],
+          "judged": true,
+          "support": 0.27272728085517883,
+          "text": "This divine order ensures that every event in the world occurs within a specific time for its purpose [2].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            4
+          ],
+          "elsewhere": [
+            5,
+            0.5
+          ],
+          "judged": true,
+          "support": 0.6666666865348816,
+          "text": "The commentary notes that God's times are unchangeable and cannot be altered by human wit or providence [4].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            10
+          ],
+          "elsewhere": [
+            4,
+            0.3333333432674408
+          ],
+          "judged": true,
+          "support": 0.5555555820465088,
+          "text": "While some interpretations suggest that the Pharisees erred by requiring sadness out of time, the text itself emphasizes the necessity of these appointed seasons [10].",
+          "verdict": false
+        },
+        {
+          "cites": [
+            4
+          ],
+          "elsewhere": [
+            12,
+            0.0
+          ],
+          "judged": true,
+          "support": 0.6363636255264282,
+          "text": "Ultimately, the list serves to show that all vicissitudes, whether comforts or calamities, come to pass according to God's appointment [4].",
+          "verdict": true
+        }
+      ]
+    },
+    {
+      "id": "jer31-covenant",
+      "sentences": [
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.800000011920929
+          ],
+          "judged": true,
+          "support": 0.800000011920929,
+          "text": "The new covenant is made with the house of Israel and the house of Judah, whereas the old covenant was made with their fathers when they were taken by hand from Egypt [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.25
+          ],
+          "judged": true,
+          "support": 0.5,
+          "text": "The new covenant involves God putting His law in their minds and inscribing it on their hearts, while the old covenant involved the law being given to them [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            5,
+            0.5
+          ],
+          "judged": true,
+          "support": 0.5,
+          "text": "The new covenant results in them being God's people, while the old covenant involved God being their God [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.8888888955116272
+          ],
+          "judged": true,
+          "support": 0.7777777910232544,
+          "text": "The new covenant requires that they teach no more every man his neighbor, and every man his brother, saying, Know the LORD, because they shall all know Me [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            7
+          ],
+          "elsewhere": [
+            6,
+            0.3333333432674408
+          ],
+          "judged": true,
+          "support": 0.8333333134651184,
+          "text": "The new covenant is contrasted with the old covenant, which was on God's part the law which he gave them, with the promises annexed [7].",
+          "verdict": false
+        },
+        {
+          "cites": [
+            7
+          ],
+          "elsewhere": [
+            6,
+            0.4000000059604645
+          ],
+          "judged": true,
+          "support": 0.800000011920929,
+          "text": "The new covenant is also contrasted with the old covenant, which was on their part their promise of obedience to it [7].",
+          "verdict": false
+        },
+        {
+          "cites": [
+            6
+          ],
+          "elsewhere": [
+            7,
+            0.8333333134651184
+          ],
+          "judged": true,
+          "support": 0.3333333432674408,
+          "text": "The new covenant is contrasted with the old covenant, which was on God's part the law which he gave them, with the promises annexed [6].",
+          "verdict": false
+        },
+        {
+          "cites": [
+            6
+          ],
+          "elsewhere": [
+            7,
+            0.800000011920929
+          ],
+          "judged": true,
+          "support": 0.4000000059604645,
+          "text": "The new covenant is contrasted with the old covenant, which was on their part their promise of obedience to it [6].",
+          "verdict": false
+        },
+        {
+          "cites": [
+            8
+          ],
+          "elsewhere": [
+            7,
+            0.8333333134651184
+          ],
+          "judged": true,
+          "support": 0.0,
+          "text": "The new covenant is contrasted with the old covenant, which was on God's part the law which he gave them, with the promises annexed [8].",
+          "verdict": false
+        },
+        {
+          "cites": [
+            8
+          ],
+          "elsewhere": [
+            7,
+            0.800000011920929
+          ],
+          "judged": true,
+          "support": 0.0,
+          "text": "The new covenant is contrasted with the old covenant, which was on their part their promise of obedience to it [8].",
+          "verdict": false
+        },
+        {
+          "cites": [
+            9
+          ],
+          "elsewhere": [
+            7,
+            0.8333333134651184
+          ],
+          "judged": true,
+          "support": 0.1666666716337204,
+          "text": "The new covenant is contrasted with the old covenant, which was on God's part the law which he gave them, with the promises annexed [9].",
+          "verdict": false
+        },
+        {
+          "cites": [
+            9
+          ],
+          "elsewhere": [
+            7,
+            0.800000011920929
+          ],
+          "judged": true,
+          "support": 0.20000000298023224,
+          "text": "The new covenant is contrasted with the old covenant, which was on their part their promise of obedience to it [9].",
+          "verdict": false
+        },
+        {
+          "cites": [],
+          "elsewhere": [
+            7,
+            0.8333333134651184
+          ],
+          "judged": false,
+          "support": null,
+          "text": "The new covenant is contrasted with the old covenant, which was on God's part the law which he gave them, with the promises annexed [10].",
+          "verdict": null
+        },
+        {
+          "cites": [],
+          "elsewhere": [
+            6,
+            1.0
+          ],
+          "judged": false,
+          "support": null,
+          "text": "The new covenant is contrasted with the old covenant",
+          "verdict": null
+        }
+      ]
+    },
+    {
+      "id": "mic6-require",
+      "sentences": [
+        {
+          "cites": [
+            1,
+            2
+          ],
+          "elsewhere": [
+            5,
+            0.5
+          ],
+          "judged": true,
+          "support": 0.875,
+          "text": "The LORD requires that a person act justly, love mercy, and walk humbly with their God [1][2].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            2
+          ],
+          "elsewhere": [
+            1,
+            0.875
+          ],
+          "judged": true,
+          "support": 0.875,
+          "text": "The LORD requires that a person act justly, love mercy, and walk humbly with their God [2].",
+          "verdict": true
+        }
+      ]
+    },
+    {
+      "id": "mt16-rock",
+      "sentences": [
+        {
+          "cites": [
+            1,
+            2
+          ],
+          "elsewhere": [
+            3,
+            1.0
+          ],
+          "judged": true,
+          "support": 0.6666666865348816,
+          "text": "The Bible states that Christ will build His church on Peter, who is called a rock [1][2].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            3
+          ],
+          "elsewhere": [
+            6,
+            0.7142857313156128
+          ],
+          "judged": true,
+          "support": 0.4285714328289032,
+          "text": "Some commentaries suggest the word \"rock\" refers to Peter's confession of faith rather than the person himself [3].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            4
+          ],
+          "elsewhere": [
+            6,
+            0.4285714328289032
+          ],
+          "judged": true,
+          "support": 0.5714285969734192,
+          "text": "Others argue that the term \"rock\" is a play on words where Peter and the word are one, referring to the faith he professed [4].",
+          "verdict": false
+        },
+        {
+          "cites": [
+            5
+          ],
+          "elsewhere": [
+            4,
+            0.6000000238418579
+          ],
+          "judged": true,
+          "support": 0.800000011920929,
+          "text": "John Wesley notes that the rock refers to the faith Peter has professed, not just his name [5].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            6
+          ],
+          "elsewhere": [
+            3,
+            0.5714285969734192
+          ],
+          "judged": true,
+          "support": 0.7142857313156128,
+          "text": "Matthew Henry clarifies that the word \"rock\" is not the same as Peter but means a similar thing, referring to Peter's confession of doctrine [6].",
+          "verdict": true
+        }
+      ]
+    },
+    {
+      "id": "mk4-soils",
+      "sentences": [
+        {
+          "cites": [
+            2,
+            4
+          ],
+          "elsewhere": [
+            1,
+            0.3636363744735718
+          ],
+          "judged": true,
+          "support": 0.7272727489471436,
+          "text": "The different soils represent the different states of the human heart, as the seeds are sown in various places and receive the word differently [2][4].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            2
+          ],
+          "elsewhere": [
+            1,
+            1.0
+          ],
+          "judged": true,
+          "support": 0.5,
+          "text": "Some seeds are sown on rocky ground where they receive the word with joy but have no root and fall away when trouble comes [2].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            2
+          ],
+          "elsewhere": [
+            1,
+            0.6363636255264282
+          ],
+          "judged": true,
+          "support": 0.9090909361839294,
+          "text": "Others are sown among thorns where the cares of this world and the deceitfulness of riches choke the word and make it unfruitful [2].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            2
+          ],
+          "elsewhere": [
+            1,
+            0.8333333134651184
+          ],
+          "judged": true,
+          "support": 0.5,
+          "text": "Finally, some seeds are sown on good soil where they receive the word and produce a crop, sometimes thirtyfold, sixtyfold, or a hundredfold [2].",
+          "verdict": true
+        }
+      ]
+    },
+    {
+      "id": "jn1-word",
+      "sentences": [
+        {
+          "cites": [
+            2,
+            9
+          ],
+          "elsewhere": [
+            7,
+            1.0
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The Word was with God in the beginning [2][9].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1,
+            5
+          ],
+          "elsewhere": [
+            12,
+            1.0
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The Word was God [1][5].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1,
+            10
+          ],
+          "elsewhere": [
+            12,
+            1.0
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "All things were made through Him [1][10].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            10
+          ],
+          "elsewhere": [
+            12,
+            1.0
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The Word is the Son of God [10].",
+          "verdict": true
+        }
+      ]
+    },
+    {
+      "id": "jn14-way",
+      "sentences": [
+        {
+          "cites": [
+            1,
+            2,
+            5
+          ],
+          "elsewhere": [
+            4,
+            0.8333333134651184
+          ],
+          "judged": true,
+          "support": 0.6666666865348816,
+          "text": "Jesus means the way to the Father is through Him, the truth is that He is the source of all truth, and the life is the eternal life He offers. [1][2][5]",
+          "verdict": true
+        }
+      ]
+    },
+    {
+      "id": "acts15-council",
+      "sentences": [
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            6,
+            0.3333333432674408
+          ],
+          "judged": true,
+          "support": 0.6666666865348816,
+          "text": "James decided that Gentile believers should not cause trouble for the Gentiles who are turning to God [1].",
+          "verdict": false
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.5
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "They should write and tell them to abstain from food polluted by idols, from sexual immorality, from the meat of strangled animals, and from blood [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.7777777910232544
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "James also stated that Moses has been proclaimed in every city from ancient times and is read in the synagogues on every Sabbath [1].",
+          "verdict": false
+        }
+      ]
+    },
+    {
+      "id": "gal5-fruit",
+      "sentences": [
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            3,
+            0.5
+          ],
+          "judged": true,
+          "support": 0.6875,
+          "text": "The fruit of the Spirit is love, joy, peace, patience, kindness, goodness, faithfulness, gentleness, and self-control, which are described as the proper result of the Holy Spirit's operations on the soul [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            4
+          ],
+          "elsewhere": [
+            3,
+            0.375
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The fruit of the Spirit is also described as singular because, however manifold the results, they form one harmonious whole [4].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1,
+            3
+          ],
+          "elsewhere": [
+            4,
+            0.4285714328289032
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The fruit of the Spirit is the proper result of the Spirit's operations on the soul, which are to be regarded as the proper result of the Spirit's operations on the soul [1][3].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            4
+          ],
+          "elsewhere": [
+            3,
+            0.375
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The fruit of the Spirit is singular because, however manifold the results, they form one harmonious whole [4].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            2
+          ],
+          "elsewhere": [
+            1,
+            0.699999988079071
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The fruit of the Spirit is love, joy, peace, longsuffering, gentleness, goodness, faith, Meekness, temperance: against such there is no law [2].",
+          "verdict": true
+        }
+      ]
+    },
+    {
+      "id": "phil4-anxious",
+      "sentences": [
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.3333333432674408
+          ],
+          "judged": true,
+          "support": 0.5555555820465088,
+          "text": "Paul instructs believers to present their requests to God through prayer and petition accompanied by thanksgiving [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.5
+          ],
+          "judged": true,
+          "support": 0.625,
+          "text": "He advises that this approach will guard the hearts and minds of believers in Christ Jesus [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            2
+          ],
+          "elsewhere": [
+            9,
+            0.625
+          ],
+          "judged": true,
+          "support": 0.625,
+          "text": "Paul also suggests that the peace of God surpasses all understanding and will keep the hearts and minds of believers [2].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            8
+          ],
+          "elsewhere": [
+            3,
+            0.75
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "This peace is described as the dispeller of anxious care [8].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            9
+          ],
+          "elsewhere": [
+            3,
+            0.4000000059604645
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The text states that the peace of God is that calm, heavenly repose which God only can give [9].",
+          "verdict": true
+        }
+      ]
+    },
+    {
+      "id": "1jn1-confess",
+      "sentences": [
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.8333333134651184
+          ],
+          "judged": true,
+          "support": 0.8333333134651184,
+          "text": "Confessing sins leads to forgiveness and cleansing from unrighteousness, as stated in the Berean Standard Bible [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            2
+          ],
+          "elsewhere": [
+            1,
+            1.0
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The King James Version also describes confessing sins as a way to be forgiven and cleansed from all unrighteousness [2].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            4,
+            7,
+            8
+          ],
+          "elsewhere": [
+            6,
+            0.1818181872367859
+          ],
+          "judged": true,
+          "support": 0.8181818127632141,
+          "text": "While some commentaries suggest that confession is a necessary consequence of walking in the light [4], others note that the word \"just\" in verse 9 refers to God's righteousness rather than a strict sense of justice [7][8].",
+          "verdict": false
+        },
+        {
+          "cites": [
+            5
+          ],
+          "elsewhere": [
+            7,
+            0.4285714328289032
+          ],
+          "judged": true,
+          "support": 0.7142857313156128,
+          "text": "John Wesley's notes explain that confessing sins results in God forgiving and taking away the guilt of those sins [5].",
+          "verdict": true
+        }
+      ]
+    },
+    {
+      "id": "rev20-thousand",
+      "sentences": [
+        {
+          "cites": [
+            3,
+            4
+          ],
+          "elsewhere": [
+            2,
+            0.4444444477558136
+          ],
+          "judged": true,
+          "support": 0.4444444477558136,
+          "text": "The Bible text describes the devil being bound for a thousand years, which the commentary identifies as the millennium, though it notes that the word millennium can imply a thousand years or a thousand years of perfection [3][4].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            1
+          ],
+          "elsewhere": [
+            2,
+            0.8333333134651184
+          ],
+          "judged": true,
+          "support": 1.0,
+          "text": "The text states that the devil will not deceive the nations until the thousand years are complete [1].",
+          "verdict": true
+        },
+        {
+          "cites": [
+            5
+          ],
+          "elsewhere": [
+            4,
+            0.1428571492433548
+          ],
+          "judged": true,
+          "support": 0.5714285969734192,
+          "text": "John Wesley's notes suggest that the expressions may be taken either literally or figuratively depending on the context [5].",
+          "verdict": true
+        }
+      ]
+    },
+    {
+      "id": "no-vatican",
+      "sentences": [
+        {
+          "cites": [],
+          "elsewhere": [
+            6,
+            0.0
+          ],
+          "judged": false,
+          "support": null,
+          "text": "The sources provided do not answer that.",
+          "verdict": null
+        }
+      ]
+    },
+    {
+      "id": "no-augustine",
+      "sentences": [
+        {
+          "cites": [],
+          "elsewhere": [
+            9,
+            0.0
+          ],
+          "judged": false,
+          "support": null,
+          "text": "The sources here don't answer that.",
+          "verdict": null
+        }
+      ]
+    },
+    {
+      "id": "no-henry-year",
+      "sentences": [
+        {
+          "cites": [],
+          "elsewhere": [
+            6,
+            0.0
+          ],
+          "judged": false,
+          "support": null,
+          "text": "The provided sources do not answer that.",
+          "verdict": null
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "judge": "gemma-4-E2B-it-Q4_K_M.gguf",
+    "judged": 228,
+    "mean_judge_s": 3.359595816342104,
+    "results": "results/v3-3000-Qwen3.5-2B-Q4_K_M.json"
+  }
+}

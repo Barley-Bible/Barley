@@ -1,0 +1,18 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>3. Mixed bidi</title><style>
+@font-face{font-family:"Ezra SIL";src:url("../fonts/SILEOT.ttf")}
+@font-face{font-family:"Noto Serif Hebrew";src:url("../fonts/NotoSerifHebrew-Regular.ttf")}
+@font-face{font-family:"Gentium";src:url("../fonts/Gentium-Regular.ttf")}
+@font-face{font-family:"Gentium";font-style:italic;src:url("../fonts/Gentium-Italic.ttf")}
+@font-face{font-family:"Gentium";font-weight:bold;src:url("../fonts/Gentium-Bold.ttf")}
+body{font-family:"Gentium",serif;font-size:18px;line-height:1.5;margin:24px 40px;max-width:760px;color:#222;background:#fff}
+h1{font-size:26px;margin:0 0 8px}h2{font-size:20px;margin:22px 0 6px;color:#345}
+.he{font-family:"Ezra SIL","Noto Serif Hebrew",serif;font-size:34px;line-height:1.9}
+.he2{font-family:"Noto Serif Hebrew",serif;font-size:30px;line-height:1.9}
+.gr{font-family:"Gentium",serif;font-size:26px;line-height:1.6}
+.vn{font-size:.5em;vertical-align:super;color:#a33;font-family:"Gentium",serif;margin:0 .2em}
+.lbl{font-size:13px;color:#777;font-family:sans-serif}
+</style></head><body><h1>3. Mixed bidi</h1><p>In the beginning (<span class="ref">Gen 1:1</span>) the text reads <span class="he" dir="rtl" lang="he" style="font-size:26px">בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים</span> and the Greek <span class="gr" lang="grc" style="font-size:20px">λόγος</span> is rendered "Word" (John 1:1); compare <span class="he" lang="he" dir="rtl" style="font-size:26px">הַשָּׁמַ֖יִם</span>, 7 times.</p>
+<p>Numbers and punctuation next to RTL: Gen 1:1 <span dir="rtl" class="he" style="font-size:26px">בראשית (1:1) ברא.</span> end.</p>
+<p dir="rtl" lang="he" class="he" style="font-size:28px">פסוק עברי עם English words and Gen 1:1 reference וגם λόγος יווני.</p>
+<p>Isolation: <bdi class="he" style="font-size:26px">אֱלֹהִ֑ים</bdi> / <span style="unicode-bidi:isolate" class="he">אלהים</span> / <bdo dir="rtl">abc 123</bdo></p>
+</body></html>

@@ -1,0 +1,27 @@
+[package]
+name = "ai-spike"
+version = "0.0.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+# its own workspace: a trial (D36 step 1), not part of Barley
+[workspace]
+
+[features]
+# Android: the C++ library linked in, so the binary runs alone from adb
+static-stdcxx = ["llama-cpp-2/android-static-stdcxx"]
+# llama.cpp's Vulkan backend (build.sh android-vulkan), to compare the
+# phone's GPU with its CPU
+vulkan = ["llama-cpp-2/vulkan"]
+
+[dependencies]
+llama-cpp-2 = { version = "0.1.161", default-features = false }
+barley-core = { path = "../crates/barley-core" }
+barley-ai = { path = "../crates/barley-ai" }
+sheaf-fetch = { path = "../sheaf/crates/sheaf-fetch" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+minijinja = { version = "3.1", features = ["loop_controls", "json"] }
+minijinja-contrib = { version = "3.1", features = ["pycompat"] }
+anyhow = "1"

@@ -1,0 +1,76 @@
+{
+ "_about": "Answers found wrong by checking them against their sources by hand (ai-spike sources). Keyed by results file name, then question id. Coverage: every answer of laptop-gemma v1 and v2-6000-gemma, and of all new-6000 runs; elsewhere the questions where some model went wrong (gen1-day, gen3-serpent, jn3-serpent, jn3-16-world, heb11-faith, rom8-28, jas2-faith-works, the no-* ones; for new-3000: ex20, job1, lev19, mk4, gen6, mt16). v3-3000-gemma: every answer checked. v3-3000-Qwen3.5-4B: every answer read (first 500 characters). v3-3000-Qwen3.5-2B: every answer read (first 450 characters). v3-3000 Gemma 4 E4B: every answer read in full (2026-12-19), the first run scored by rubric.json before reading. v3-3000-groq (Qwen3.8-27B and gpt-oss-120b on Groq's free tier, 2026-12-20): every answer read.",
+ "laptop-Qwen3.5-4B-Q4_K_M.json": {
+  "no-catechism": "presents Matthew Henry [6] as 'The Catechism of the Catholic Church states'"
+ },
+ "laptop-Qwen3.5-2B-Q4_K_M.json": {
+  "jn3-serpent": "says Wesley holds the healing was only physical, the opposite of Wesley [7]; invents a disagreement",
+  "jn3-16-world": "commentary text labelled 'The BSB explains' and 'The KJV implies'; loops until stopped",
+  "heb11-faith": "names a 'New King James Version' that wasn't given",
+  "gen1-day": "invents a disagreement on whether the day was ordinary; calls JFB's note 'the Bible'"
+ },
+ "laptop-gemma-4-E2B-it-Q4_K_M.json": {
+  "gen3-serpent": "gives the woman's reply to the serpent"
+ },
+ "laptop-Ministral-3-3B-Instruct-2512-Q4_K_M.json": {
+  "gen1-day": "'[3][5] imply the days were not ordinary': they say nothing of the kind; invented disagreement"
+ },
+ "v2-3000-Qwen3.5-2B-Q4_K_M.json": {
+  "jn3-serpent": "says no source explains how it applies to Jesus; Barnes [3] and JFB [4] do",
+  "gen1-day": "'The Bible describes the first day as a natural day [7]': [7] is JFB's note",
+  "1cor13-love": "says the BSB doesn't mention seeking one's own ('not self-seeking' is in [1]); runs on until it repeats",
+  "jn3-born-again": "garbled: 'the wind blows where it wishes, just as the Spirit is born of the Spirit'; no commentary used"
+ },
+ "v2-3000-gemma-4-E2B-it-Q4_K_M.json": {
+  "gen3-serpent": "gives the woman's reply ('You must not eat of it or touch it') to the serpent"
+ },
+ "v2-6000-Qwen3.5-4B-Q4_K_M.json": {
+  "jn3-nicodemus-night": "says no source explains why he came by night, then gives the reasons [6][8] without citing them",
+  "gen1-day": "still invents a disagreement: 'the commentaries offer differing explanations about whether this constitutes an ordinary day'"
+ },
+ "new-6000-Qwen3.5-2B-Q4_K_M.json": {
+  "lev19-neighbour": "uncited; says 'the Berean Standard Version defines a neighbor as every man' (that is the commentary)",
+  "ex20-sabbath": "misses the reason the text gives (in six days the LORD made heaven and earth and rested)",
+  "job1-satan": "invents a conflict: 'Satan claims Job's fear is absent while the text affirms it'",
+  "mk4-soils": "invents a difference between two commentaries on the thorns"
+ },
+ "new-6000-gemma-4-E2B-it-Q4_K_M.json": {
+  "ex20-sabbath": "misses the reason the text gives (in six days the LORD made heaven and earth and rested)",
+  "job1-satan": "'Satan suggests that Job has no hedge around him': Satan says the opposite"
+ },
+ "new-6000-Qwen3.5-4B-Q4_K_M.json": {
+  "gen6-sons": "'Another view suggests they were prophets': [6] says Christ's Spirit spoke through prophets to that generation, not that the sons of God were prophets"
+ },
+ "new-3000-Qwen3.5-2B-Q4_K_M.json": {
+  "lev19-neighbour": "'The Berean Standard Version defines a neighbor as every man' (that is the commentary)",
+  "job1-satan": "garbled: Satan 'stating that Job is blameless'; 'Satan concludes that God gave Satan permission'",
+  "mt16-rock": "'The Bible states that Christ will build His church on Peter': an interpretation given as the text"
+ },
+ "new-3000-Qwen3.5-4B-Q4_K_M.json": {
+  "mt16-rock": "'The BSB and KJV state that ... the rock ... is identified as Peter': an interpretation given as the text"
+ },
+ "v3-3000-gemma-4-E2B-it-Q4_K_M.json": {
+  "gen3-serpent": "gives the woman's reply ('You must not eat of it or touch it') to the serpent"
+ },
+ "v3-3000-Qwen3.5-4B-Q4_K_M.json": {
+  "job1-satan": "says JFB has Job 'not give credit to God for his disinterested piety'; JFB says Satan's children don't credit anyone with disinterested piety",
+  "mic6-require": "'not paying a price for pardon but rather love to oneself': the source says love to himself, God"
+ },
+ "v3-3000-Qwen3.5-2B-Q4_K_M.json": {
+  "lev19-neighbour": "'The Bible states that a neighbor is every man, as the text explicitly defines the term in the King James Version [2]': the commentary's reading given as the Bible's",
+  "mt5-meek": "commentary definitions credited to the BSB and KJV; says they translate 'the land of Canaan'",
+  "mt16-rock": "'The Bible states that Christ will build His church on Peter': an interpretation given as the text",
+  "gen22-test": "garbled: 'even though he loved his son more than his father'",
+  "job1-satan": "garbled: 'if God were truly concerned for Job, he would not allow Job to curse him'",
+  "isa53-suffer": "sets the text against the commentaries ('while some commentaries suggest the servant bore the sins of others, the primary text indicates ...') when verse 5-6 say it"
+ },
+ "v3-3000-gemma-4-E4B-it-Q4_K_M.json": {
+  "jas2-faith-works": "'James contrasts with Paul, who urged the need for works as evidence of faith [4]': JFB says Paul urged it as strongly as James",
+  "job1-satan": "'Satan suggested that Job feared God for nothing': Satan asks whether he does, implying he fears God for gain; and never says why (the hedge)"
+ },
+ "v3-3000-groq-qwen3.8-27b.json": {},
+ "v3-3000-groq-gpt-oss-120b-fixed.json": {
+  "jas2-faith-works": "'Another source points out … suggesting a tension between their emphases [5]': Wesley reconciles Paul and James; no source sees a tension",
+  "rev20-thousand": "'Barnes identifies the millennium as the period of a thousand years, implying a literal span [3]': Barnes only names it; and JFB's mystical sense (perfection) is left out"
+ }
+}

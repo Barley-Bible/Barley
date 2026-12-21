@@ -1,0 +1,9 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font:20px serif;margin:20px}</style></head><body>
+<p>R1 inline margin: [<span style="margin:0 30px;background:#fcc">AB</span>] (expect 30px gaps)</p>
+<p>R2 inline padding: [<span style="padding:0 30px;background:#cfc">AB</span>]</p>
+<p>R3 dir=rtl inline: compare <span dir="rtl">אבג</span>, 7 times (expect Hebrew then comma then 7)</p>
+<p>R4 bdo: <bdo dir="rtl">abc 123</bdo> (expect 321 cba)</p>
+<p>R5 unicode-bidi override: <span style="direction:rtl;unicode-bidi:bidi-override">abc 123</span></p>
+<p>R6 ruby: <ruby>base<rt>annot</rt></ruby> (expect annotation above)</p>
+<p>R7 text-align-last / hanging: <span style="display:inline-block;width:200px;text-indent:-20px;padding-left:20px;border:1px solid #999">hanging indent inside inline-block that wraps onto a second line</span></p>
+</body></html>

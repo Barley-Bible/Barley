@@ -1,0 +1,108 @@
+[package]
+name = "barley"
+description = "Barley: Bible study, offline and open"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+# Own workspace: Blitz brings a large dependency tree that the format crates
+# should not have to build. Blitz is pinned to the commit the rendering spike
+# tested (blitz-spike/REPORT.md); move the pin deliberately. It comes from our fork
+# (Barley-Bible/blitz, branch barley-fling): upstream commit c3b584e plus Android-like touch panning (resampled per frame), scrolling at whole device pixels and
+# touch flings, offered upstream; scroll anchoring, a fix for nodes dropped before the mutator
+# flushes, opening windows while running (dioxus_native::open_window, for popped-out panes)
+# and hit testing clipped to scroll boxes.
+# Return to DioxusLabs/blitz once upstream has these.
+[workspace]
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[[bin]]
+name = "barley"
+path = "src/main.rs"
+
+[[bin]]
+name = "barley-shot"
+path = "src/bin/shot.rs"
+required-features = ["shot"]
+
+[features]
+default = ["gpu", "local-ai"]
+# The study assistant's local engine (barley-llm: llama.cpp, C++; building
+# it needs cmake and libclang, see tools/llm-env.sh). Not on Android yet.
+local-ai = ["dep:barley-llm"]
+# Window renderer: GPU (wgpu) by default; `cpu` for machines without a GPU driver.
+gpu = ["dioxus-native/vello-gpu", "dep:anyrender_vello_gpu"]
+cpu = ["dioxus-native/vello-cpu-softbuffer"]
+# GPU renderer through OpenGL ES rather than Vulkan (Android; see android_main)
+gl = ["gpu"]
+# the classic vello GPU renderer (compute shaders), an alternative to vello_gpu
+vello = ["dioxus-native/vello"]
+# Diagnostics: log each frame's drawing times (stdout; on Android to logcat, tag "barley")
+frame-times = ["gpu", "anyrender_vello_gpu/log_frame_times"]
+# Headless screenshots and scripted taps, for development and tests.
+shot = ["dep:blitz-test-harness", "dep:blitz-paint", "dep:anyrender", "dep:anyrender_vello_cpu", "dep:peniko", "dep:png"]
+
+[dependencies]
+barley-core = { path = "../../crates/barley-core" }
+barley-ai = { path = "../../crates/barley-ai" }
+sheaf-fetch = { path = "../../sheaf/crates/sheaf-fetch" }
+url = "2.5"
+dioxus-native = { git = "https://github.com/Barley-Bible/blitz", rev = "d6808572527af28474ddc20c8714994dd34b7420", default-features = false, features = ["prelude", "system-fonts", "accessibility", "woff"] }
+blitz-dom = { git = "https://github.com/Barley-Bible/blitz", rev = "d6808572527af28474ddc20c8714994dd34b7420", default-features = false, features = ["woff"] }
+blitz-traits = { git = "https://github.com/Barley-Bible/blitz", rev = "d6808572527af28474ddc20c8714994dd34b7420", default-features = false }
+parley = { version = "0.13", default-features = false, features = ["std"] }
+# No Unicode URL support needed (as in the Blitz examples); keeps the binary smaller.
+idna_adapter = "=1.0.0"
+barley-sync = { path = "../../crates/barley-sync" }
+qrcode = { version = "0.15.0", default-features = false }
+serde_json = "1"
+# localtime_r, for the local date that reading plans count days in
+libc = "0.2"
+
+blitz-test-harness = { git = "https://github.com/Barley-Bible/blitz", rev = "d6808572527af28474ddc20c8714994dd34b7420", optional = true }
+blitz-paint = { git = "https://github.com/Barley-Bible/blitz", rev = "d6808572527af28474ddc20c8714994dd34b7420", default-features = false, optional = true }
+anyrender = { version = "0.15.0", optional = true }
+anyrender_vello_cpu = { version = "0.19.0", optional = true }
+peniko = { version = "*", optional = true }
+png = { version = "0.18", optional = true }
+# the GPU renderer dioxus-native uses (same version): its frame timings, for the scrolling test
+anyrender_vello_gpu = { version = "=0.12.0", optional = true }
+
+[target.'cfg(target_os = "android")'.dependencies]
+android-activity = { version = "0.6.0", features = ["native-activity"] }
+# calls into MainActivity for the system file picker (same version android-activity uses)
+jni = "0.21.1"
+# file contents passed to and from MainActivity (the sync folder)
+base64 = "0.22"
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+barley-llm = { path = "../../crates/barley-llm", optional = true }
+
+# The desktop file picker: the desktop's own dialog through xdg-desktop-portal
+# (pure Rust, no GTK), as Blitz itself uses.
+[target.'cfg(any(target_os = "linux", target_os = "freebsd", target_os = "windows", target_os = "macos"))'.dependencies]
+rfd = { version = "0.17.1", default-features = false, features = ["xdg-portal"] }
+
+# the Wayland app id, so the desktop matches Barley's window to barley.desktop (and its icon);
+# the same winit as Blitz's
+[target.'cfg(target_os = "linux")'.dependencies]
+winit-wayland = "=0.31.0-beta.4"
+
+[dev-dependencies]
+sheaf-pack = { path = "../../sheaf/crates/sheaf-pack" }
+blitz-test-harness = { git = "https://github.com/Barley-Bible/blitz", rev = "d6808572527af28474ddc20c8714994dd34b7420" }
+sheaf-core = { path = "../../sheaf/crates/sheaf-core" }
+sheaf-refs = { path = "../../sheaf/crates/sheaf-refs" }
+sheaf-import-commentary = { path = "../../sheaf/crates/sheaf-import-commentary" }
+
+[profile.release]
+opt-level = 3
+# 39 MB -> 29 MB; about 9 MB compressed for download
+strip = true
+
+# Patched copies of upstream crates (MIT OR Apache-2.0); why and what changed: patches/README.md
+[patch.crates-io]
+anyrender_vello_gpu = { path = "patches/anyrender_vello_gpu" }

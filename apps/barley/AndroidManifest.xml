@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Barley's manifest: dx 0.8.0-alpha.4's default (dx copies a custom manifest verbatim, so values are
+     written out here), plus "Open with" / "Share" filters for Sheaf packs. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Default permissions -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- device sync (D32): find devices on the same network (mDNS) and see network changes -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- Reading aloud: Android 11+ hides other apps unless asked, so say that
+         Barley looks for text-to-speech engines (eSpeak NG, RHVoice…). -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
+
+    <application android:hasCode="true" android:icon="@mipmap/ic_launcher"
+        android:extractNativeLibs="true"
+        android:allowNativeHeapPointerTagging="false"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme"
+        android:networkSecurityConfig="@xml/network_security_config">
+        <activity android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density|colorMode|fontWeightAdjustment|grammaticalGender" android:exported="true"
+            android:label="@string/app_name" android:launchMode="singleTask" android:name="dev.dioxus.main.MainActivity">
+            <meta-data android:name="android.app.lib_name" android:value="main" />
+            <meta-data android:name="android.app.func_name" android:value="ANativeActivity_onCreate" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- Barley: "Open with" for Sheaf packs. Packs have no registered MIME
+                 type yet, so downloads arrive as octet-stream; Barley checks the
+                 content of anything it receives before showing it as good. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="application/vnd.sheaf.pack" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="file" android:host="*" android:pathPattern=".*\\.sheafpack" />
+                <data android:scheme="content" android:host="*" android:pathPattern=".*\\.sheafpack" />
+            </intent-filter>
+            <!-- Barley: "Share" one or more packs to Barley -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="application/vnd.sheaf.pack" />
+            </intent-filter>
+
+
+        </activity>
+
+    </application>
+</manifest>

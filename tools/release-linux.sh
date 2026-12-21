@@ -4,7 +4,7 @@
 #   tools/release-linux.sh [--out DIR] [--test-trust ROOT.pub]
 #
 #   --out DIR         where the tarball and its SHA-256 go (default: dist/)
-#   --test-trust F    a TEST build: new installations trust this root key
+#   --test-trust F    a TEST build: new installations also trust this root key
 #                     (a sheaf-root line, e.g. the throwaway test root's
 #                     root.pub); the tarball is named …-test.tar.gz
 #
@@ -33,6 +33,8 @@ if [ -n "$test_trust" ]; then
 else
     unset BARLEY_TEST_TRUST
 fi
+# only builds made here update themselves (apps/barley/src/update.rs)
+export BARLEY_RELEASE_BUILD=1
 
 app=$here/apps/barley
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' "$app/Cargo.toml" | head -1)

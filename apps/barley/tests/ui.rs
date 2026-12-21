@@ -729,22 +729,25 @@ fn add_and_remove_a_publisher_key() {
     let k = SecretKey::generate("Grace Church").unwrap();
     let id = sheaf_pack::key_id_hex(&k.public().id());
     let mut h = app(&data.join("library"), Start::default());
+    // a new installation starts with the project's root only
+    let trusted = || std::fs::read_to_string(data.join("trust.keys")).unwrap_or_default();
+    assert!(trusted().contains("Barley Project Root") && !trusted().contains("Grace Church"));
     // a secret key is refused and not left on the screen
     type_into(&mut h, "#key-text", &k.to_line());
     assert!(h.text_content("#shelf-note").contains("SECRET"), "{}", h.text_content("#shelf"));
-    assert!(!data.join("trust.keys").exists());
+    assert!(!trusted().contains("Grace Church"));
     type_into(&mut h, "#key-text", &k.public().to_line());
     let card = h.text_content(&format!(r#"[id="new-key-{id}"]"#));
     assert!(card.contains("Grace Church") && card.contains(&k.public().fingerprint()), "{card}");
-    assert!(!data.join("trust.keys").exists(), "nothing is trusted before the user confirms");
+    assert!(!trusted().contains("Grace Church"), "nothing is trusted before the user confirms");
     h.click(&format!(r#"[id="trust-key-{id}"]"#));
     h.pump();
-    assert!(std::fs::read_to_string(data.join("trust.keys")).unwrap().contains("Grace Church"));
+    assert!(trusted().contains("Grace Church"));
     assert!(h.query(&format!(r#"[id="key-{id}"]"#)).is_some());
     h.click(&format!(r#"[id="remove-key-{id}"]"#));
     h.click(&format!(r#"[id="confirm-key-{id}"]"#));
     h.pump();
-    assert!(!std::fs::read_to_string(data.join("trust.keys")).unwrap().contains("Grace Church"));
+    assert!(!trusted().contains("Grace Church") && trusted().contains("Barley Project Root"));
     // the same key as a .pub file
     let f = d.join("grace.pub");
     std::fs::write(&f, k.public().to_line()).unwrap();

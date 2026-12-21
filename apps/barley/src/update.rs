@@ -40,6 +40,10 @@ const LATEST_TEST: &str = "https://github.com/Barley-Bible/Barley/releases/downl
 /// Another address for a test build, to try an update locally. An address is
 /// never trusted: what it serves needs the same signature.
 const TEST_ADDRESS: Option<&str> = option_env!("BARLEY_TEST_UPDATES");
+/// Set by `tools/release-linux.sh` and `tools/release-apk.sh`: only the
+/// builds we publish replace themselves with the ones we publish. A copy
+/// built from source is updated where it came from.
+const RELEASE_BUILD: bool = option_env!("BARLEY_RELEASE_BUILD").is_some();
 
 /// This build's number: `apps/barley/build-number`, raised for every
 /// release, test ones included.
@@ -75,18 +79,18 @@ pub fn configure_for_tests(c: Config) {
     *lock(&TEST_CONFIG) = Some(c);
 }
 
-/// `None` if this build has no root to check a release against (built from
-/// source, or before the key ceremony) or can't update itself.
+/// `None` if this build wasn't made by our release tools (built from source)
+/// or can't update itself.
 pub fn config() -> Option<Config> {
     use barley_core::store::defaults;
     if let Some(c) = lock(&TEST_CONFIG).clone() {
         return Some(c);
     }
     let roots: Vec<PublicKey> = TrustStore::parse(&defaults::trust().join("\n")).ok()?.roots().cloned().collect();
-    if !SUPPORTED || roots.is_empty() {
+    if !SUPPORTED || !RELEASE_BUILD || roots.is_empty() {
         return None;
     }
-    let url = if defaults::TRUST.is_empty() { TEST_ADDRESS.unwrap_or(LATEST_TEST) } else { LATEST };
+    let url = if defaults::test_build() { TEST_ADDRESS.unwrap_or(LATEST_TEST) } else { LATEST };
     Some(Config { url: url.into(), roots, program: program()?, build: build() })
 }
 

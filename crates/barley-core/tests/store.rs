@@ -296,8 +296,10 @@ fn first_run_defaults_only_on_a_new_device() {
     let store = Store::new(&d);
     assert!(!store.ensure_defaults_with(&[], &repos).unwrap());
     assert!(!store.trust_path().exists() && store.remotes().is_empty());
-    // the shipped defaults: none until the project's root exists
-    assert_eq!(store.ensure_defaults().unwrap(), !barley_core::store::defaults::TRUST.is_empty());
+    // the shipped defaults: the project's root and library
+    assert!(store.ensure_defaults().unwrap());
+    assert!(store.trust().unwrap().roots().count() >= 1);
+    assert_eq!(store.remotes(), barley_core::store::defaults::REPOSITORIES);
 
     let d = dir("defaults-new");
     let store = Store::new(&d);

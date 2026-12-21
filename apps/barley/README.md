@@ -107,7 +107,7 @@ mislabelled APK, and one signed with another key.
 it, from a USB stick or someone else's copy (on Android press and hold the first to choose two; on Linux one is
 enough if they are side by side). They go through the same checks, and nothing is fetched.
 
-A copy built from source has no root to check against, so it says to get new versions where you got it. If Barley
+Only the builds our release tools make (`tools/release-linux.sh`, `tools/release-apk.sh`, which set `BARLEY_RELEASE_BUILD`) update themselves; a copy built from source says to get new versions where you got it. If Barley
 can't write its own program file (it was installed by the system), it says so and changes nothing. Packagers can
 leave the whole thing out: `--no-default-features --features gpu,local-ai`, or `tools/release-apk.sh --no-self-update`,
 which also leaves out the permission to install apps.

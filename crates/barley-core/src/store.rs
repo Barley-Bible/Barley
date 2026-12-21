@@ -30,19 +30,24 @@ const TRUST_FILE: &str = "trust.keys";
 
 /// What a new installation starts with ([`Store::ensure_defaults`]).
 pub mod defaults {
-    /// Trust store lines: the Barley project's root key (`sheaf-root …`),
-    /// added after the key ceremony (`sheaf/docs/key-ceremony.md`). While
-    /// this is empty, Barley starts trusting no one and lists no repository.
-    pub const TRUST: &[&str] = &[];
-    /// A **test build's** trust line, given at build time in
+    /// Trust store lines: the Barley project's root key, made at the key
+    /// ceremony (2026-12-21, `sheaf/docs/key-ceremony.md`). Fingerprint
+    /// `f74e 1994 5b45 42ea ed8f c6d8 7f12 27c7`.
+    pub const TRUST: &[&str] = &["sheaf-root ed25519 /XUhovTcDNJShmo3Yw2PgCjFuO3FzHYYaO9P/p61ZRw= Barley Project Root"];
+    /// A **test build's** extra trust line, given at build time in
     /// `BARLEY_TEST_TRUST` (the throwaway test root, e.g. from
-    /// `tools/release-apk.sh --test-trust`). Used only while [`TRUST`] is
-    /// empty; ordinary builds have none.
+    /// `tools/release-apk.sh --test-trust`). Ordinary builds have none.
     pub const TEST_TRUST: Option<&str> = option_env!("BARLEY_TEST_TRUST");
 
-    /// The trust lines a new installation starts with.
+    /// Whether this is a test build ([`TEST_TRUST`]).
+    pub fn test_build() -> bool {
+        TEST_TRUST.is_some_and(|l| !l.trim().is_empty())
+    }
+
+    /// The trust lines a new installation starts with: the project's root,
+    /// and in a test build the test root as well.
     pub fn trust() -> Vec<&'static str> {
-        if TRUST.is_empty() { TEST_TRUST.into_iter().filter(|l| !l.trim().is_empty()).collect() } else { TRUST.to_vec() }
+        TRUST.iter().copied().chain(TEST_TRUST.filter(|_| test_build())).collect()
     }
     /// Repositories listed on first run. Barley doesn't contact them until
     /// the user presses Refresh.

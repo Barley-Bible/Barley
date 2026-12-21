@@ -17,7 +17,7 @@
 #   --features F      extra cargo features, e.g. frame-times (diagnostics:
 #                     frame times in `adb logcat -s barley`); the APK is
 #                     named after them
-#   --test-trust F    a TEST build: new installations trust this root key
+#   --test-trust F    a TEST build: new installations also trust this root key
 #                     (a sheaf-root line, e.g. the throwaway test root's
 #                     root.pub); the APK is named …-test.apk
 #   --no-self-update  leave out Settings › Updates' downloads (PLAN.md D37) and
@@ -53,8 +53,8 @@ case $target in aarch64|x86_64) ;; *) echo "--target must be aarch64 or x86_64" 
 case $renderer in cpu|gpu|gl|vello) ;; *) echo "--renderer must be cpu, gpu, gl or vello" >&2; exit 2 ;; esac
 case $(cd "$(dirname "$keystore")" && pwd) in "$here"*) echo "the keystore must not be inside the repository" >&2; exit 2 ;; esac
 
-# a test build trusts the given root; an ordinary one trusts no one until
-# the key ceremony (barley-core::store::defaults)
+# every build trusts the project's root (barley-core::store::defaults); a
+# test build trusts the given root as well, and follows test builds
 suffix=
 if [ -n "$test_trust" ]; then
     line=$(grep -m1 '^sheaf-root ' "$test_trust" || true)
@@ -64,6 +64,8 @@ if [ -n "$test_trust" ]; then
 else
     unset BARLEY_TEST_TRUST
 fi
+# only builds made here update themselves (apps/barley/src/update.rs)
+export BARLEY_RELEASE_BUILD=1
 
 export ANDROID_HOME=${ANDROID_HOME:-$HOME/Android/Sdk}
 export ANDROID_NDK_HOME=${ANDROID_NDK_HOME:-$ANDROID_HOME/ndk/30.0.16248370}

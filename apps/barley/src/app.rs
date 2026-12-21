@@ -5,6 +5,7 @@
 //! mixed-direction text inside a line is wrapped in Unicode isolates.
 
 mod ask;
+mod updates;
 use ask::AskTab;
 use std::collections::HashSet;
 use std::path::PathBuf;
@@ -128,6 +129,8 @@ struct Ui {
     /// a model downloads.
     ask: Signal<ask::AskUi>,
     ask_tick: Signal<u32>,
+    /// Redraws Settings › Updates while one is looked for or installed.
+    update_tick: Signal<u32>,
     /// The note opened under its paragraph: (run, note) in the section.
     open_note: Signal<Option<(usize, usize)>>,
     /// Words found in a book, marked in its section, with a bar to step
@@ -4506,6 +4509,7 @@ fn Reader(lib: LibHandle, library_dir: PathBuf, problems: Vec<String>, start: St
         book_toc: use_signal(|| false),
         ask: use_signal(Default::default),
         ask_tick: use_signal(|| 0),
+        update_tick: use_signal(|| 0),
         open_note: use_signal(|| None),
         book_find: use_signal(|| None),
         book_cite: use_signal(|| None),
@@ -4642,6 +4646,7 @@ fn Reader(lib: LibHandle, library_dir: PathBuf, problems: Vec<String>, start: St
             ui.sync_started();
         }
     });
+    use_hook(|| updates::on_open(ui));
     // read the references in books' notes a book at a time while the app is
     // idle, so the first "Cited elsewhere" doesn't wait for all of them
     use_effect(move || {
@@ -8400,6 +8405,7 @@ fn settings_view(ui: Ui) -> Element {
                     button { id: "scroll-test-start", onclick: move |_| ui.start_scroll_test(), "Start the scrolling test" }
                 }
             }
+            {updates::updates_settings(ui)}
             h3 { "Diagnostics" }
             p { class: "plan-meta", "A line at the bottom of the screen showing what changed in the last half second: the reading position (to fractions of a pixel), the window's size, the space kept for the system bars, and how many frames were drawn. If the text moves when you aren't touching it, a screenshot of this line shows why." }
             div { class: "group wrap",
@@ -9947,6 +9953,9 @@ fn menu_view(ui: Ui, view: View, can_listen: bool) -> Element {
             div { class: "drawer-note", "Get and update Bibles, commentaries, dictionaries and books" }
             button { class: item(View::Sync), id: "menu-sync", onclick: move |_| ui.menu_go(View::Sync), "Sync between devices" }
             button { class: item(View::Settings), id: "menu-settings", onclick: move |_| ui.menu_go(View::Settings), "Settings" }
+            if let Some(f) = updates::offered(ui) {
+                div { class: "drawer-note", id: "menu-update", "Barley {f.release.release.version} is available: see Updates there" }
+            }
         }
     }
 }

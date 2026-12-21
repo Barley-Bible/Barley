@@ -29,7 +29,10 @@ path = "src/bin/shot.rs"
 required-features = ["shot"]
 
 [features]
-default = ["gpu", "local-ai"]
+default = ["gpu", "local-ai", "self-update"]
+# Updating itself (PLAN.md D37; Linux). Leave it out where something else
+# updates Barley: F-Droid, a distribution's packages.
+self-update = ["dep:tar", "dep:flate2"]
 # The study assistant's local engine (barley-llm: llama.cpp, C++; building
 # it needs cmake and libclang, see tools/llm-env.sh). Not on Android yet.
 local-ai = ["dep:barley-llm"]
@@ -48,7 +51,11 @@ shot = ["dep:blitz-test-harness", "dep:blitz-paint", "dep:anyrender", "dep:anyre
 [dependencies]
 barley-core = { path = "../../crates/barley-core" }
 barley-ai = { path = "../../crates/barley-ai" }
+barley-release = { path = "../../crates/barley-release" }
 sheaf-fetch = { path = "../../sheaf/crates/sheaf-fetch" }
+# unpacking an update
+tar = { version = "0.4.46", default-features = false, optional = true }
+flate2 = { version = "1.1.10", optional = true }
 url = "2.5"
 dioxus-native = { git = "https://github.com/Barley-Bible/blitz", rev = "d6808572527af28474ddc20c8714994dd34b7420", default-features = false, features = ["prelude", "system-fonts", "accessibility", "woff"] }
 blitz-dom = { git = "https://github.com/Barley-Bible/blitz", rev = "d6808572527af28474ddc20c8714994dd34b7420", default-features = false, features = ["woff"] }

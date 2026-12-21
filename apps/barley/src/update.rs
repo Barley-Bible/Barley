@@ -1,0 +1,466 @@
+//! Barley updating itself (PLAN.md D37): the signed release file is fetched
+//! and verified (`barley-release`), and, when the user says so, the download
+//! is checked against it and put in the running program's place. Linux for
+//! now.
+//!
+//! Installing, in order (nothing is replaced until the last step):
+//! 1. the download must match the size and SHA-256 in the signed file;
+//! 2. the program in it is written beside the running one, and must run here
+//!    and say it is the build the signed file names (`--build-info`);
+//! 3. the running program is kept as `barley.previous`, and the new one is
+//!    renamed over it, so there is a whole program there at every moment.
+//!
+//! A new program that doesn't get as far as a window that stays open twice
+//! running is put back ([`on_start`]).
+
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Mutex, OnceLock};
+
+use barley_core::Store;
+use barley_release::{Download, PublicKey, TrustStore, Verified};
+
+/// Whether this build can update itself. Left out (`self-update` off) where
+/// something else does it: F-Droid, a Linux distribution's packages.
+pub const SUPPORTED: bool = cfg!(all(feature = "self-update", target_os = "linux"));
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+/// Asks a program which build it is; it answers with [`build_info`].
+pub const BUILD_INFO: &str = "--build-info";
+/// Set for a program started again after an update was undone: the version.
+const WENT_BACK: &str = "BARLEY_WENT_BACK";
+
+/// The newest ordinary release (GitHub leaves out pre-releases here).
+const LATEST: &str = "https://github.com/Barley-Bible/Barley/releases/latest/download/barley.release";
+/// Test builds follow test builds, signed under the throwaway test root.
+const LATEST_TEST: &str = "https://github.com/Barley-Bible/Barley/releases/download/test-updates/barley.release";
+/// Another address for a test build, to try an update locally. An address is
+/// never trusted: what it serves needs the same signature.
+const TEST_ADDRESS: Option<&str> = option_env!("BARLEY_TEST_UPDATES");
+
+/// This build's number: `apps/barley/build-number`, raised for every
+/// release, test ones included.
+pub fn build() -> u32 {
+    include_str!("../build-number").trim().parse().expect("a number in build-number")
+}
+
+pub fn build_info(version: &str, build: u32) -> String {
+    format!("barley {version} build {build}")
+}
+
+/// What an update is checked against, and what it replaces.
+#[derive(Clone)]
+pub struct Config {
+    /// Where the signed release file is.
+    pub url: String,
+    /// The roots Barley was shipped with; never the user's own list.
+    pub roots: Vec<PublicKey>,
+    pub program: PathBuf,
+    pub build: u32,
+}
+
+static TEST_CONFIG: Mutex<Option<Config>> = Mutex::new(None);
+
+/// For tests: another address, root, program and build number.
+#[doc(hidden)]
+pub fn configure_for_tests(c: Config) {
+    *lock(&TEST_CONFIG) = Some(c);
+}
+
+/// `None` if this build has no root to check a release against (built from
+/// source, or before the key ceremony) or can't update itself.
+pub fn config() -> Option<Config> {
+    use barley_core::store::defaults;
+    if let Some(c) = lock(&TEST_CONFIG).clone() {
+        return Some(c);
+    }
+    let roots: Vec<PublicKey> = TrustStore::parse(&defaults::trust().join("\n")).ok()?.roots().cloned().collect();
+    if !SUPPORTED || roots.is_empty() {
+        return None;
+    }
+    let url = if defaults::TRUST.is_empty() { TEST_ADDRESS.unwrap_or(LATEST_TEST) } else { LATEST };
+    Some(Config { url: url.into(), roots, program: program()?, build: build() })
+}
+
+fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+static PROGRAM: OnceLock<Option<PathBuf>> = OnceLock::new();
+
+/// The program file this process was started from. Asked for first thing in
+/// `main`: once the file has been replaced, the system names the old one.
+pub fn program() -> Option<PathBuf> {
+    PROGRAM.get_or_init(|| std::env::current_exe().ok()).clone()
+}
+
+/// `barley` → `barley.previous`, beside it.
+fn beside(program: &Path, suffix: &str) -> PathBuf {
+    let mut name = program.file_name().unwrap_or_default().to_owned();
+    name.push(".");
+    name.push(suffix);
+    program.with_file_name(name)
+}
+
+#[derive(Clone, Debug)]
+pub struct Found {
+    pub release: Verified,
+    /// Where the release file came from; downloads may sit beside it.
+    pub url: String,
+}
+
+#[derive(Clone, Debug, Default)]
+pub enum State {
+    #[default]
+    Idle,
+    Checking,
+    /// Checked: nothing newer.
+    Newest,
+    Available(Found),
+    /// The file being downloaded, and its full size.
+    Downloading(PathBuf, u64),
+    Installing,
+    /// In place; it runs when Barley next starts.
+    Installed(String),
+    Failed(String),
+}
+
+static STATE: Mutex<State> = Mutex::new(State::Idle);
+
+pub fn state() -> State {
+    lock(&STATE).clone()
+}
+
+fn set(s: State) {
+    *lock(&STATE) = s;
+}
+
+pub fn busy() -> bool {
+    matches!(*lock(&STATE), State::Checking | State::Downloading(..) | State::Installing)
+}
+
+/// How much of a download has arrived.
+pub fn downloaded(file: &Path) -> u64 {
+    let mut partial = file.as_os_str().to_owned();
+    partial.push(".partial");
+    std::fs::metadata(partial).map_or(0, |m| m.len())
+}
+
+/// Fetch and verify the release file, in the background; [`state`] follows.
+pub fn check(store: Store) {
+    if busy() || matches!(state(), State::Installed(_)) {
+        return;
+    }
+    let Some(c) = config() else { return };
+    set(State::Checking);
+    let mut p = Prefs::load(&store);
+    p.checked = now();
+    let _ = p.save(&store);
+    std::thread::spawn(move || {
+        set(match look(&store, &c) {
+            Ok(Some(f)) => State::Available(f),
+            Ok(None) => State::Newest,
+            Err(e) => State::Failed(e),
+        })
+    });
+}
+
+fn look(store: &Store, c: &Config) -> Result<Option<Found>, String> {
+    let bytes = crate::net::fetcher(store)?.fetch_bytes(&c.url, barley_release::MAX_FILE as u64).map_err(|e| match e {
+        sheaf_fetch::Error::Status { status: 404, .. } => "No update has been published yet.".to_string(),
+        e => format!("Couldn't look for updates: {e}"),
+    })?;
+    let release = barley_release::read(&bytes, &shipped(store, c)?).map_err(|e| format!("Not used: {e}."))?;
+    Ok(release.is_newer_than(c.build).then(|| Found { release, url: c.url.clone() }))
+}
+
+/// Barley's own roots, less what this device knows to be revoked.
+fn shipped(store: &Store, c: &Config) -> Result<TrustStore, String> {
+    let device = store.trust().map_err(|e| format!("The list of trusted and revoked keys can't be read, so an update can't be checked: {e}"))?;
+    Ok(device.with_only_roots(c.roots.iter().cloned()))
+}
+
+/// Download the update and put it in place, in the background.
+pub fn install(store: Store, found: Found) {
+    if busy() {
+        return;
+    }
+    let Some(c) = config() else { return };
+    set(State::Downloading(PathBuf::new(), 0));
+    std::thread::spawn(move || {
+        set(match fetch_and_replace(&store, &c, &found) {
+            Ok(()) => State::Installed(found.release.release.version),
+            Err(e) => State::Failed(e),
+        })
+    });
+}
+
+fn fetch_and_replace(store: &Store, c: &Config, found: &Found) -> Result<(), String> {
+    // before a large download, not after it
+    can_replace(&c.program)?;
+    let platform = format!("linux-{}", std::env::consts::ARCH);
+    let r = &found.release;
+    let d = r.download(&platform).ok_or_else(|| format!("Barley {} has no download for this computer ({platform}).", r.release.version))?;
+    let dir = store.data_dir.join("updates");
+    // what an earlier try left behind
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    let file = dir.join(&d.name);
+    set(State::Downloading(file.clone(), d.size));
+    let result = fetch(store, found, d, &file).and_then(|()| {
+        set(State::Installing);
+        replace(c, r, d, &file)
+    });
+    let _ = std::fs::remove_dir_all(&dir);
+    result
+}
+
+/// From the addresses in the signed file, then from beside it (a mirror).
+fn fetch(store: &Store, found: &Found, d: &Download, file: &Path) -> Result<(), String> {
+    let expect = sheaf_fetch::Expect { bytes: d.size, sha256: d.sha256.clone() };
+    let beside = url::Url::parse(&found.url).and_then(|u| u.join(&d.name)).map(String::from).ok();
+    let fetcher = crate::net::fetcher(store)?;
+    let mut last = "it names no address".to_string();
+    for url in d.urls.iter().cloned().chain(beside) {
+        match fetcher.fetch_to_file(&url, file, d.size, Some(&expect)) {
+            Ok(_) => return Ok(()),
+            Err(e) => last = e.to_string(),
+        }
+    }
+    Err(format!("The update couldn't be downloaded: {last}. Nothing was changed."))
+}
+
+/// Whether the program's folder can be written: not when a package manager
+/// or an administrator installed it.
+fn can_replace(program: &Path) -> Result<(), String> {
+    let probe = beside(program, "new");
+    let _ = std::fs::remove_file(&probe);
+    std::fs::File::create_new(&probe).map_err(|_| {
+        format!("Barley can't change its own program ({}). Update it the way it was installed.", program.display())
+    })?;
+    let _ = std::fs::remove_file(&probe);
+    Ok(())
+}
+
+/// Steps 1–3 above. Whatever fails, the running program stays as it was.
+fn replace(c: &Config, r: &Verified, d: &Download, file: &Path) -> Result<(), String> {
+    let unchanged = |e: String| format!("{e} Nothing was changed.");
+    d.check(file).map_err(|e| unchanged(format!("The update wasn't used: {e}.")))?;
+    let new = beside(&c.program, "new");
+    let _ = std::fs::remove_file(&new);
+    let staged = unpack(file, &new).and_then(|()| try_out(&new, &build_info(&r.release.version, r.release.build))).and_then(|()| put_in_place(&c.program, &new, &r.release.version));
+    if staged.is_err() {
+        let _ = std::fs::remove_file(&new);
+    }
+    staged.map_err(unchanged)
+}
+
+/// No Barley program is larger.
+#[cfg(feature = "self-update")]
+const MAX_PROGRAM: u64 = 1024 * 1024 * 1024;
+
+/// Write the program in the archive (`Barley-…/barley`) to `new`. Nothing
+/// else in it is unpacked.
+#[cfg(feature = "self-update")]
+fn unpack(archive: &Path, new: &Path) -> Result<(), String> {
+    use std::io::{Read, Write};
+    let bad = |e: std::io::Error| format!("The update couldn't be unpacked: {e}.");
+    let mut tar = tar::Archive::new(flate2::read::GzDecoder::new(std::io::BufReader::new(std::fs::File::open(archive).map_err(bad)?)));
+    for entry in tar.entries().map_err(bad)? {
+        let entry = entry.map_err(bad)?;
+        let path = entry.path().map_err(bad)?.into_owned();
+        if !entry.header().entry_type().is_file() || path.components().count() != 2 || path.file_name() != Some("barley".as_ref()) {
+            continue;
+        }
+        let size = entry.size();
+        if size == 0 || size > MAX_PROGRAM {
+            break;
+        }
+        let mut opts = std::fs::OpenOptions::new();
+        opts.write(true).create_new(true);
+        #[cfg(unix)]
+        std::os::unix::fs::OpenOptionsExt::mode(&mut opts, 0o755);
+        let mut out = opts.open(new).map_err(bad)?;
+        let n = std::io::copy(&mut entry.take(size), &mut out).map_err(bad)?;
+        out.flush().and_then(|()| out.sync_all()).map_err(bad)?;
+        return if n == size { Ok(()) } else { Err("The update's program is cut short.".into()) };
+    }
+    Err("The update has no program in it.".into())
+}
+
+#[cfg(not(feature = "self-update"))]
+fn unpack(_: &Path, _: &Path) -> Result<(), String> {
+    Err("This build of Barley doesn't update itself.".into())
+}
+
+/// Run the new program just far enough to say which build it is: it must
+/// start on this computer, and be the build the signed file names.
+fn try_out(new: &Path, expected: &str) -> Result<(), String> {
+    use std::process::{Command, Stdio};
+    use std::time::{Duration, Instant};
+    let t = Instant::now();
+    let doesnt = |why: String| format!("The new version doesn't run on this computer ({why}).");
+    let mut child = loop {
+        match Command::new(new).arg(BUILD_INFO).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn() {
+            Ok(c) => break c,
+            // another thread was starting a program while we wrote the file
+            // and briefly holds it open
+            Err(e) if e.kind() == std::io::ErrorKind::ExecutableFileBusy && t.elapsed() < Duration::from_secs(5) => std::thread::sleep(Duration::from_millis(50)),
+            Err(e) => return Err(doesnt(e.to_string())),
+        }
+    };
+    let status = loop {
+        match child.try_wait() {
+            Ok(Some(s)) => break s,
+            Ok(None) if t.elapsed() < Duration::from_secs(20) => std::thread::sleep(Duration::from_millis(50)),
+            _ => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err(doesnt("it didn't answer".into()));
+            }
+        }
+    };
+    let mut said = String::new();
+    if let Some(out) = child.stdout.take() {
+        let _ = std::io::Read::read_to_string(&mut std::io::Read::take(out, 1000), &mut said);
+    }
+    if !status.success() {
+        return Err(doesnt(status.to_string()));
+    }
+    if said.trim() != expected {
+        return Err(format!("The program in the update says it is “{}”, not “{expected}”.", said.trim()));
+    }
+    Ok(())
+}
+
+fn put_in_place(program: &Path, new: &Path, version: &str) -> Result<(), String> {
+    let (previous, marker) = (beside(program, "previous"), beside(program, "starting"));
+    let failed = |e: std::io::Error| format!("The new version couldn't be put in place: {e}.");
+    // from here the marker speaks of the program put in place, not this one
+    COUNTED.store(false, Ordering::Release);
+    let _ = std::fs::remove_file(&previous);
+    if std::fs::hard_link(program, &previous).is_err() {
+        std::fs::copy(program, &previous).map_err(failed)?;
+    }
+    std::fs::write(&marker, format!("0 {version}")).map_err(failed)?;
+    std::fs::rename(new, program).map_err(|e| {
+        let _ = std::fs::remove_file(&marker);
+        failed(e)
+    })
+}
+
+/// This process is a new version's counted start, so it is the one to say
+/// that the start went well. The old version, closing after it installed the
+/// update, is not.
+static COUNTED: AtomicBool = AtomicBool::new(false);
+
+/// The program file to look beside.
+fn own() -> Option<PathBuf> {
+    lock(&TEST_CONFIG).as_ref().map(|c| c.program.clone()).or_else(program)
+}
+
+/// First thing when Barley opens its window: if an update was just put in
+/// place, count this start; if two didn't get through, bring back the
+/// program from before and start that instead.
+pub fn on_start() {
+    let Some(program) = own() else { return };
+    let marker = beside(&program, "starting");
+    let Ok(text) = std::fs::read_to_string(&marker) else { return };
+    let (tries, version) = text.split_once(' ').unwrap_or(("0", ""));
+    let tries: u32 = tries.parse().unwrap_or(0);
+    if tries < 2 {
+        let _ = std::fs::write(&marker, format!("{} {version}", tries + 1));
+        COUNTED.store(true, Ordering::Release);
+        return;
+    }
+    let _ = std::fs::remove_file(&marker);
+    if std::fs::rename(beside(&program, "previous"), &program).is_err() {
+        return;
+    }
+    eprintln!("barley: version {version} didn't start twice; going back to the one before");
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::CommandExt;
+        let e = std::process::Command::new(&program).args(std::env::args_os().skip(1)).env(WENT_BACK, version).exec();
+        eprintln!("barley: {e}");
+    }
+}
+
+/// Barley got through its start (its window has been open a while, or was
+/// closed in the ordinary way).
+pub fn started() {
+    if COUNTED.swap(false, Ordering::AcqRel)
+        && let Some(p) = own()
+    {
+        let _ = std::fs::remove_file(beside(&p, "starting"));
+    }
+}
+
+/// The version that was undone, if this start followed that.
+pub fn went_back() -> Option<String> {
+    std::env::var(WENT_BACK).ok()
+}
+
+static RESTART: AtomicBool = AtomicBool::new(false);
+
+/// Start again (the new program) once the window has closed.
+pub fn restart_after_closing() {
+    RESTART.store(true, Ordering::Release);
+}
+
+pub fn restart_wanted() -> bool {
+    RESTART.load(Ordering::Acquire)
+}
+
+/// The window has closed: start the program now in place. False if it
+/// wasn't asked for, or didn't start.
+pub fn restart(library_dir: &Path) -> bool {
+    if !restart_wanted() {
+        return false;
+    }
+    let Some(program) = program() else { return false };
+    let mut c = std::process::Command::new(program);
+    c.arg("--library").arg(library_dir).env_remove(WENT_BACK);
+    #[cfg(unix)]
+    std::os::unix::process::CommandExt::process_group(&mut c, 0);
+    c.spawn().inspect_err(|e| eprintln!("barley: couldn't start again: {e}")).is_ok()
+}
+
+/// What the user chose about updates: `update.json` beside the library.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Prefs {
+    /// Look once a day when Barley starts. Off unless turned on: each look
+    /// shows the server this device's internet address.
+    pub auto: bool,
+    /// When it last looked (seconds since 1970).
+    pub checked: u64,
+    /// A build the user said "Not now" to: not mentioned again by itself.
+    pub later: u32,
+}
+
+fn now() -> u64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs())
+}
+
+impl Prefs {
+    pub fn load(store: &Store) -> Prefs {
+        let v: serde_json::Value = std::fs::read(store.data_dir.join("update.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
+        Prefs { auto: v["auto"].as_bool().unwrap_or(false), checked: v["checked"].as_u64().unwrap_or(0), later: v["later"].as_u64().and_then(|n| n.try_into().ok()).unwrap_or(0) }
+    }
+
+    pub fn save(&self, store: &Store) -> Result<(), String> {
+        let v = serde_json::json!({ "auto": self.auto, "checked": self.checked, "later": self.later });
+        let (path, tmp) = (store.data_dir.join("update.json"), store.data_dir.join("update.json.tmp"));
+        std::fs::write(&tmp, v.to_string()).and_then(|()| std::fs::rename(&tmp, &path)).map_err(|e| format!("{}: {e}", path.display()))
+    }
+
+    /// Whether to look by itself now. A clock set back doesn't stop it.
+    pub fn due(&self) -> bool {
+        self.auto && now().abs_diff(self.checked) >= 24 * 60 * 60
+    }
+}
+
+/// "Not now": back to where it was, and not mentioned again by itself.
+pub fn not_now(store: &Store, found: &Found) -> Result<(), String> {
+    set(State::Idle);
+    Prefs { later: found.release.release.build, ..Prefs::load(store) }.save(store)
+}

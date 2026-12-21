@@ -13,6 +13,8 @@ const USAGE: &str = "usage: barley [--library DIR] [--open REF] [--search QUERY]
   --scroll-test   scroll by itself for 8 seconds and print how smoothly it drew";
 
 fn main() {
+    // which file this is, before an update replaces it
+    barley::update::program();
     let mut args = std::env::args().skip(1);
     let mut library_dir = None;
     let mut start = Start::default();
@@ -29,6 +31,11 @@ fn main() {
             "--pop-out" => start.pop_out = true,
             // started by Barley itself when its window closes (desktop sync)
             "--sync-background" => background = true,
+            // asked of a new version before it takes this one's place
+            barley::update::BUILD_INFO => {
+                println!("{}", barley::update::build_info(barley::update::VERSION, barley::update::build()));
+                return;
+            }
             "-h" | "--help" => {
                 println!("{USAGE}");
                 return;
@@ -45,6 +52,7 @@ fn main() {
         }
         return;
     }
+    barley::update::on_start();
     barley::launch(AppProps { library_dir, start });
 }
 

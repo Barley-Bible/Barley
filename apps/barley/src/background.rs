@@ -71,7 +71,7 @@ pub fn start_if_wanted(library_dir: &Path) {
     if st.group.is_none() || !st.background {
         return;
     }
-    let Ok(exe) = std::env::current_exe() else { return };
+    let Some(exe) = crate::update::program() else { return };
     use std::os::unix::process::CommandExt;
     let _ = std::process::Command::new(exe)
         .arg(ARG)

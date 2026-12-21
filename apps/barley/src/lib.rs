@@ -13,6 +13,7 @@ pub mod share;
 pub mod speech;
 pub mod syncdata;
 pub mod syncfolder;
+pub mod update;
 #[cfg(all(unix, not(target_os = "android")))]
 pub mod background;
 pub mod style;
@@ -122,6 +123,12 @@ pub fn launch(props: AppProps) {
     background::stop_running(&props.library_dir);
     #[cfg(all(unix, not(target_os = "android")))]
     let library_dir = props.library_dir.clone();
+    // an update just put in place has started well once the window has been
+    // open for a while
+    std::thread::spawn(|| {
+        std::thread::sleep(std::time::Duration::from_secs(10));
+        update::started();
+    });
     dioxus_native::launch_cfg_with_props(
         App,
         props,
@@ -129,8 +136,11 @@ pub fn launch(props: AppProps) {
         vec![Box::new(Config::new().with_font_ctx(font_context())) as Box<dyn std::any::Any>, Box::new(window)],
     );
     // the window has closed
+    update::started();
     #[cfg(all(unix, not(target_os = "android")))]
-    background::start_if_wanted(&library_dir);
+    if !update::restart(&library_dir) {
+        background::start_if_wanted(&library_dir);
+    }
 }
 
 #[cfg(target_os = "android")]

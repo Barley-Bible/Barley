@@ -358,6 +358,7 @@ button.link { background: none; border: none; color: #3f6a8a; padding: 0 4px 0 0
 .swatch-box { width: 22px; height: 22px; border-radius: 4px; border: 1px solid #cbbd9c; flex-shrink: 0; }
 .label-form { padding: 10px; margin: 6px 0; border: 1px solid #cbbd9c; border-radius: 6px; background: #fffdf8; }
 .label-form .group { padding-top: 8px; }
+.update-auto { padding-top: 6px; }
 .nav-small { padding: 2px 8px; }
 .note-labels { padding-top: 8px; }
 .pop { margin: 6px 0 4px 0; padding: 6px 10px; background: #f6f0e2; border-left: 3px solid #4b6b3a; font-size: 15px; line-height: 1.45; }

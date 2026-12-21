@@ -1,0 +1,284 @@
+//! Barley updating itself (PLAN.md D37), driven through Settings › Updates in
+//! the real app, with a local server and throwaway keys.
+#![cfg(all(target_os = "linux", feature = "self-update"))]
+
+use std::collections::HashMap;
+use std::io::{BufRead, Write};
+use std::os::unix::fs::PermissionsExt;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+use barley::update::{self, Config, Prefs};
+use barley::{AppProps, Start, headless_document};
+use barley_release::{APP, Certificate, Download, Release, SecretKey, sign};
+use blitz_test_harness::Harness;
+use dioxus_native::DioxusDocument;
+
+type Files = Arc<Mutex<HashMap<String, Vec<u8>>>>;
+
+/// Serves `files` by path; anything else is a 404. Counts requests.
+fn serve(files: Files, asked: Arc<Mutex<Vec<String>>>) -> u16 {
+    let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = l.local_addr().unwrap().port();
+    std::thread::spawn(move || {
+        for s in l.incoming() {
+            let mut s = s.unwrap();
+            let mut r = std::io::BufReader::new(s.try_clone().unwrap());
+            let mut first = String::new();
+            let _ = r.read_line(&mut first);
+            let mut line = String::new();
+            while r.read_line(&mut line).is_ok_and(|n| n > 2) {
+                line.clear();
+            }
+            let path = first.split(' ').nth(1).unwrap_or("").to_string();
+            asked.lock().unwrap().push(path.clone());
+            let (status, body) = match files.lock().unwrap().get(&path) {
+                Some(b) => ("200 OK", b.clone()),
+                None => ("404 Not Found", b"no".to_vec()),
+            };
+            let _ = write!(s, "HTTP/1.1 {status}\r\ncontent-length: {}\r\nconnection: close\r\n\r\n", body.len());
+            let _ = s.write_all(&body);
+        }
+    });
+    port
+}
+
+/// A release archive as `tools/release-linux.sh` makes them.
+fn archive(program: &str) -> Vec<u8> {
+    let mut tar = tar::Builder::new(flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::fast()));
+    for (path, text) in [("Barley-x/install.sh", "echo no"), ("Barley-x/licenses/barley", "not the program"), ("Barley-x/barley", program)] {
+        let mut h = tar::Header::new_gnu();
+        h.set_size(text.len() as u64);
+        h.set_mode(0o644);
+        h.set_cksum();
+        tar.append_data(&mut h, path, text.as_bytes()).unwrap();
+    }
+    tar.into_inner().unwrap().finish().unwrap()
+}
+
+fn script(says: &str) -> String {
+    format!("#!/bin/sh\necho \"{says}\"\n")
+}
+
+struct Fx {
+    d: PathBuf,
+    root: SecretKey,
+    key: SecretKey,
+    cert: Certificate,
+    files: Files,
+    asked: Arc<Mutex<Vec<String>>>,
+}
+
+impl Fx {
+    /// Offer build `build`, holding `program`, signed with `key`.
+    fn offer(&self, version: &str, build: u32, program: &str, key: &SecretKey, cert: &Certificate) {
+        let file = self.d.join("Barley-x.tar.gz");
+        std::fs::write(&file, archive(program)).unwrap();
+        let r = Release {
+            release_format: 1,
+            app: APP.into(),
+            version: version.into(),
+            build,
+            published: "2027-01-15".into(),
+            notes: "Barley can update itself.\n\nAnd more.".into(),
+            // no address: found beside the release file, as on a mirror
+            downloads: vec![Download::of(&format!("linux-{}", std::env::consts::ARCH), &file, vec![]).unwrap()],
+            certificates: vec![],
+        };
+        let mut f = self.files.lock().unwrap();
+        f.insert("/up/barley.release".into(), sign(&r, key, cert).unwrap());
+        f.insert("/up/Barley-x.tar.gz".into(), std::fs::read(&file).unwrap());
+    }
+    fn program(&self) -> PathBuf {
+        self.d.join("bin/barley")
+    }
+    fn beside(&self) -> Vec<String> {
+        let mut v: Vec<String> = std::fs::read_dir(self.d.join("bin")).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
+        v.sort();
+        v
+    }
+}
+
+fn settle(h: &mut Harness<DioxusDocument>, what: &str) {
+    let t = Instant::now();
+    h.pump(); // what the last click changed, before looking
+    while h.query(what).is_none() {
+        assert!(t.elapsed() < Duration::from_secs(20), "timed out waiting for {what}: {}", h.text_content("#settings"));
+        h.pump();
+        std::thread::sleep(Duration::from_millis(30));
+    }
+}
+
+fn open(lib: &Path) -> Harness<DioxusDocument> {
+    let mut h = Harness::wrap(headless_document(AppProps { library_dir: lib.to_path_buf(), start: Start::default() }, 1200, 800, 1.0));
+    h.pump();
+    h.pump();
+    h
+}
+
+fn settings(h: &mut Harness<DioxusDocument>) {
+    h.click("#menu-btn");
+    h.click("#menu-settings");
+    h.pump();
+}
+
+/// Check, press install, and expect a refusal that leaves everything alone.
+fn refused(fx: &Fx, h: &mut Harness<DioxusDocument>, why: &str) {
+    h.click("#update-check");
+    settle(h, "#update-install");
+    h.click("#update-install");
+    settle(h, "#update-error");
+    let said = h.text_content("#update-error");
+    assert!(said.contains(why) && said.contains("Nothing was changed"), "{said}");
+    assert_eq!(std::fs::read_to_string(fx.program()).unwrap(), "the old program");
+    assert_eq!(fx.beside(), ["barley"], "nothing left behind");
+}
+
+#[test]
+fn an_update_is_found_checked_and_put_in_place() {
+    let d = std::env::temp_dir().join(format!("barley-update-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let lib = d.join("data/library");
+    std::fs::create_dir_all(&lib).unwrap();
+    std::fs::create_dir_all(d.join("bin")).unwrap();
+    let store = barley_core::Store::for_library(&lib);
+    let root = SecretKey::generate("Root").unwrap();
+    let key = SecretKey::generate("Releases").unwrap();
+    let cert = Certificate::issue(&root, &key.public(), &["release"]).unwrap();
+    let fx = Fx { d, root, key, cert, files: Files::default(), asked: Default::default() };
+    std::fs::write(fx.program(), "the old program").unwrap();
+    let port = serve(fx.files.clone(), fx.asked.clone());
+
+    // built from source: no root to check against, so nothing to press
+    let mut h = open(&lib);
+    settings(&mut h);
+    assert!(h.query("#update-none").is_some() && h.query("#update-check").is_none());
+    assert!(h.text_content("#update-version").contains(&format!("build {}", update::build())));
+    drop(h);
+
+    update::configure_for_tests(Config { url: format!("http://127.0.0.1:{port}/up/barley.release"), roots: vec![fx.root.public()], program: fx.program(), build: 50 });
+    let mut h = open(&lib);
+    settings(&mut h);
+    // nothing is contacted until asked
+    std::thread::sleep(Duration::from_millis(300));
+    assert!(fx.asked.lock().unwrap().is_empty());
+    h.click("#update-check");
+    settle(&mut h, "#update-error");
+    assert!(h.text_content("#update-error").contains("No update has been published yet"));
+
+    // the same build, and an older one, are no updates
+    for build in [50, 49] {
+        fx.offer("0.1.0", build, &script("x"), &fx.key, &fx.cert);
+        h.click("#update-check");
+        settle(&mut h, "#update-newest");
+        assert!(h.query("#update-install").is_none());
+    }
+    // signed by someone else, even one whose key and root the user trusts
+    let other = SecretKey::generate("Someone's library").unwrap();
+    std::fs::write(store.trust_path(), format!("{}\n{}\n{}\n", fx.root.public().to_root_line(), other.public().to_root_line(), other.public().to_line())).unwrap();
+    let theirs = Certificate::issue(&other, &other.public(), &["release"]).unwrap();
+    fx.offer("9.0.0", 900, &script("x"), &other, &theirs);
+    h.click("#update-check");
+    settle(&mut h, "#update-error");
+    assert!(h.text_content("#update-error").contains("isn't signed by the Barley project"), "{}", h.text_content("#update-error"));
+
+    // a program that isn't the build the signed file names, doesn't run,
+    // or isn't there; and a download that was swapped
+    fx.offer("0.2.0", 51, &script("barley 0.1.0 build 12"), &fx.key, &fx.cert);
+    refused(&fx, &mut h, "says it is “barley 0.1.0 build 12”");
+    fx.offer("0.2.0", 51, "#!/bin/sh\nexit 3\n", &fx.key, &fx.cert);
+    refused(&fx, &mut h, "doesn't run on this computer");
+    fx.offer("0.2.0", 51, "", &fx.key, &fx.cert);
+    refused(&fx, &mut h, "no program in it");
+    let new = script("barley 0.2.0 build 51");
+    fx.offer("0.2.0", 51, &new, &fx.key, &fx.cert);
+    fx.files.lock().unwrap().insert("/up/Barley-x.tar.gz".into(), archive(&script("evil")));
+    refused(&fx, &mut h, "couldn't be downloaded");
+
+    // a folder Barley can't write (installed by the system) is said before
+    // the download, not after
+    fx.offer("0.2.0", 51, &new, &fx.key, &fx.cert);
+    std::fs::set_permissions(fx.d.join("bin"), std::fs::Permissions::from_mode(0o555)).unwrap();
+    h.click("#update-check");
+    settle(&mut h, "#update-install");
+    fx.asked.lock().unwrap().clear();
+    h.click("#update-install");
+    settle(&mut h, "#update-error");
+    assert!(h.text_content("#update-error").contains("Update it the way it was installed"));
+    assert!(fx.asked.lock().unwrap().is_empty());
+    std::fs::set_permissions(fx.d.join("bin"), std::fs::Permissions::from_mode(0o755)).unwrap();
+
+    // looking by itself is off until chosen; then once a day, and it says so
+    assert!(!Prefs::load(&store).auto);
+    h.click("#update-auto");
+    h.pump();
+    assert!(h.query("#update-auto.on").is_some());
+    let p = Prefs::load(&store);
+    assert!(p.auto && !p.due(), "it has just looked");
+    Prefs { checked: 0, ..p }.save(&store).unwrap();
+    drop(h);
+    let mut h = open(&lib);
+    settle(&mut h, ".notice");
+    assert!(h.text_content(".notice").contains("Barley 0.2.0 is available"));
+    h.click("#menu-btn");
+    assert!(h.query("#menu-update").is_some());
+    h.click("#menu-settings");
+    h.pump();
+    assert!(h.text_content("#update-available").contains("Barley can update itself."));
+    // put off: the menu stops mentioning it, and Check finds it again
+    h.click("#update-later");
+    h.pump();
+    h.click("#menu-btn");
+    assert!(h.query("#menu-settings").is_some() && h.query("#menu-update").is_none());
+    h.click_at(1190.0, 790.0); // beside the menu, which closes it
+    assert!(h.query("#menu-settings").is_none());
+
+    h.click("#update-check");
+    settle(&mut h, "#update-install");
+    h.click("#update-install");
+    settle(&mut h, "#update-installed");
+    assert_eq!(std::fs::read_to_string(fx.program()).unwrap(), new);
+    assert_ne!(std::fs::metadata(fx.program()).unwrap().permissions().mode() & 0o100, 0);
+    assert_eq!(std::fs::read_to_string(fx.d.join("bin/barley.previous")).unwrap(), "the old program");
+    assert_eq!(fx.beside(), ["barley", "barley.previous", "barley.starting"]);
+    assert!(!store.data_dir.join("updates").exists(), "the download isn't kept");
+    // the version that installed it closes: that says nothing of the new one
+    let marker = fx.d.join("bin/barley.starting");
+    update::started();
+    assert_eq!(std::fs::read_to_string(&marker).unwrap(), "0 0.2.0");
+    // the new one starts, and its window opens
+    update::on_start();
+    assert_eq!(std::fs::read_to_string(&marker).unwrap(), "1 0.2.0");
+    update::started();
+    assert!(!marker.exists());
+    assert!(!update::restart_wanted());
+    h.click("#update-restart");
+    assert!(update::restart_wanted());
+    std::fs::remove_dir_all(&fx.d).unwrap();
+}
+
+/// The built program itself: it says which build it is, and an update that
+/// twice didn't get through its start is undone.
+#[test]
+fn a_new_version_that_does_not_start_is_undone() {
+    let barley = env!("CARGO_BIN_EXE_barley");
+    let out = std::process::Command::new(barley).arg(update::BUILD_INFO).output().unwrap();
+    assert_eq!(String::from_utf8(out.stdout).unwrap().trim(), update::build_info(update::VERSION, update::build()));
+
+    let d = std::env::temp_dir().join(format!("barley-undo-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).unwrap();
+    let program = d.join("barley");
+    std::fs::copy(barley, &program).unwrap();
+    std::fs::write(d.join("barley.starting"), "2 0.2.0").unwrap();
+    let old = "#!/bin/sh\necho \"old: $BARLEY_WENT_BACK: $*\"\n";
+    std::fs::write(d.join("barley.previous"), old).unwrap();
+    std::fs::set_permissions(d.join("barley.previous"), std::fs::Permissions::from_mode(0o755)).unwrap();
+    // no display: if it tried to open a window it would fail, not hang
+    let out = std::process::Command::new(&program).args(["--library", "/some where", "--open", "John 3"]).env_remove("WAYLAND_DISPLAY").env_remove("DISPLAY").output().unwrap();
+    assert_eq!(String::from_utf8_lossy(&out.stdout).trim(), "old: 0.2.0: --library /some where --open John 3");
+    assert_eq!(std::fs::read_to_string(&program).unwrap(), old);
+    assert!(!d.join("barley.previous").exists() && !d.join("barley.starting").exists());
+    std::fs::remove_dir_all(&d).unwrap();
+}

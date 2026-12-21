@@ -83,6 +83,23 @@ Tor is not built into Barley (PLAN.md D24). Use the Tor app you already have:
 
 Barley finds Tor on `127.0.0.1:9050` or `9150` and sends host names to it unresolved, so lookups don't leak and `.onion` works. If Tor is on but not running, Barley says so and doesn't connect directly. Where Tor itself is blocked, Orbot's and Tor Browser's bridges (obfs4, Snowflake) get through.
 
+## Updates
+
+Settings › Updates has **Check for updates** (Linux for now; see D37 in `PLAN.md`). Nothing is contacted until
+you press it, or turn on looking once a day; it goes through Tor when that is on. Barley reads a
+small signed release file, and offers a build only if its number is higher than its own and the file is signed
+by a release key that one of the roots Barley was shipped with has certified. Keys and roots you added yourself
+don't count here. "Download and install" then:
+
+1. downloads the archive and checks it against the size and SHA-256 in the signed file;
+2. unpacks only the program, and starts it once to ask which build it is;
+3. keeps the running program as `barley.previous` and puts the new one in its place;
+4. offers to restart. If the new version twice doesn't get through its start, the previous one is put back.
+
+A copy built from source has no root to check against, so it says to get new versions where you got it. If Barley
+can't write its own program file (it was installed by the system), it says so and changes nothing. Packagers can
+leave the whole thing out: `--no-default-features --features gpu,local-ai`.
+
 ## Run
 
 ```sh

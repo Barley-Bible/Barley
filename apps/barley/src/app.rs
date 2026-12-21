@@ -133,6 +133,10 @@ struct Ui {
     update_tick: Signal<u32>,
     /// Something to say beside the update buttons.
     update_msg: Signal<Option<String>>,
+    /// An automatic check found an update: said until answered.
+    update_bar: Signal<bool>,
+    /// Settings was opened with an update waiting: Updates comes first.
+    updates_first: Signal<bool>,
     /// The note opened under its paragraph: (run, note) in the section.
     open_note: Signal<Option<(usize, usize)>>,
     /// Words found in a book, marked in its section, with a bar to step
@@ -1441,6 +1445,9 @@ impl Ui {
         } else if to == View::Library {
             self.open_library();
         } else {
+            if to == View::Settings {
+                updates::settings_opened(self);
+            }
             if to == View::Plans {
                 self.plan_ask.set(None);
             }
@@ -2818,6 +2825,10 @@ impl Ui {
             Marker::Notes(Err(e)) => {
                 self.view.set(View::Notes);
                 self.notes_msg.set(Some(Err(format!("Importing failed: {e}"))));
+                return;
+            }
+            Marker::Update(r) => {
+                updates::picked(self, r);
                 return;
             }
             Marker::SyncFolder(r) => {
@@ -4513,6 +4524,8 @@ fn Reader(lib: LibHandle, library_dir: PathBuf, problems: Vec<String>, start: St
         ask_tick: use_signal(|| 0),
         update_tick: use_signal(|| 0),
         update_msg: use_signal(|| None),
+        update_bar: use_signal(|| false),
+        updates_first: use_signal(|| false),
         open_note: use_signal(|| None),
         book_find: use_signal(|| None),
         book_cite: use_signal(|| None),
@@ -5264,6 +5277,7 @@ fn Reader(lib: LibHandle, library_dir: PathBuf, problems: Vec<String>, start: St
                     {study_view(ui)}
                 }
             }
+            {updates::bar(ui)}
             // at the bottom, so the verses don't move while being picked
             if let Some(m) = (ui.notice)() {
                 div { class: "notice", id: "notice", "{m}" }
@@ -8322,6 +8336,9 @@ fn settings_view(ui: Ui) -> Element {
             if let Some(m) = msg {
                 div { class: "note bad", id: "settings-msg", "{m}" }
             }
+            if (ui.updates_first)() {
+                {updates::updates_settings(ui)}
+            }
             h3 { "Text size" }
             div { class: "group wrap",
                 for size in barley_core::settings::TEXT_SIZES.iter().copied() {
@@ -8408,7 +8425,9 @@ fn settings_view(ui: Ui) -> Element {
                     button { id: "scroll-test-start", onclick: move |_| ui.start_scroll_test(), "Start the scrolling test" }
                 }
             }
-            {updates::updates_settings(ui)}
+            if !(ui.updates_first)() {
+                {updates::updates_settings(ui)}
+            }
             h3 { "Diagnostics" }
             p { class: "plan-meta", "A line at the bottom of the screen showing what changed in the last half second: the reading position (to fractions of a pixel), the window's size, the space kept for the system bars, and how many frames were drawn. If the text moves when you aren't touching it, a screenshot of this line shows why." }
             div { class: "group wrap",
@@ -9957,7 +9976,7 @@ fn menu_view(ui: Ui, view: View, can_listen: bool) -> Element {
             button { class: item(View::Sync), id: "menu-sync", onclick: move |_| ui.menu_go(View::Sync), "Sync between devices" }
             button { class: item(View::Settings), id: "menu-settings", onclick: move |_| ui.menu_go(View::Settings), "Settings" }
             if let Some(f) = updates::offered(ui) {
-                div { class: "drawer-note", id: "menu-update", "Barley {f.release.release.version} is available: see Updates there" }
+                div { class: "drawer-note", id: "menu-update", "Barley {f.release.release.version} is available: see it there" }
             }
         }
     }

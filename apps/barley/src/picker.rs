@@ -22,6 +22,7 @@ pub enum Pick {
 /// line says what finished:
 /// - `ok\n<folder>` or `error\n<message>`: packs and keys chosen or received
 /// - `notes\n<file>` or `notes-error\n<message>`: a notes file to import
+/// - `update\n` or `update-error\n<message>`: files chosen for an update
 /// - `exported\n<name>` or `export-error\n<message>`: notes saved
 pub const MARKER: &str = ".barley-picked";
 
@@ -34,6 +35,8 @@ pub enum Marker {
     Notes(Result<PathBuf, String>),
     /// Notes exported: where to (as the system names it).
     Exported(Result<String, String>),
+    /// Files chosen for an update, copied into `update::picked_dir`.
+    Update(Result<(), String>),
     /// A folder chosen to sync through: its document tree address.
     SyncFolder(Result<String, String>),
 }
@@ -64,6 +67,8 @@ pub fn take_marker(inbox: &Path) -> Option<Marker> {
             inside(p, f)
         }),
         "notes-error" => Marker::Notes(Err(failed("the notes file could not be copied"))),
+        "update" => Marker::Update(Ok(())),
+        "update-error" => Marker::Update(Err(failed("the files could not be copied"))),
         "exported" => Marker::Exported(Ok(rest.to_string())),
         "export-error" => Marker::Exported(Err(failed("the notes could not be saved"))),
         "syncfolder" if rest.starts_with("content://") && !rest.contains(['\n', '\r']) => Marker::SyncFolder(Ok(rest.to_string())),
@@ -80,6 +85,12 @@ pub fn pick_blocking(kind: Pick) -> Vec<PathBuf> {
         Pick::Files => d.add_filter("Sheaf packs, your own .sheaf files, publisher keys", &["sheafpack", "sheaf", "pub"]).pick_files().unwrap_or_default(),
         Pick::Folder => d.pick_folder().into_iter().collect(),
     }
+}
+
+/// Desktop: choose the files of an update.
+#[cfg(not(target_os = "android"))]
+pub fn pick_update_blocking() -> Vec<PathBuf> {
+    rfd::FileDialog::new().set_title("Choose barley.release (and the download beside it)").add_filter("Barley update", &["release", "gz"]).pick_files().unwrap_or_default()
 }
 
 /// Desktop: ask where to save exported notes.
@@ -233,6 +244,10 @@ mod tests {
         assert!(matches!(take_marker(&inbox), Some(Marker::Notes(Err(_)))), "a folder is not a notes file");
         std::fs::write(inbox.join(MARKER), "notes-error\n").unwrap();
         assert_eq!(take_marker(&inbox), Some(Marker::Notes(Err("the notes file could not be copied".into()))));
+        std::fs::write(inbox.join(MARKER), "update\n").unwrap();
+        assert_eq!(take_marker(&inbox), Some(Marker::Update(Ok(()))));
+        std::fs::write(inbox.join(MARKER), "update-error\ntoo many").unwrap();
+        assert_eq!(take_marker(&inbox), Some(Marker::Update(Err("too many".into()))));
         std::fs::write(inbox.join(MARKER), "exported\nbarley-notes-2026-12-04.json").unwrap();
         assert_eq!(take_marker(&inbox), Some(Marker::Exported(Ok("barley-notes-2026-12-04.json".into()))));
         std::fs::write(inbox.join(MARKER), "export-error\nno space left").unwrap();

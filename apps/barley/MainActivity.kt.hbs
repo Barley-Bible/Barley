@@ -33,6 +33,7 @@ class MainActivity : android.app.NativeActivity() {
         private const val PICK_NOTES = 7103
         private const val SAVE_FILE = 7104
         private const val SYNC_FOLDER = 7106
+        private const val PICK_UPDATE = 7107
         private const val MAX_SYNC_FILE = 32L shl 20
         private const val MAX_BYTES = 1L shl 30 // 1 GiB per file
         private const val MAX_FILES = 2000
@@ -257,6 +258,18 @@ class MainActivity : android.app.NativeActivity() {
         runOnUiThread { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), PICK_FOLDER) }
     }
 
+    /** Called from Rust: choose the files of an update (barley.release and the APK). */
+    fun pickUpdate() {
+        runOnUiThread {
+            val i = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "*/*"
+                putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+            }
+            startActivityForResult(i, PICK_UPDATE)
+        }
+    }
+
     /** Called from Rust: choose an exported notes file to import. */
     fun pickNotes() {
         runOnUiThread {
@@ -320,10 +333,25 @@ class MainActivity : android.app.NativeActivity() {
         if (resultCode != Activity.RESULT_OK || data == null) return
         when (requestCode) {
             PICK_FILES -> {
-                val uris = mutableListOf<Uri>()
-                data.clipData?.let { c -> for (k in 0 until c.itemCount) uris.add(c.getItemAt(k).uri) }
-                if (uris.isEmpty()) data.data?.let { uris.add(it) }
+                val uris = chosen(data)
                 inBackground { copyFiles(uris) }
+            }
+            PICK_UPDATE -> {
+                val uris = chosen(data)
+                Thread {
+                    val dir = File(filesDir, "update-picked")
+                    try {
+                        if (uris.size > 4) throw IOException("choose only barley.release and the download for this device")
+                        dir.deleteRecursively()
+                        if (!dir.mkdirs()) throw IOException("cannot create " + dir)
+                        // numbered: two may have the same name
+                        for ((k, u) in uris.withIndex()) copy(u, File(dir, "$k-" + safe(displayName(u))))
+                        done("update\n")
+                    } catch (e: Exception) {
+                        dir.deleteRecursively()
+                        done("update-error\n" + (e.message ?: e.toString()))
+                    }
+                }.start()
             }
             PICK_FOLDER -> data.data?.let { tree -> inBackground { copyTree(tree) } }
             SYNC_FOLDER -> data.data?.let { tree ->
@@ -347,6 +375,13 @@ class MainActivity : android.app.NativeActivity() {
                 }.start()
             }
         }
+    }
+
+    private fun chosen(data: Intent): List<Uri> {
+        val uris = mutableListOf<Uri>()
+        data.clipData?.let { c -> for (k in 0 until c.itemCount) uris.add(c.getItemAt(k).uri) }
+        if (uris.isEmpty()) data.data?.let { uris.add(it) }
+        return uris
     }
 
     /** Called from Rust: this device's name, as other synced devices show it. */

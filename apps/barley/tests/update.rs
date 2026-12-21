@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use barley::update::{self, Config, Prefs};
+use barley::update::{self, Config, Prefs, State};
 use barley::{AppProps, Start, headless_document};
 use barley_release::{APP, Certificate, Download, Release, SecretKey, sign};
 use blitz_test_harness::Harness;
@@ -211,7 +211,8 @@ fn an_update_is_found_checked_and_put_in_place() {
 
     // looking by itself is off until chosen; then once a day, and it says so
     assert!(!Prefs::load(&store).auto);
-    h.click("#update-auto");
+    assert!(h.query("#update-auto.on").is_none());
+    h.click("#update-auto-label");
     h.pump();
     assert!(h.query("#update-auto.on").is_some());
     let p = Prefs::load(&store);
@@ -219,8 +220,16 @@ fn an_update_is_found_checked_and_put_in_place() {
     Prefs { checked: 0, ..p }.save(&store).unwrap();
     drop(h);
     let mut h = open(&lib);
-    settle(&mut h, ".notice");
-    assert!(h.text_content(".notice").contains("Barley 0.2.0 is available"));
+    settle(&mut h, "#update-bar");
+    assert!(h.text_content("#update-bar").contains("Barley 0.2.0 is available"));
+    // it stays until answered, and leads to the update
+    h.click("#update-see");
+    h.pump();
+    assert!(h.query("#update-install").is_some() && h.query("#update-bar").is_none());
+    h.click("#menu-btn");
+    h.click("#menu-settings"); // back to reading
+    h.pump();
+    assert!(h.query("#settings").is_none());
     h.click("#menu-btn");
     assert!(h.query("#menu-update").is_some());
     h.click("#menu-settings");
@@ -234,10 +243,66 @@ fn an_update_is_found_checked_and_put_in_place() {
     h.click_at(1190.0, 790.0); // beside the menu, which closes it
     assert!(h.query("#menu-settings").is_none());
 
-    h.click("#update-check");
-    settle(&mut h, "#update-install");
+    // from files, as on a stick: the same checks, and nothing is fetched
+    let stick = fx.d.join("stick");
+    let (rel, tgz) = (stick.join("barley.release"), stick.join("Barley-x.tar.gz"));
+    let put = |path: &Path, bytes: &[u8]| {
+        std::fs::create_dir_all(&stick).unwrap();
+        std::fs::write(path, bytes).unwrap();
+    };
+    let served = |name: &str| fx.files.lock().unwrap()[name].clone();
+    fx.asked.lock().unwrap().clear();
+    let choose = |files: &[&Path]| {
+        update::from_files(barley_core::Store::for_library(&lib), files.iter().map(|f| f.to_path_buf()).collect());
+        while update::busy() {
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        update::state()
+    };
+    let why = |files: &[&Path]| match choose(files) {
+        State::Failed(e) => e,
+        s => panic!("{s:?}"),
+    };
+    let (good_rel, good_tgz) = (served("/up/barley.release"), served("/up/Barley-x.tar.gz"));
+    put(&tgz, &good_tgz);
+    assert!(why(&[&tgz]).contains("Choose barley.release together"));
+    put(&rel, &good_rel);
+    std::fs::remove_file(&tgz).unwrap();
+    assert!(why(&[&rel]).contains("choose Barley-x.tar.gz together"));
+    put(&tgz, &archive(&script("evil")));
+    assert!(why(&[&rel]).contains("another version, incomplete or altered"));
+    fx.offer("9.0.0", 900, &script("x"), &other, &theirs);
+    put(&rel, &served("/up/barley.release"));
+    assert!(why(&[&rel, &tgz]).contains("isn't signed by the Barley project"));
+    fx.offer("0.1.0", 50, &new, &fx.key, &fx.cert);
+    put(&rel, &served("/up/barley.release"));
+    assert!(why(&[&rel, &tgz]).contains("nothing newer to install"));
+    // either file will do when they are side by side
+    put(&rel, &good_rel);
+    put(&tgz, &good_tgz);
+    assert!(matches!(choose(&[&tgz]), State::Available(f) if f.file.is_some()));
+    // renamed by copying; and then changed after it was checked
+    let renamed = stick.join("Barley-x (1).tar.gz");
+    std::fs::rename(&tgz, &renamed).unwrap();
+    assert!(matches!(choose(&[&renamed, &rel]), State::Available(f) if f.file.as_deref() == Some(&renamed)));
+    drop(h);
+    let mut h = open(&lib);
+    settings(&mut h);
+    assert_eq!(h.text_content("#update-install"), "Install");
+    put(&renamed, &archive(&script("evil")));
+    h.click("#update-install");
+    settle(&mut h, "#update-error");
+    assert!(h.text_content("#update-error").contains("The update wasn't used"));
+    assert_eq!(std::fs::read_to_string(fx.program()).unwrap(), "the old program");
+    put(&renamed, &good_tgz);
+    choose(&[&renamed, &rel]);
+    drop(h);
+    let mut h = open(&lib);
+    settings(&mut h);
     h.click("#update-install");
     settle(&mut h, "#update-installed");
+    assert!(fx.asked.lock().unwrap().is_empty(), "nothing is fetched");
+    assert!(renamed.exists(), "the stick is left as it was");
     assert_eq!(std::fs::read_to_string(fx.program()).unwrap(), new);
     assert_ne!(std::fs::metadata(fx.program()).unwrap().permissions().mode() & 0o100, 0);
     assert_eq!(std::fs::read_to_string(fx.d.join("bin/barley.previous")).unwrap(), "the old program");

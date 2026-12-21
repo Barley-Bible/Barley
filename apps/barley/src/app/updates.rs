@@ -29,9 +29,16 @@ fn install(ui: Ui, f: &Found) {
             follow(ui, || ());
         }
         // before the download: Android may close Barley when this is changed
-        Ok(false) => sm.set(Some("Android asks first whether Barley may install apps. Allow it on the page that opened, come back here, and press Download and install again.".into())),
+        Ok(false) => sm.set(Some("Android asks first whether Barley may install apps. Allow it on the page that opened, come back here, and press the same button again.".into())),
         Err(e) => sm.set(Some(format!("Android's page for allowing this couldn't be opened: {e}"))),
     }
+}
+
+fn set_auto(ui: Ui, on: bool) {
+    let mut sm = ui.update_msg;
+    sm.set(Prefs::change(&ui.store(), |p| p.auto = on).err());
+    redraw(ui);
+    check_if_due(ui);
 }
 
 fn later_then(ui: Ui, f: &Found) {
@@ -40,25 +47,96 @@ fn later_then(ui: Ui, f: &Found) {
     redraw(ui);
 }
 
-/// Once, when Barley opens: say if an update was undone, and look for one if
-/// the user asked for that.
+/// Look by itself, if the user turned that on and it is time, and say so
+/// when there is something.
+fn check_if_due(ui: Ui) {
+    if update::check_if_due(ui.store()) {
+        follow(ui, move || {
+            if offered(ui).is_some() {
+                let mut b = ui.update_bar;
+                b.set(true);
+            }
+        });
+    }
+}
+
+/// Says that an automatic check found an update, until the user answers.
+pub(super) fn bar(ui: Ui) -> Element {
+    let mut on = ui.update_bar;
+    let Some(f) = (if on() { offered(ui) } else { None }) else { return rsx! {} };
+    rsx! {
+        div { class: "pickbar", id: "update-bar",
+            span { class: "pick-label", "Barley {f.release.release.version} is available" }
+            button {
+                id: "update-see",
+                class: "primary",
+                onclick: move |_| {
+                    settings_opened(ui);
+                    let mut view = ui.view;
+                    view.set(View::Settings);
+                },
+                "See it"
+            }
+            button { id: "update-bar-later", onclick: move |_| on.set(false), "Later" }
+        }
+    }
+}
+
+/// Settings is being opened: with an update waiting, that comes first.
+pub(super) fn settings_opened(ui: Ui) {
+    let (mut first, mut bar) = (ui.updates_first, ui.update_bar);
+    let waiting = offered(ui).is_some();
+    first.set(waiting);
+    bar.set(false);
+}
+
+/// Choose the release file and the download that came with it.
+fn pick_files(ui: Ui) {
+    let mut m = ui.update_msg;
+    m.set(None);
+    #[cfg(not(target_os = "android"))]
+    off_thread(crate::picker::pick_update_blocking, move |files| {
+        update::from_files(ui.store(), files);
+        follow(ui, || ());
+    });
+    #[cfg(target_os = "android")]
+    if let Err(e) = crate::picker::call_activity("pickUpdate", None) {
+        m.set(Some(format!("The file picker could not be opened: {e}")));
+    }
+}
+
+/// Android: `MainActivity` has copied the files chosen.
+pub(super) fn picked(ui: Ui, r: Result<(), String>) {
+    let (mut view, mut m) = (ui.view, ui.update_msg);
+    view.set(View::Settings);
+    match r {
+        Ok(()) => {
+            let files = std::fs::read_dir(update::picked_dir(&ui.store())).map(|d| d.flatten().map(|e| e.path()).collect()).unwrap_or_default();
+            update::from_files(ui.store(), files);
+            follow(ui, || ());
+        }
+        Err(e) => m.set(Some(format!("The files could not be copied: {e}"))),
+    }
+}
+
+/// When Barley opens: say if an update was undone, and from then on look for
+/// one now and then if the user asked for that.
 pub(super) fn on_open(ui: Ui) {
     let mut notice = ui.notice;
     if let Some(v) = update::went_back() {
         notice.set(Some(format!("Barley {v} didn't start on this computer, so the version before it is back.")));
         return;
     }
-    let store = ui.store();
     #[cfg(target_os = "android")]
-    update::clear_downloads(&store);
-    if update::config().is_none() || !Prefs::load(&store).due() {
+    update::clear_leftovers(&ui.store());
+    if update::config().is_none() {
         return;
     }
-    update::check(store);
-    follow(ui, move || {
-        if let Some(f) = offered(ui) {
-            let mut n = ui.notice;
-            n.set(Some(format!("Barley {} is available: see Settings › Updates.", f.release.release.version)));
+    // while it stays open too: a phone keeps apps open for days
+    spawn(async move {
+        loop {
+            check_if_due(ui);
+            sleep_ms(60_000).await;
         }
     });
 }
@@ -81,6 +159,7 @@ pub(super) fn updates_settings(ui: Ui) -> Element {
     let auto = prefs.auto;
     // (no window in tests)
     let window = try_consume_context::<std::sync::Arc<dyn dioxus_native::winit::window::Window>>().map(|w| w.id());
+    let hold = if cfg!(target_os = "android") { " (press and hold the first to choose two)" } else { "" };
     let mb = |b: u64| format!("{:.0} MB", (b as f64 / 1e6).max(1.0));
     let build = config.as_ref().map_or_else(update::build, |c| c.build);
     rsx! {
@@ -99,13 +178,15 @@ pub(super) fn updates_settings(ui: Ui) -> Element {
                     }
                     div { class: "group wrap",
                         button { id: "update-check", onclick: move |_| { let mut m = ui.update_msg; m.set(None); update::check(ui.store()); follow(ui, || ()); }, "Check for updates" }
+                        button { id: "update-file", onclick: move |_| pick_files(ui), "Update from a file…" }
                     }
                 },
-                State::Checking => rsx! { p { class: "muted small", id: "update-progress", "Looking for updates…" } },
+                State::Checking => rsx! { p { class: "muted small", id: "update-progress", "Checking…" } },
                 State::Available(f) => {
                     let r = f.release.release.clone();
                     let size = f.release.download(&update::platform()).map(|d| format!(", {}", mb(d.size))).unwrap_or_default();
                     let later = f.clone();
+                    let f_file = f.file.is_some();
                     rsx! {
                         div { class: "note", id: "update-available",
                             div { b { "Barley {r.version} is available" } span { class: "muted small", " · build {r.build}, {r.published}{size}" } }
@@ -114,7 +195,7 @@ pub(super) fn updates_settings(ui: Ui) -> Element {
                             }
                         }
                         div { class: "group wrap",
-                            button { id: "update-install", onclick: move |_| install(ui, &f), "Download and install" }
+                            button { id: "update-install", onclick: move |_| install(ui, &f), if f_file { "Install" } else { "Download and install" } }
                             button { id: "update-later", onclick: move |_| later_then(ui, &later), "Not now" }
                         }
                     }
@@ -125,7 +206,7 @@ pub(super) fn updates_settings(ui: Ui) -> Element {
                 State::Confirm(f) => {
                     let later = f.clone();
                     rsx! {
-                        div { class: "note", id: "update-confirm", "Barley {f.release.release.version} is downloaded and checked. Android asks you to confirm: press Update there, and Barley closes while it is replaced. Your notes and library stay." }
+                        div { class: "note", id: "update-confirm", "Barley {f.release.release.version} is checked and ready. Android asks you to confirm: press Update there, and Barley closes while it is replaced. Your notes and library stay." }
                         div { class: "group wrap",
                             button { id: "update-again", onclick: move |_| install(ui, &f), "Open the installer again" }
                             button { id: "update-later", onclick: move |_| later_then(ui, &later), "Not now" }
@@ -153,20 +234,18 @@ pub(super) fn updates_settings(ui: Ui) -> Element {
             if let Some(m) = ui.update_msg.read().clone() {
                 div { class: "note", id: "update-msg", "{m}" }
             }
-            div { class: "group wrap update-auto",
+            div { class: "group update-auto",
                 button {
                     id: "update-auto",
-                    class: if auto { "toggle on" } else { "toggle" },
-                    onclick: move |_| {
-                        let store = ui.store();
-                        let mut sm = ui.update_msg;
-                        sm.set(Prefs { auto: !auto, ..Prefs::load(&store) }.save(&store).err());
-                        redraw(ui);
-                    },
-                    "Look once a day when Barley starts"
+                    class: if auto { "tick on" } else { "tick" },
+                    title: if auto { "On; tap to turn off" } else { "Off; tap to turn on" },
+                    onclick: move |_| set_auto(ui, !auto),
+                    if auto { "✓" } else { "" }
                 }
+                div { id: "update-auto-label", class: "update-auto-label", onclick: move |_| set_auto(ui, !auto), "Check for updates automatically and tell me" }
             }
-            p { class: "plan-meta", "Looking for updates shows GitHub this device's internet address, unless Tor is on in the Library. Nothing is installed until you say so, and only if the Barley project signed it." }
+            p { class: "plan-meta", "Automatically means once a day while Barley is open. Checking shows GitHub this device's internet address, unless Tor is on in the Library. Nothing is installed until you say so, and only if the Barley project signed it." }
+            p { class: "plan-meta", "Without internet: get barley.release and the download for this device from someone who has them, or on a USB stick, and choose both with “Update from a file”{hold}. They are checked the same way." }
         }
     }
 }

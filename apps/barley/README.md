@@ -86,7 +86,7 @@ Barley finds Tor on `127.0.0.1:9050` or `9150` and sends host names to it unreso
 ## Updates
 
 Settings › Updates has **Check for updates** (see D37 in `PLAN.md`). Nothing is contacted until
-you press it, or turn on looking once a day; it goes through Tor when that is on. Barley reads a
+you press it, or tick **Check for updates automatically and tell me** (off at first; once a day while Barley is open); it goes through Tor when that is on. Barley reads a
 small signed release file, and offers a build only if its number is higher than its own and the file is signed
 by a release key that one of the roots Barley was shipped with has certified. Keys and roots you added yourself
 don't count here. On Linux, "Download and install" then:
@@ -102,6 +102,10 @@ the same app key. The first time, it also asks whether Barley may install apps, 
 Android closes Barley while replacing it; press Open at the end. There is no going back to an older version by
 itself: Android doesn't allow it. Tested on the plain AOSP emulator (2026-12-21): updating, cancelling, a
 mislabelled APK, and one signed with another key.
+
+**Update from a file…** is for a device without internet: choose `barley.release` and the download that came with
+it, from a USB stick or someone else's copy (on Android press and hold the first to choose two; on Linux one is
+enough if they are side by side). They go through the same checks, and nothing is fetched.
 
 A copy built from source has no root to check against, so it says to get new versions where you got it. If Barley
 can't write its own program file (it was installed by the system), it says so and changes nothing. Packagers can

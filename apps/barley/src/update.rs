@@ -115,6 +115,9 @@ pub struct Found {
     pub release: Verified,
     /// Where the release file came from; downloads may sit beside it.
     pub url: String,
+    /// The download itself, if the user chose files (a USB stick, a copy
+    /// from someone else). Then nothing is fetched.
+    pub file: Option<PathBuf>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -159,21 +162,119 @@ pub fn downloaded(file: &Path) -> u64 {
 
 /// Fetch and verify the release file, in the background; [`state`] follows.
 pub fn check(store: Store) {
+    start_check(store, false);
+}
+
+fn start_check(store: Store, by_itself: bool) {
     if busy() || matches!(state(), State::Installed(_)) {
         return;
     }
     let Some(c) = config() else { return };
     set(State::Checking);
-    let mut p = Prefs::load(&store);
-    p.checked = now();
-    let _ = p.save(&store);
     std::thread::spawn(move || {
-        set(match look(&store, &c) {
+        let found = look(&store, &c);
+        if found.is_ok() {
+            let _ = Prefs::change(&store, |p| p.checked = now());
+        }
+        set(match found {
             Ok(Some(f)) => State::Available(f),
             Ok(None) => State::Newest,
+            // offline, perhaps: nobody asked just now, so nobody is told
+            Err(_) if by_itself => State::Idle,
             Err(e) => State::Failed(e),
         })
     });
+}
+
+/// Look if the user turned that on and it is time: once a day, and after a
+/// look that failed (offline) not again for an hour. Leaves alone what the
+/// user is in the middle of. True if it started looking.
+pub fn check_if_due(store: Store) -> bool {
+    static TRIED: Mutex<Option<std::time::Instant>> = Mutex::new(None);
+    let free = match state() {
+        State::Idle | State::Newest | State::Failed(_) => true,
+        State::Available(f) => f.file.is_none(),
+        _ => false,
+    };
+    if !free || config().is_none() || !Prefs::load(&store).due() {
+        return false;
+    }
+    let mut tried = lock(&TRIED);
+    if tried.is_some_and(|t| t.elapsed().as_secs() < 60 * 60) {
+        return false;
+    }
+    *tried = Some(std::time::Instant::now());
+    start_check(store, true);
+    true
+}
+
+/// An update from files the user chose: the release file and the download it
+/// names, checked just as one from the internet is. Nothing is fetched.
+pub fn from_files(store: Store, files: Vec<PathBuf>) {
+    if busy() || files.is_empty() || matches!(state(), State::Installed(_)) {
+        return;
+    }
+    let Some(c) = config() else { return };
+    set(State::Checking);
+    std::thread::spawn(move || {
+        set(match open_files(&store, &c, &files) {
+            Ok(f) => State::Available(f),
+            Err(e) => {
+                clear_picked(&store);
+                State::Failed(e)
+            }
+        })
+    });
+}
+
+/// The release file's name, as published.
+const RELEASE_FILE: &str = "barley.release";
+
+fn open_files(store: &Store, c: &Config, files: &[PathBuf]) -> Result<Found, String> {
+    use std::io::Read;
+    let head = |p: &Path, n: u64| -> std::io::Result<Vec<u8>> {
+        let mut b = Vec::new();
+        std::fs::File::open(p)?.take(n).read_to_end(&mut b)?;
+        Ok(b)
+    };
+    let is_release = |p: &PathBuf| p.is_file() && head(p, 8).is_ok_and(|b| b == barley_release::MAGIC);
+    // chosen, or beside what was chosen (Android gives only what was chosen)
+    let path = files
+        .iter()
+        .cloned()
+        .chain(files.iter().filter_map(|f| f.parent()).map(|d| d.join(RELEASE_FILE)))
+        .find(is_release)
+        .ok_or_else(|| format!("Barley's signed release file isn't there. Choose {RELEASE_FILE} together with the download it came with."))?;
+    let bytes = head(&path, barley_release::MAX_FILE as u64 + 1).map_err(|e| format!("{} can't be read: {e}.", path.display()))?;
+    let release = barley_release::read(&bytes, &shipped(store, c)?).map_err(|e| format!("Not used: {e}."))?;
+    let r = &release.release;
+    if !release.is_newer_than(c.build) {
+        return Err(format!("That is Barley {} (build {}), and you have build {}, so there is nothing newer to install.", r.version, r.build, c.build));
+    }
+    let d = release.download(&platform()).ok_or_else(|| no_download(&r.version))?;
+    // by its content: copying may have renamed it ("… (1).apk")
+    let mut near: Vec<PathBuf> = files.iter().filter(|f| **f != path).cloned().collect();
+    near.extend(path.parent().map(|dir| dir.join(&d.name)).filter(|p| p.is_file()));
+    if near.is_empty() {
+        return Err(format!("The download itself is needed too: choose {} together with {RELEASE_FILE}.", d.name));
+    }
+    let file = near.into_iter().find(|f| d.check(f).is_ok()).ok_or_else(|| {
+        format!("The file that came with it isn't {} as the Barley project signed it: it is another version, incomplete or altered. Nothing was changed.", d.name)
+    })?;
+    Ok(Found { release: release.clone(), url: String::new(), file: Some(file) })
+}
+
+fn no_download(version: &str) -> String {
+    format!("Barley {version} has no download for this device ({}).", platform())
+}
+
+/// Where `MainActivity` copies files chosen for an update (Android).
+pub fn picked_dir(store: &Store) -> PathBuf {
+    store.data_dir.join("update-picked")
+}
+
+fn clear_picked(store: &Store) {
+    let _ = std::fs::remove_dir_all(picked_dir(store));
 }
 
 fn look(store: &Store, c: &Config) -> Result<Option<Found>, String> {
@@ -182,7 +283,7 @@ fn look(store: &Store, c: &Config) -> Result<Option<Found>, String> {
         e => format!("Couldn't look for updates: {e}"),
     })?;
     let release = barley_release::read(&bytes, &shipped(store, c)?).map_err(|e| format!("Not used: {e}."))?;
-    Ok(release.is_newer_than(c.build).then(|| Found { release, url: c.url.clone() }))
+    Ok(release.is_newer_than(c.build).then(|| Found { release, url: c.url.clone(), file: None }))
 }
 
 /// Barley's own roots, less what this device knows to be revoked.
@@ -197,12 +298,15 @@ pub fn install(store: Store, found: Found) {
         return;
     }
     let Some(c) = config() else { return };
-    set(State::Downloading(PathBuf::new(), 0));
+    set(if found.file.is_some() { State::Installing } else { State::Downloading(PathBuf::new(), 0) });
     std::thread::spawn(move || {
         set(match fetch_and_replace(&store, &c, &found) {
             Ok(()) if cfg!(target_os = "android") => State::Confirm(found),
             Ok(()) => State::Installed(found.release.release.version),
-            Err(e) => State::Failed(e),
+            Err(e) => {
+                clear_picked(&store);
+                State::Failed(e)
+            }
         })
     });
 }
@@ -213,9 +317,8 @@ fn fetch_and_replace(store: &Store, c: &Config, found: &Found) -> Result<(), Str
     let _ = c;
     #[cfg(not(target_os = "android"))]
     can_replace(&c.program)?;
-    let platform = platform();
     let r = &found.release;
-    let d = r.download(&platform).ok_or_else(|| format!("Barley {} has no download for this device ({platform}).", r.release.version))?;
+    let d = r.download(&platform()).ok_or_else(|| no_download(&r.release.version))?;
     let dir = store.data_dir.join("updates");
     let file = dir.join(&d.name);
     // Android: handed over before, and not installed (yet)
@@ -227,8 +330,15 @@ fn fetch_and_replace(store: &Store, c: &Config, found: &Found) -> Result<(), Str
     // what an earlier try left behind
     clear_downloads(store);
     std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
-    set(State::Downloading(file.clone(), d.size));
-    let result = fetch(store, found, d, &file).and_then(|()| {
+    let got = if let Some(chosen) = &found.file {
+        set(State::Installing);
+        copy(chosen, d, &file)
+    } else {
+        set(State::Downloading(file.clone(), d.size));
+        fetch(store, found, d, &file)
+    };
+    // checked again from here on, in Barley's own copy
+    let result = got.and_then(|()| {
         set(State::Installing);
         #[cfg(target_os = "android")]
         return hand_over(r, d, &file);
@@ -242,10 +352,23 @@ fn fetch_and_replace(store: &Store, c: &Config, found: &Found) -> Result<(), Str
     result
 }
 
-/// Remove downloaded updates: also when Barley opens, since Android closes
-/// it while installing one.
-pub fn clear_downloads(store: &Store) {
+/// The chosen file into Barley's own folder: what is on a stick could change
+/// between being checked and being used.
+fn copy(from: &Path, d: &Download, to: &Path) -> Result<(), String> {
+    use std::io::Read;
+    let result = std::fs::File::open(from).and_then(|f| std::io::copy(&mut f.take(d.size + 1), &mut std::fs::File::create(to)?));
+    result.map(|_| ()).map_err(|e| format!("{} can't be read any more ({e}). Nothing was changed.", from.display()))
+}
+
+fn clear_downloads(store: &Store) {
     let _ = std::fs::remove_dir_all(store.data_dir.join("updates"));
+}
+
+/// Remove what an update left behind, when Barley opens: Android closes it
+/// while installing one.
+pub fn clear_leftovers(store: &Store) {
+    clear_downloads(store);
+    clear_picked(store);
 }
 
 /// Android: check the APK and open the system's installer with it.
@@ -503,7 +626,7 @@ pub fn restart(library_dir: &Path) -> bool {
 /// What the user chose about updates: `update.json` beside the library.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Prefs {
-    /// Look once a day when Barley starts. Off unless turned on: each look
+    /// Look once a day while Barley is open. Off unless turned on: each look
     /// shows the server this device's internet address.
     pub auto: bool,
     /// When it last looked (seconds since 1970).
@@ -522,6 +645,15 @@ impl Prefs {
         Prefs { auto: v["auto"].as_bool().unwrap_or(false), checked: v["checked"].as_u64().unwrap_or(0), later: v["later"].as_u64().and_then(|n| n.try_into().ok()).unwrap_or(0) }
     }
 
+    /// Change what is saved, one change at a time.
+    pub fn change(store: &Store, f: impl FnOnce(&mut Prefs)) -> Result<(), String> {
+        static ONE: Mutex<()> = Mutex::new(());
+        let _one = lock(&ONE);
+        let mut p = Prefs::load(store);
+        f(&mut p);
+        p.save(store)
+    }
+
     pub fn save(&self, store: &Store) -> Result<(), String> {
         let v = serde_json::json!({ "auto": self.auto, "checked": self.checked, "later": self.later });
         let (path, tmp) = (store.data_dir.join("update.json"), store.data_dir.join("update.json.tmp"));
@@ -537,7 +669,8 @@ impl Prefs {
 /// "Not now": back to where it was, and not mentioned again by itself.
 pub fn not_now(store: &Store, found: &Found) -> Result<(), String> {
     set(State::Idle);
-    Prefs { later: found.release.release.build, ..Prefs::load(store) }.save(store)
+    clear_picked(store);
+    Prefs::change(store, |p| p.later = found.release.release.build)
 }
 
 #[cfg(test)]

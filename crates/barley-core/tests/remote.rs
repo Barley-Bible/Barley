@@ -197,3 +197,57 @@ fn a_device_trusting_only_a_root_installs_from_an_online_catalogue() {
     store.install_with(a, Some(&f)).unwrap();
     assert!(store.installed().unwrap()[0].verified());
 }
+
+#[test]
+fn a_library_moved_to_a_new_root_is_followed_through_its_trust_update() {
+    use sheaf_pack::trust_update::{self, TrustUpdate};
+    use sheaf_pack::{Certificate, ROLE_PUBLISHER, ROLE_REPOSITORY};
+    let d = dir("new-root");
+    let store = Store::new(d.join("data"));
+    store.ensure_dirs().unwrap();
+    let old_root = SecretKey::generate("Test Root").unwrap();
+    let new_root = SecretKey::generate("Project Root").unwrap();
+    std::fs::write(store.trust_path(), old_root.public().to_root_line() + "\n").unwrap();
+    // the library as published under a root
+    let site = |dir: &str, root: &SecretKey, seq: u64| {
+        let publisher = SecretKey::generate("Publisher").unwrap();
+        let repo_key = SecretKey::generate("Repository").unwrap();
+        let s = d.join(format!("{dir}.sheaf"));
+        sample(&s, "test.a", "In the beginning");
+        let p = d.join(format!("{dir}.sheafpack"));
+        let pc = Certificate::issue(root, &publisher.public(), &[ROLE_PUBLISHER]).unwrap();
+        sheaf_pack::pack_with_certs(&s, &p, 3, seq, &[&publisher], &[pc]).unwrap();
+        let rc = Certificate::issue(root, &repo_key.public(), &[ROLE_REPOSITORY]).unwrap();
+        let out = d.join(dir);
+        repo::build_with_certs(&[p], &out, "Online library", seq, &[&repo_key], &[rc]).unwrap();
+        out
+    };
+    let served = Arc::new(Mutex::new(site("old", &old_root, 1)));
+    let port = serve(served.clone());
+    let url = store.add_remote(&format!("http://127.0.0.1:{port}/repo/")).unwrap();
+    let f = Fetcher::new(Options::default()).unwrap();
+    store.refresh_remote(&url, &f).unwrap();
+
+    // republished under the new root, with a trust update from someone the
+    // device doesn't trust: refused, and the trust store is unchanged
+    let new = site("new", &new_root, 2);
+    let tu = |signer: &SecretKey, seq: u64| {
+        let u = TrustUpdate { update_format: 1, sequence: seq, note: "the new root".into(), lines: vec![new_root.public().to_root_line()] };
+        let _ = std::fs::remove_file(new.join(trust_update::FILE_NAME));
+        trust_update::build(&u, &[signer], &new.join(trust_update::FILE_NAME)).unwrap();
+    };
+    tu(&new_root, 5);
+    *served.lock().unwrap() = new.clone();
+    let before = std::fs::read_to_string(store.trust_path()).unwrap();
+    assert!(store.refresh_remote(&url, &f).is_err());
+    assert_eq!(std::fs::read_to_string(store.trust_path()).unwrap(), before);
+    assert_eq!(store.remote_source(&url).unwrap().unwrap().offers[0].sequence, 1, "the old catalogue stays");
+
+    // signed by the root the device trusts: the new root is added and the
+    // new catalogue accepted
+    tu(&old_root, 5);
+    let src = store.refresh_remote(&url, &f).unwrap();
+    assert!(store.trust().unwrap().roots().any(|r| r.name == "Project Root"));
+    assert!(src.offers[0].can_install(), "{:?}", src.offers[0].unknown_signers);
+    assert!(src.offers[0].trusted_signers[0].contains("certified by Project Root"));
+}

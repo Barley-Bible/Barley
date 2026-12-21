@@ -951,7 +951,19 @@ impl Store {
         let index_url = sheaf_fetch::join(url, INDEX_FILE).map_err(|e| Error::NotFound(e.to_string()))?;
         fetcher.fetch_to_file(&index_url, &incoming.join(INDEX_FILE), 4 * 1024 * 1024, None).map_err(|e| Error::NotFound(format!("{url}: {e}")))?;
         // the same checks as a USB copy, including the rollback memory
-        self.scan_inner(&incoming, Some(url)).map_err(|e| Error::NotFound(format!("{url}: {e}")))?;
+        if let Err(e) = self.scan_inner(&incoming, Some(url)) {
+            // a new key may be vouched for by a trust update published with
+            // the catalogue (a root signs it, so the device's own roots
+            // decide); applied only if it is new, then checked again
+            let tu = incoming.join(sheaf_pack::trust_update::FILE_NAME);
+            let applied = sheaf_fetch::join(url, sheaf_pack::trust_update::FILE_NAME).is_ok_and(|u| fetcher.fetch_to_file(&u, &tu, 1024 * 1024, None).is_ok())
+                && matches!(self.apply_trust_update(&tu), Ok(Some(_)));
+            let _ = std::fs::remove_file(&tu);
+            if !applied {
+                return Err(Error::NotFound(format!("{url}: {e}")));
+            }
+            self.scan_inner(&incoming, Some(url)).map_err(|e| Error::NotFound(format!("{url}: {e}")))?;
+        }
         std::fs::rename(incoming.join(INDEX_FILE), dir.join(INDEX_FILE))?;
         let _ = std::fs::remove_dir(&incoming);
         // an optional signed trust update published with the repository

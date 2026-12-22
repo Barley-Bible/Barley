@@ -122,7 +122,57 @@ mod desktop {
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::{Arc, Mutex};
 
-    /// Speaks items one by one with `spd-say --wait` on its own thread.
+    /// Speak one item and return when it has been said.
+    #[cfg(not(target_os = "windows"))]
+    fn say(rate: f32, text: &str, _stopped: &AtomicBool) -> Result<(), String> {
+        // spd-say's rate is -100..100, 0 normal
+        let r = (((rate - 1.0) * 100.0).round() as i32).clamp(-100, 100).to_string();
+        match std::process::Command::new("spd-say").args(["--wait", "-r", &r, "--", text]).status() {
+            Ok(s) if s.success() => Ok(()),
+            Ok(s) => Err(format!("spd-say stopped ({s})")),
+            Err(e) => Err(format!("speech-dispatcher (spd-say) is not available: {e}")),
+        }
+    }
+
+    /// Windows: its own speech (System.Speech, through PowerShell, with no
+    /// console window). The text goes in base64, so nothing in it is read as
+    /// a command.
+    #[cfg(target_os = "windows")]
+    fn say(rate: f32, text: &str, stopped: &AtomicBool) -> Result<(), String> {
+        use base64::Engine;
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        // SAPI's rate is -10..10, 0 normal
+        let r = (((rate - 1.0) * 10.0).round() as i32).clamp(-10, 10);
+        let b64 = base64::engine::general_purpose::STANDARD.encode(text.as_bytes());
+        let script = format!(
+            "Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; $s.Rate = {r}; \
+             $s.Speak([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('{b64}')))"
+        );
+        let mut child = std::process::Command::new("powershell")
+            .args(["-NoProfile", "-NonInteractive", "-Command", &script])
+            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .creation_flags(CREATE_NO_WINDOW)
+            .spawn()
+            .map_err(|e| format!("Windows speech is not available: {e}"))?;
+        loop {
+            if stopped.load(Ordering::Relaxed) {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Ok(());
+            }
+            match child.try_wait() {
+                Ok(Some(s)) if s.success() => return Ok(()),
+                Ok(Some(s)) => return Err(format!("Windows speech stopped ({s})")),
+                Ok(None) => std::thread::sleep(std::time::Duration::from_millis(50)),
+                Err(e) => return Err(format!("Windows speech: {e}")),
+            }
+        }
+    }
+
+    /// Speaks items one by one on its own thread.
     pub struct Speaker {
         stopped: Arc<AtomicBool>,
         state: Arc<Mutex<State>>,
@@ -133,25 +183,15 @@ mod desktop {
             let stopped = Arc::new(AtomicBool::new(false));
             let state = Arc::new(Mutex::new(State::Idle));
             let (s2, st2) = (stopped.clone(), state.clone());
-            // spd-say's rate is -100..100, 0 normal
-            let r = (((rate - 1.0) * 100.0).round() as i32).clamp(-100, 100).to_string();
             std::thread::spawn(move || {
                 for (id, text) in items {
                     if s2.load(Ordering::Relaxed) {
                         return;
                     }
                     *st2.lock().unwrap() = State::At(id.clone());
-                    let ok = std::process::Command::new("spd-say").args(["--wait", "-r", &r, "--", &text]).status();
-                    match ok {
-                        Ok(s) if s.success() => {}
-                        Ok(s) => {
-                            *st2.lock().unwrap() = State::Error(format!("spd-say stopped ({s})"));
-                            return;
-                        }
-                        Err(e) => {
-                            *st2.lock().unwrap() = State::Error(format!("speech-dispatcher (spd-say) is not available: {e}"));
-                            return;
-                        }
+                    if let Err(e) = say(rate, &text, &s2) {
+                        *st2.lock().unwrap() = State::Error(e);
+                        return;
                     }
                     if !s2.load(Ordering::Relaxed) {
                         *st2.lock().unwrap() = State::Done(id);
@@ -163,7 +203,9 @@ mod desktop {
 
         pub fn stop(&self) {
             self.stopped.store(true, Ordering::Relaxed);
-            // cancel what speech-dispatcher is saying now
+            // cancel what speech-dispatcher is saying now (on Windows the
+            // speaking program is ended by `say`)
+            #[cfg(not(target_os = "windows"))]
             let _ = std::process::Command::new("spd-say").arg("--cancel").status();
             *self.state.lock().unwrap() = State::Idle;
         }

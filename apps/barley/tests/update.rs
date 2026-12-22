@@ -347,3 +347,46 @@ fn a_new_version_that_does_not_start_is_undone() {
     assert!(!d.join("barley.previous").exists() && !d.join("barley.starting").exists());
     std::fs::remove_dir_all(&d).unwrap();
 }
+
+/// A Debian package built by `dpkg-deb`, as `tools/release-linux.sh` builds
+/// Barley's: `Package`, `Version` and a program that says `says`.
+fn deb(d: &Path, name: &str, package: &str, version: &str, says: &str) -> PathBuf {
+    let stage = d.join(format!("{name}-stage"));
+    std::fs::create_dir_all(stage.join("DEBIAN")).unwrap();
+    std::fs::create_dir_all(stage.join("usr/bin")).unwrap();
+    std::fs::write(stage.join("DEBIAN/control"), format!("Package: {package}\nVersion: {version}\nArchitecture: amd64\nMaintainer: Test <test@example.org>\nDescription: test\n")).unwrap();
+    let program = stage.join("usr/bin/barley");
+    std::fs::write(&program, script(says)).unwrap();
+    std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let out = d.join(format!("{name}.deb"));
+    let status = std::process::Command::new("dpkg-deb").args(["--root-owner-group", "-Zgzip", "--build"]).arg(&stage).arg(&out).stdout(std::process::Stdio::null()).status();
+    assert!(status.expect("dpkg-deb, from dpkg (Debian, Ubuntu)").success());
+    out
+}
+
+#[test]
+fn a_debian_package_must_be_barley_at_the_promised_version_and_build() {
+    use barley::update::deb::{check, package_version};
+    let d = std::env::temp_dir().join(format!("barley-deb-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).unwrap();
+    assert_eq!(package_version("1.1", 55), "1.1-55");
+
+    let good = deb(&d, "good", "barley", "1.1-55", "barley 1.1 build 55");
+    assert_eq!(check(&good, "1.1", 55), Ok(()));
+    assert!(!good.with_extension("program").exists(), "the program tried out is removed");
+
+    let e = check(&deb(&d, "other", "barley-evil", "1.1-55", "barley 1.1 build 55"), "1.1", 55).unwrap_err();
+    assert!(e.contains("“barley-evil”, not Barley"), "{e}");
+    let e = check(&deb(&d, "older", "barley", "1.1-54", "barley 1.1 build 55"), "1.1", 55).unwrap_err();
+    assert!(e.contains("version 1.1-54, not 1.1-55"), "{e}");
+    let e = check(&deb(&d, "lies", "barley", "1.1-55", "barley 1.1 build 12"), "1.1", 55).unwrap_err();
+    assert!(e.contains("says it is “barley 1.1 build 12”"), "{e}");
+    let e = check(&good, "1.2", 56).unwrap_err();
+    assert!(e.contains("not 1.2-56"), "{e}");
+
+    let junk = d.join("junk.deb");
+    std::fs::write(&junk, b"this is no package").unwrap();
+    assert!(check(&junk, "1.1", 55).unwrap_err().contains("isn't a Debian package"));
+    let _ = std::fs::remove_dir_all(&d);
+}

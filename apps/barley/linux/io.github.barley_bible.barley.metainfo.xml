@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- AppStream data for software centres (COSMIC Store, GNOME Software, KDE
+     Discover): installed with the .deb by tools/release-linux.sh, which fills
+     in the version and date. -->
+<component type="desktop-application">
+  <id>io.github.barley_bible.barley</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT OR Apache-2.0</project_license>
+  <name>Barley</name>
+  <summary>Bible study, offline and open</summary>
+  <description>
+    <p>Barley is a free, open-source Bible study app that works fully offline.</p>
+    <ul>
+      <li>Read Bibles side by side, including Hebrew and Greek, verse by verse or in paragraphs.</li>
+      <li>Tap a word to study it: its Strong's number, grammar in plain words, lemma, gloss and every way the translation renders it.</li>
+      <li>Commentaries, dictionaries, lexicons and books beside the text, and search.</li>
+      <li>Notes, highlights, bookmarks and reading plans, synced directly between your own devices.</li>
+    </ul>
+    <p>Resources come as signed Sheaf packs, checked whatever route they took.</p>
+  </description>
+  <launchable type="desktop-id">barley.desktop</launchable>
+  <icon type="stock">barley</icon>
+  <url type="homepage">https://github.com/Barley-Bible/Barley</url>
+  <url type="bugtracker">https://github.com/Barley-Bible/Barley/issues</url>
+  <developer id="io.github.barley_bible">
+    <name>Barley project</name>
+  </developer>
+  <categories>
+    <category>Education</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <provides>
+    <binary>barley</binary>
+  </provides>
+  <releases>
+    <release version="@VERSION@" date="@DATE@"/>
+  </releases>
+</component>

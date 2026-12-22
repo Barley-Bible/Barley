@@ -103,6 +103,13 @@ Android closes Barley while replacing it; press Open at the end. There is no goi
 itself: Android doesn't allow it. Tested on the plain AOSP emulator (2026-12-21): updating, cancelling, a
 mislabelled APK, and one signed with another key.
 
+From the Debian package (`.deb`), Barley checks the package the same way: that it is Barley at the version and build the
+signed file names, and that the program in it runs here and says so. Then it opens the package with the system's software
+installer (COSMIC Store on Pop!_OS, GNOME Software, …), which asks for your password; restart Barley afterwards.
+
+On Windows, Barley checks the setup program against the signed file, starts it, and closes so that its files can be
+replaced; the setup offers to start Barley again at the end.
+
 **Update from a file…** is for a device without internet: choose `barley.release` and the download that came with
 it, from a USB stick or someone else's copy (on Android press and hold the first to choose two; on Linux one is
 enough if they are side by side). They go through the same checks, and nothing is fetched.
@@ -111,6 +118,22 @@ Only the builds our release tools make (`tools/release-linux.sh`, `tools/release
 can't write its own program file (it was installed by the system), it says so and changes nothing. Packagers can
 leave the whole thing out: `--no-default-features --features gpu,local-ai`, or `tools/release-apk.sh --no-self-update`,
 which also leaves out the permission to install apps.
+
+## Packages
+
+`tools/release-linux.sh` makes the tarball (unpack, `./install.sh`, for the current user) and a Debian package
+(`barley_<version>-<build>_amd64.deb`: double-click to install with the system's software installer, which also
+uninstalls it). Both need glibc 2.39 or newer (Ubuntu and Pop!_OS 24.04, Debian 13) because they are built there. The
+package's program is built with `BARLEY_PACKAGE=deb`, so it updates through the system's installer; it carries AppStream
+data (`linux/io.github.barley_bible.barley.metainfo.xml`) so software centres show it.
+
+`tools/release-windows.sh` cross-compiles for Windows on Linux with [llvm-mingw](https://github.com/mstorsjo/llvm-mingw)
+(target `x86_64-pc-windows-gnullvm`; `build.rs` puts the icon and version into the `.exe` with its `windres`) and makes
+`Barley-<version>-windows-x86_64-setup.exe` with NSIS (`windows/barley.nsi`). The setup installs for the current user
+with no administrator rights (`%LOCALAPPDATA%\Programs\Barley`), adds a Start menu entry, and is uninstalled from
+Settings › Apps. The library and notes are in `%LOCALAPPDATA%\Barley` and stay. On Windows, Listen uses Windows' own
+speech, and the study assistant answers only with a model on a server (no local engine yet). The setup isn't signed with
+a code-signing certificate, so Windows SmartScreen warns the first time.
 
 ## Run
 

@@ -13,7 +13,11 @@ pub fn device_name() -> String {
     {
         crate::picker::call_activity_string("deviceName").ok().filter(|s| !s.trim().is_empty()).unwrap_or_else(|| "Android device".into())
     }
-    #[cfg(not(target_os = "android"))]
+    #[cfg(target_os = "windows")]
+    {
+        std::env::var("COMPUTERNAME").ok().filter(|s| !s.trim().is_empty()).unwrap_or_else(|| "This computer".into())
+    }
+    #[cfg(not(any(target_os = "android", target_os = "windows")))]
     {
         std::fs::read_to_string("/etc/hostname").ok().map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).unwrap_or_else(|| "This computer".into())
     }

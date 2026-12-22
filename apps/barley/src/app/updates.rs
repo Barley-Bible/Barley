@@ -26,11 +26,28 @@ fn install(ui: Ui, f: &Found) {
         Ok(true) => {
             sm.set(None);
             update::install(ui.store(), f.clone());
-            follow(ui, || ());
+            follow(ui, move || {
+                // Windows: the setup is running, and can't replace Barley
+                // while it is open
+                if update::kind() == update::Kind::Setup && matches!(update::state(), State::Confirm(_)) {
+                    close(ui, false);
+                }
+            });
         }
         // before the download: Android may close Barley when this is changed
         Ok(false) => sm.set(Some("Android asks first whether Barley may install apps. Allow it on the page that opened, come back here, and press the same button again.".into())),
         Err(e) => sm.set(Some(format!("Android's page for allowing this couldn't be opened: {e}"))),
+    }
+}
+
+/// Close Barley (its notes saved first), and start it again if asked.
+fn close(ui: Ui, again: bool) {
+    ui.save_note_draft();
+    if again {
+        update::restart_after_closing();
+    }
+    if let Some(id) = try_consume_context::<std::sync::Arc<dyn dioxus_native::winit::window::Window>>().map(|w| w.id()) {
+        dioxus_native::close_window(id);
     }
 }
 
@@ -127,8 +144,9 @@ pub(super) fn on_open(ui: Ui) {
         notice.set(Some(format!("Barley {v} didn't start on this computer, so the version before it is back.")));
         return;
     }
-    #[cfg(target_os = "android")]
-    update::clear_leftovers(&ui.store());
+    if update::kind() != update::Kind::Program {
+        update::clear_leftovers(&ui.store());
+    }
     if update::config().is_none() {
         return;
     }
@@ -157,8 +175,6 @@ pub(super) fn updates_settings(ui: Ui) -> Element {
     let store = ui.store();
     let prefs = Prefs::load(&store);
     let auto = prefs.auto;
-    // (no window in tests)
-    let window = try_consume_context::<std::sync::Arc<dyn dioxus_native::winit::window::Window>>().map(|w| w.id());
     let hold = if cfg!(target_os = "android") { " (press and hold the first to choose two)" } else { "" };
     let mb = |b: u64| format!("{:.0} MB", (b as f64 / 1e6).max(1.0));
     let build = config.as_ref().map_or_else(update::build, |c| c.build);
@@ -205,10 +221,20 @@ pub(super) fn updates_settings(ui: Ui) -> Element {
                 },
                 State::Confirm(f) => {
                     let later = f.clone();
+                    let v = f.release.release.version.clone();
+                    let kind = update::kind();
+                    let text = match kind {
+                        update::Kind::Deb => format!("Barley {v} is checked and ready, and your system's software installer has opened it: install it there (it asks for your password). Then restart Barley. Your notes and library stay."),
+                        update::Kind::Setup => format!("Barley {v} is checked and ready. Its setup has opened: Barley closes now so that it can be replaced. Your notes and library stay."),
+                        _ => format!("Barley {v} is checked and ready. Android asks you to confirm: press Update there, and Barley closes while it is replaced. Your notes and library stay."),
+                    };
                     rsx! {
-                        div { class: "note", id: "update-confirm", "Barley {f.release.release.version} is checked and ready. Android asks you to confirm: press Update there, and Barley closes while it is replaced. Your notes and library stay." }
+                        div { class: "note", id: "update-confirm", "{text}" }
                         div { class: "group wrap",
-                            button { id: "update-again", onclick: move |_| install(ui, &f), "Open the installer again" }
+                            button { id: "update-again", onclick: move |_| install(ui, &f), if kind == update::Kind::Setup { "Run the setup again" } else { "Open the installer again" } }
+                            if kind == update::Kind::Deb {
+                                button { id: "update-restart", onclick: move |_| close(ui, true), "Restart Barley now" }
+                            }
                             button { id: "update-later", onclick: move |_| later_then(ui, &later), "Not now" }
                         }
                     }
@@ -217,17 +243,7 @@ pub(super) fn updates_settings(ui: Ui) -> Element {
                 State::Installed(v) => rsx! {
                     div { class: "note", id: "update-installed", "Barley {v} is installed. It runs when Barley next starts. If it can't start, the version you have now comes back by itself." }
                     div { class: "group wrap",
-                        button {
-                            id: "update-restart",
-                            onclick: move |_| {
-                                ui.save_note_draft();
-                                update::restart_after_closing();
-                                if let Some(id) = window {
-                                    dioxus_native::close_window(id);
-                                }
-                            },
-                            "Restart Barley now"
-                        }
+                        button { id: "update-restart", onclick: move |_| close(ui, true), "Restart Barley now" }
                     }
                 },
             }

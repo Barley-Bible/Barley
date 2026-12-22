@@ -2,12 +2,22 @@
 //! and verified (`barley-release`), and, when the user says so, the download
 //! is checked against it and installed.
 //!
+//! How depends on how Barley was installed ([`kind`]):
+//!
 //! On Android the system installs it, after asking the user: Barley checks
 //! that the APK is Barley and the build the signed file names, and hands it
 //! over ([`State::Confirm`]). Android itself refuses one signed with another
 //! app key, and closes Barley while it replaces it.
 //!
-//! On Linux, in order (nothing is replaced until the last step):
+//! From a Debian package (`.deb`), the same: Barley checks that the package is
+//! Barley and the version and build the signed file names, runs the program
+//! in it once (`--build-info`), and opens it with the system's installer,
+//! which asks for the user's password.
+//!
+//! On Windows, Barley runs the checked setup program and closes, so that its
+//! files can be replaced.
+//!
+//! From the Linux tarball, in order (nothing is replaced until the last step):
 //! 1. the download must match the size and SHA-256 in the signed file;
 //! 2. the program in it is written beside the running one, and must run here
 //!    and say it is the build the signed file names (`--build-info`);
@@ -26,7 +36,35 @@ use barley_release::{Download, PublicKey, TrustStore, Verified};
 
 /// Whether this build can update itself. Left out (`self-update` off) where
 /// something else does it: F-Droid, a Linux distribution's packages.
-pub const SUPPORTED: bool = cfg!(all(feature = "self-update", any(target_os = "linux", target_os = "android")));
+pub const SUPPORTED: bool = cfg!(all(feature = "self-update", any(target_os = "linux", target_os = "android", target_os = "windows")));
+
+/// How this copy was installed, and so how an update is put in place.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+    /// The Linux tarball: Barley replaces its own program.
+    Program,
+    /// Android: the APK goes to the system's installer.
+    Apk,
+    /// A Debian package: the `.deb` goes to the system's installer.
+    Deb,
+    /// Windows: Barley's setup program runs after Barley has closed.
+    Setup,
+}
+
+/// Set by `tools/release-linux.sh` for the program in the `.deb`.
+const PACKAGE: Option<&str> = option_env!("BARLEY_PACKAGE");
+
+pub fn kind() -> Kind {
+    if cfg!(target_os = "android") {
+        Kind::Apk
+    } else if cfg!(target_os = "windows") {
+        Kind::Setup
+    } else if PACKAGE == Some("deb") {
+        Kind::Deb
+    } else {
+        Kind::Program
+    }
+}
 /// Barley's version as people see it: 1.0, 1.1, … (a new major version is
 /// 2.0). Cargo needs three parts, so `1.1.0` in `Cargo.toml` is shown as
 /// `1.1`. The release file, the download names and `--build-info` use this.
@@ -65,7 +103,13 @@ pub fn build() -> u32 {
 
 /// What this device's download is called in a release file.
 pub fn platform() -> String {
-    format!("{}-{}", if cfg!(target_os = "android") { "android" } else { "linux" }, std::env::consts::ARCH)
+    let arch = std::env::consts::ARCH;
+    match kind() {
+        Kind::Apk => format!("android-{arch}"),
+        Kind::Setup => format!("windows-{arch}"),
+        Kind::Deb => format!("linux-{arch}-deb"),
+        Kind::Program => format!("linux-{arch}"),
+    }
 }
 
 pub fn build_info(version: &str, build: u32) -> String {
@@ -147,8 +191,9 @@ pub enum State {
     /// The file being downloaded, and its full size.
     Downloading(PathBuf, u64),
     Installing,
-    /// Android: checked and handed to the system's installer, which asks the
-    /// user. If they agree, Barley is closed, so this is as far as it sees.
+    /// Checked and handed to the system's installer (Android, a `.deb`) or
+    /// Barley's setup (Windows), which asks the user. On Android and Windows
+    /// Barley is closed while it is replaced, so this is as far as it sees.
     Confirm(Found),
     /// In place; it runs when Barley next starts.
     Installed(String),
@@ -317,7 +362,7 @@ pub fn install(store: Store, found: Found) {
     set(if found.file.is_some() { State::Installing } else { State::Downloading(PathBuf::new(), 0) });
     std::thread::spawn(move || {
         set(match fetch_and_replace(&store, &c, &found) {
-            Ok(()) if cfg!(target_os = "android") => State::Confirm(found),
+            Ok(()) if kind() != Kind::Program => State::Confirm(found),
             Ok(()) => State::Installed(found.release.release.version),
             Err(e) => {
                 clear_picked(&store);
@@ -328,18 +373,17 @@ pub fn install(store: Store, found: Found) {
 }
 
 fn fetch_and_replace(store: &Store, c: &Config, found: &Found) -> Result<(), String> {
+    let program = kind() == Kind::Program;
     // before a large download, not after it
-    #[cfg(target_os = "android")]
-    let _ = c;
-    #[cfg(not(target_os = "android"))]
-    can_replace(&c.program)?;
+    if program {
+        can_replace(&c.program)?;
+    }
     let r = &found.release;
     let d = r.download(&platform()).ok_or_else(|| no_download(&r.release.version))?;
     let dir = store.data_dir.join("updates");
     let file = dir.join(&d.name);
-    // Android: handed over before, and not installed (yet)
-    #[cfg(target_os = "android")]
-    if d.check(&file).is_ok() {
+    // handed over before, and not installed (yet)
+    if !program && d.check(&file).is_ok() {
         set(State::Installing);
         return hand_over(r, d, &file);
     }
@@ -356,13 +400,10 @@ fn fetch_and_replace(store: &Store, c: &Config, found: &Found) -> Result<(), Str
     // checked again from here on, in Barley's own copy
     let result = got.and_then(|()| {
         set(State::Installing);
-        #[cfg(target_os = "android")]
-        return hand_over(r, d, &file);
-        #[cfg(not(target_os = "android"))]
-        replace(c, r, d, &file)
+        if program { replace(c, r, d, &file) } else { hand_over(r, d, &file) }
     });
-    // Android's installer still has to read it
-    if result.is_err() || !cfg!(target_os = "android") {
+    // the installer still has to read it
+    if result.is_err() || program {
         clear_downloads(store);
     }
     result
@@ -380,25 +421,61 @@ fn clear_downloads(store: &Store) {
     let _ = std::fs::remove_dir_all(store.data_dir.join("updates"));
 }
 
-/// Remove what an update left behind, when Barley opens: Android closes it
-/// while installing one.
+/// Remove what an update left behind, when Barley opens: Android and
+/// Windows close it while installing one, and a `.deb` waits for the
+/// system's installer.
 pub fn clear_leftovers(store: &Store) {
     clear_downloads(store);
     clear_picked(store);
 }
 
-/// Android: check the APK and open the system's installer with it.
-#[cfg(target_os = "android")]
+/// Check the download again and hand it to what installs it.
 fn hand_over(r: &Verified, d: &Download, file: &Path) -> Result<(), String> {
     let unchanged = |e: String| format!("{e} Nothing was changed.");
     d.check(file).map_err(|e| unchanged(format!("The update wasn't used: {e}.")))?;
+    match kind() {
+        Kind::Apk => hand_over_apk(r, file).map_err(unchanged),
+        Kind::Deb => deb::check(file, &r.release.version, r.release.build).and_then(|()| open_with_system(file)).map_err(unchanged),
+        Kind::Setup => run_setup(file).map_err(unchanged),
+        Kind::Program => Err("This copy of Barley replaces its own program.".into()),
+    }
+}
+
+/// Android: check the APK and open the system's installer with it.
+#[cfg(target_os = "android")]
+fn hand_over_apk(r: &Verified, file: &Path) -> Result<(), String> {
     let path = file.to_string_lossy();
-    let said = crate::picker::call_activity_string_arg("apkInfo", &path).map_err(unchanged)?;
-    is_the_app(&said, r.release.build).map_err(unchanged)?;
+    let said = crate::picker::call_activity_string_arg("apkInfo", &path)?;
+    is_the_app(&said, r.release.build)?;
     match crate::picker::call_activity_string_arg("installApk", &path) {
         Ok(e) if e.is_empty() => Ok(()),
-        Ok(e) | Err(e) => Err(unchanged(format!("Android's installer couldn't be opened: {e}."))),
+        Ok(e) | Err(e) => Err(format!("Android's installer couldn't be opened: {e}.")),
     }
+}
+
+#[cfg(not(target_os = "android"))]
+fn hand_over_apk(_: &Verified, _: &Path) -> Result<(), String> {
+    Err("Only Android installs an APK.".into())
+}
+
+/// The desktop's own program for this kind of file: for a `.deb`, its
+/// software installer (COSMIC Store, GNOME Software, …).
+fn open_with_system(file: &Path) -> Result<(), String> {
+    use std::process::{Command, Stdio};
+    let status = Command::new("xdg-open").arg(file).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
+    match status {
+        Ok(s) if s.success() => Ok(()),
+        Ok(s) => Err(format!("No installer opened the update ({s}). Open {} yourself to install it.", file.display())),
+        Err(e) => Err(format!("No installer opened the update ({e}). Open {} yourself to install it.", file.display())),
+    }
+}
+
+/// Windows: start the checked setup program. Barley closes next, so that
+/// its files can be replaced; the setup offers to start it again.
+fn run_setup(file: &Path) -> Result<(), String> {
+    let mut c = std::process::Command::new(file);
+    c.arg("/UPDATE");
+    c.spawn().map(|_| ()).map_err(|e| format!("The setup program couldn't be started: {e}."))
 }
 
 /// What Android reads in the APK ("package build") must be Barley, and the
@@ -476,13 +553,21 @@ const MAX_PROGRAM: u64 = 1024 * 1024 * 1024;
 /// else in it is unpacked.
 #[cfg(feature = "self-update")]
 fn unpack(archive: &Path, new: &Path) -> Result<(), String> {
+    let f = std::fs::File::open(archive).map_err(|e| format!("The update couldn't be unpacked: {e}."))?;
+    unpack_from(flate2::read::GzDecoder::new(std::io::BufReader::new(f)), |p| p.components().count() == 2 && p.file_name() == Some("barley".as_ref()), new)
+}
+
+/// Write the one file in a tar stream that `wanted` picks to `new`, as a
+/// program.
+#[cfg(feature = "self-update")]
+fn unpack_from(r: impl std::io::Read, wanted: impl Fn(&Path) -> bool, new: &Path) -> Result<(), String> {
     use std::io::{Read, Write};
     let bad = |e: std::io::Error| format!("The update couldn't be unpacked: {e}.");
-    let mut tar = tar::Archive::new(flate2::read::GzDecoder::new(std::io::BufReader::new(std::fs::File::open(archive).map_err(bad)?)));
+    let mut tar = tar::Archive::new(r);
     for entry in tar.entries().map_err(bad)? {
         let entry = entry.map_err(bad)?;
         let path = entry.path().map_err(bad)?.into_owned();
-        if !entry.header().entry_type().is_file() || path.components().count() != 2 || path.file_name() != Some("barley".as_ref()) {
+        if !entry.header().entry_type().is_file() || !wanted(&path) {
             continue;
         }
         let size = entry.size();
@@ -687,6 +772,93 @@ pub fn not_now(store: &Store, found: &Found) -> Result<(), String> {
     set(State::Idle);
     clear_picked(store);
     Prefs::change(store, |p| p.later = found.release.release.build)
+}
+
+/// A Debian package: an `ar` archive of `debian-binary`, `control.tar.gz`
+/// and `data.tar.gz` (`tools/release-linux.sh` makes them so).
+#[cfg(feature = "self-update")]
+pub mod deb {
+    use std::io::{Read, Seek, SeekFrom};
+    use std::path::Path;
+
+    /// The package must be Barley at this version and build, and the program
+    /// in it must run here and say so.
+    pub fn check(file: &Path, version: &str, build: u32) -> Result<(), String> {
+        let bad = |e: std::io::Error| format!("The package can't be read: {e}.");
+        let mut f = std::fs::File::open(file).map_err(bad)?;
+        let mut magic = [0u8; 8];
+        f.read_exact(&mut magic).map_err(bad)?;
+        if &magic != b"!<arch>\n" {
+            return Err("The update isn't a Debian package.".into());
+        }
+        let mut control = None;
+        let mut program = None;
+        let new = file.with_extension("program");
+        let _ = std::fs::remove_file(&new);
+        loop {
+            let mut head = [0u8; 60];
+            match f.read_exact(&mut head) {
+                Ok(()) => {}
+                Err(e) if e.kind() == std::io::ErrorKind::UnexpectedEof => break,
+                Err(e) => return Err(bad(e)),
+            }
+            let name = String::from_utf8_lossy(&head[..16]).trim_end().trim_end_matches('/').to_string();
+            let size: u64 = String::from_utf8_lossy(&head[48..58]).trim().parse().map_err(|_| "The package is damaged.".to_string())?;
+            let start = f.stream_position().map_err(bad)?;
+            match name.as_str() {
+                "control.tar.gz" => control = Some(read_control(&mut (&mut f).take(size))?),
+                "data.tar.gz" => {
+                    let wanted = |p: &Path| p.strip_prefix(".").unwrap_or(p) == Path::new("usr/bin/barley");
+                    program = Some(super::unpack_from(flate2::read::GzDecoder::new((&mut f).take(size)), wanted, &new));
+                }
+                _ => {}
+            }
+            f.seek(SeekFrom::Start(start + size + size % 2)).map_err(bad)?;
+        }
+        let result = (|| {
+            let fields = control.ok_or("The package has no control file.")?;
+            let field = |k: &str| fields.lines().find_map(|l| l.strip_prefix(k).and_then(|v| v.strip_prefix(':')).map(|v| v.trim().to_string())).unwrap_or_default();
+            if field("Package") != "barley" {
+                return Err(format!("The package is “{}”, not Barley.", field("Package")));
+            }
+            let want = package_version(version, build);
+            if field("Version") != want {
+                return Err(format!("The package says it is version {}, not {want}.", field("Version")));
+            }
+            program.unwrap_or_else(|| Err("The package has no program in it.".into()))?;
+            super::try_out(&new, &super::build_info(version, build))
+        })();
+        let _ = std::fs::remove_file(&new);
+        result
+    }
+
+    /// The package's version for a Barley version and build: `1.1-55`. The
+    /// build goes up with every package, so the system takes it as newer.
+    pub fn package_version(version: &str, build: u32) -> String {
+        format!("{version}-{build}")
+    }
+
+    fn read_control(r: &mut impl Read) -> Result<String, String> {
+        let bad = |e: std::io::Error| format!("The package's control file can't be read: {e}.");
+        let mut tar = tar::Archive::new(flate2::read::GzDecoder::new(r));
+        for entry in tar.entries().map_err(bad)? {
+            let entry = entry.map_err(bad)?;
+            let path = entry.path().map_err(bad)?.into_owned();
+            if path.file_name() == Some("control".as_ref()) && entry.size() < 64 * 1024 {
+                let mut s = String::new();
+                entry.take(64 * 1024).read_to_string(&mut s).map_err(bad)?;
+                return Ok(s);
+            }
+        }
+        Err("The package has no control file.".into())
+    }
+}
+
+#[cfg(not(feature = "self-update"))]
+mod deb {
+    pub fn check(_: &std::path::Path, _: &str, _: u32) -> Result<(), String> {
+        Err("This build of Barley doesn't update itself.".into())
+    }
 }
 
 #[cfg(test)]

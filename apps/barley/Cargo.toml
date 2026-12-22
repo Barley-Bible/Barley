@@ -95,6 +95,10 @@ rfd = { version = "0.17.1", default-features = false, features = ["xdg-portal"] 
 
 # the Wayland app id, so the desktop matches Barley's window to barley.desktop (and its icon);
 # the same winit as Blitz's
+[target.'cfg(target_os = "windows")'.dependencies]
+# text for Windows speech, passed to PowerShell (speech.rs)
+base64 = "0.22"
+
 [target.'cfg(target_os = "linux")'.dependencies]
 winit-wayland = "=0.31.0-beta.4"
 

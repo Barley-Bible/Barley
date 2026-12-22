@@ -46,10 +46,16 @@ pub fn font_context() -> FontContext {
 }
 
 /// Where the library lives when none is given: `$BARLEY_LIBRARY`, else
-/// `$XDG_DATA_HOME/barley/library`, else `~/.local/share/barley/library`.
+/// `$XDG_DATA_HOME/barley/library`, else `~/.local/share/barley/library`;
+/// on Windows `%LOCALAPPDATA%\Barley\library` (not the roaming profile:
+/// libraries are large).
 pub fn default_library_dir() -> PathBuf {
     if let Some(d) = std::env::var_os("BARLEY_LIBRARY") {
         return d.into();
+    }
+    #[cfg(target_os = "windows")]
+    if let Some(d) = std::env::var_os("LOCALAPPDATA") {
+        return PathBuf::from(d).join("Barley").join("library");
     }
     let base = std::env::var_os("XDG_DATA_HOME")
         .map(PathBuf::from)

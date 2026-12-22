@@ -3,15 +3,18 @@
 #
 #   tools/release-linux.sh [--out DIR] [--test-trust ROOT.pub]
 #
-#   --out DIR         where the tarball and its SHA-256 go (default: dist/)
+#   --out DIR         where the files and their SHA-256 go (default: dist/)
 #   --test-trust F    a TEST build: new installations also trust this root key
 #                     (a sheaf-root line, e.g. the throwaway test root's
-#                     root.pub); the tarball is named …-test.tar.gz
+#                     root.pub); the files are named …-test
 #
-# Needs the fontconfig development files to build (see CLAUDE.md). The
-# tarball holds the binary (fonts are inside it), a desktop entry and icon, the
-# licences, and install.sh, which installs for the current user only
-# (~/.local/bin, ~/.local/share/applications).
+# Makes two files. The tarball holds the binary (fonts are inside it), a
+# desktop entry and icon, the licences, and install.sh, which installs for the
+# current user only (~/.local/bin, ~/.local/share/applications). The Debian
+# package (.deb: Debian, Ubuntu, Pop!_OS, Mint, …) installs for everyone, and
+# its program is built with BARLEY_PACKAGE=deb, so that it updates through the
+# system's installer (update.rs). Needs the fontconfig development files to
+# build (see CLAUDE.md), and dpkg-deb and dpkg-shlibdeps for the package.
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")/.." && pwd)
@@ -35,6 +38,7 @@ else
 fi
 # only builds made here update themselves (apps/barley/src/update.rs)
 export BARLEY_RELEASE_BUILD=1
+unset BARLEY_PACKAGE
 
 app=$here/apps/barley
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' "$app/Cargo.toml" | head -1)
@@ -80,9 +84,65 @@ chmod 755 "$pkg/install.sh"
 if [ -n "$suffix" ]; then
     echo "TEST BUILD: new installations trust the throwaway test root key ($line). Not for release." > "$pkg/TEST-BUILD.txt"
 fi
+build=$(tr -d "[:space:]" < "$app/build-number")
 
 mkdir -p "$out"
 tar -C "$tmp" -czf "$out/$name.tar.gz" "$name"
-rm -r -- "$tmp"
 (cd "$out" && sha256sum "$name.tar.gz" > "$name.tar.gz.sha256")
 echo "wrote $out/$name.tar.gz ($(du -h "$out/$name.tar.gz" | cut -f1)); SHA-256 in $out/$name.tar.gz.sha256"
+
+# the Debian package: the program again, built to update through the system's
+# installer; Version is VERSION-BUILD (update.rs deb::package_version)
+(cd "$app" && BARLEY_PACKAGE=deb cargo build --release --bin barley)
+deb=$tmp/deb
+mkdir -p "$deb/DEBIAN" "$deb/usr/bin" "$deb/usr/share/applications" "$deb/usr/share/metainfo" \
+    "$deb/usr/share/icons/hicolor/256x256/apps" "$deb/usr/share/icons/hicolor/512x512/apps" "$deb/usr/share/doc/barley/licenses"
+install -m 755 "$app/target/release/barley" "$deb/usr/bin/barley"
+strip "$deb/usr/bin/barley"
+install -m 644 "$app/assets/logo/barley-256.png" "$deb/usr/share/icons/hicolor/256x256/apps/barley.png"
+install -m 644 "$app/assets/logo/barley-512.png" "$deb/usr/share/icons/hicolor/512x512/apps/barley.png"
+install -m 644 "$pkg/barley.desktop" "$deb/usr/share/applications/barley.desktop"
+install -m 644 "$pkg"/licenses/* "$deb/usr/share/doc/barley/licenses/"
+[ -n "$suffix" ] && install -m 644 "$pkg/TEST-BUILD.txt" "$deb/usr/share/doc/barley/"
+cat > "$deb/usr/share/doc/barley/copyright" <<COPY
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Barley
+Source: https://github.com/Barley-Bible/Barley
+
+Files: *
+Copyright: the Barley project
+License: MIT or Apache-2.0
+ The full texts, and the licences of the bundled fonts and libraries, are in
+ /usr/share/doc/barley/licenses/.
+COPY
+sed "s/@VERSION@/$version/; s/@DATE@/$(date -u +%Y-%m-%d)/" "$app/linux/io.github.barley_bible.barley.metainfo.xml" > "$deb/usr/share/metainfo/io.github.barley_bible.barley.metainfo.xml"
+chmod -R u=rwX,go=rX "$deb/usr"
+desktop-file-validate "$deb/usr/share/applications/barley.desktop"
+# the libraries the program needs, as Debian works them out
+shl=$tmp/shlibs
+mkdir -p "$shl/debian"
+printf 'Source: barley\n\nPackage: barley\nArchitecture: any\n' > "$shl/debian/control"
+depends=$(cd "$shl" && dpkg-shlibdeps -O -e "$deb/usr/bin/barley" 2>/dev/null | sed -n 's/^shlibs:Depends=//p')
+[ -n "$depends" ] || { echo "dpkg-shlibdeps found no dependencies" >&2; exit 1; }
+cat > "$deb/DEBIAN/control" <<CTRL
+Package: barley
+Version: $version-$build
+Architecture: amd64
+Maintainer: Barley project <362892963+barleybible@users.noreply.github.com>
+Installed-Size: $(du -sk "$deb/usr" | cut -f1)
+Depends: $depends
+Section: education
+Priority: optional
+Homepage: https://github.com/Barley-Bible/Barley
+Description: Bible study, offline and open
+ Barley is a free, open-source Bible study app. Read Bibles side by side,
+ including Hebrew and Greek, study words with lexicons and grammar, and read
+ commentaries, dictionaries and books, all offline. Notes, highlights,
+ bookmarks and reading plans sync directly between your own devices.
+ Resources come as signed Sheaf packs.
+CTRL
+debname=barley_$version-${build}_amd64$suffix.deb
+dpkg-deb --root-owner-group -Zgzip --build "$deb" "$out/$debname" >/dev/null
+rm -r -- "$tmp"
+(cd "$out" && sha256sum "$debname" > "$debname.sha256")
+echo "wrote $out/$debname ($(du -h "$out/$debname" | cut -f1)); SHA-256 in $out/$debname.sha256"

@@ -116,12 +116,26 @@ fn headless_doc(vdom: dioxus_native::prelude::VirtualDom, width: u32, height: u3
     doc
 }
 
+/// What each of Barley's windows needs on this platform: on Wayland its app
+/// id, so the desktop matches it to `barley.desktop` and its icon; on Windows
+/// its icon, from the `.exe`'s icon resource (`build.rs`), in the title bar
+/// and the taskbar.
+pub fn platform_window(attrs: dioxus_native::WindowAttributes) -> dioxus_native::WindowAttributes {
+    #[cfg(target_os = "linux")]
+    let attrs = attrs.with_platform_attributes(Box::new(winit_wayland::WindowAttributesWayland::default().with_name("barley", "barley")));
+    #[cfg(target_os = "windows")]
+    let attrs = {
+        use winit_win32::{WinIcon, WindowAttributesWindows};
+        let icon = |px: u32| WinIcon::from_resource(1, Some(dioxus_native::PhysicalSize::new(px, px))).ok().map(Into::into);
+        attrs.with_window_icon(icon(32)).with_platform_attributes(Box::new(WindowAttributesWindows::default().with_taskbar_icon(icon(256))))
+    };
+    attrs
+}
+
 /// Open the app window.
 pub fn launch(props: AppProps) {
     use dioxus_native::{Config, LogicalSize, WindowAttributes};
-    let window = WindowAttributes::default().with_title("Barley").with_surface_size(LogicalSize::new(1200.0, 820.0));
-    #[cfg(target_os = "linux")]
-    let window = window.with_platform_attributes(Box::new(winit_wayland::WindowAttributesWayland::default().with_name("barley", "barley")));
+    let window = platform_window(WindowAttributes::default().with_title("Barley").with_surface_size(LogicalSize::new(1200.0, 820.0)));
     // a background sync left running when the window last closed stops
     // first: one process syncs and writes the files at a time
     // crashes are recorded for Settings › Crash log

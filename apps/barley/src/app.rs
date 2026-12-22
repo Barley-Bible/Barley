@@ -1263,9 +1263,7 @@ impl Ui {
         let lib = self.lib();
         let title = p.shown.as_deref().and_then(|id| kind_of(&lib, id).and_then(|kd| book_entry(&lib, kd)).map(|e| e.title.clone())).unwrap_or_else(|| "Pane".into());
         let vdom = VirtualDom::new_with_props(PoppedPane, PoppedPaneProps { ui: main, pane: p.key });
-        let attrs = dioxus_native::WindowAttributes::default().with_title(format!("{title} · Barley")).with_surface_size(dioxus_native::LogicalSize::new(560.0, 820.0));
-        #[cfg(target_os = "linux")]
-        let attrs = attrs.with_platform_attributes(Box::new(winit_wayland::WindowAttributesWayland::default().with_name("barley", "barley")));
+        let attrs = crate::platform_window(dioxus_native::WindowAttributes::default().with_title(format!("{title} · Barley")).with_surface_size(dioxus_native::LogicalSize::new(560.0, 820.0)));
         if crate::open_window(vdom, attrs) {
             let mut work = self.work;
             if let Some(p) = work.write().get_mut(k) {

@@ -98,6 +98,8 @@ rfd = { version = "0.17.1", default-features = false, features = ["xdg-portal"] 
 [target.'cfg(target_os = "windows")'.dependencies]
 # text for Windows speech, passed to PowerShell (speech.rs)
 base64 = "0.22"
+# the window's icon, from the .exe's own icon resource (same version as winit)
+winit-win32 = "=0.31.0-beta.4"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 winit-wayland = "=0.31.0-beta.4"

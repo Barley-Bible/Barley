@@ -452,6 +452,7 @@ dependencies = [
  "tar",
  "url",
  "winit-wayland",
+ "winit-win32",
 ]
 
 [[package]]

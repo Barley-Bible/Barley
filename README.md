@@ -1,6 +1,6 @@
 # Barley
 
-> **Work in progress.** Barley is still being built and changes often. The builds on the Releases page are **test builds signed with test keys**: try them, but don't rely on them yet. On Android, a test build has to be uninstalled before the official release can be installed, which deletes its data, so back up your notes first (Settings). The first official release, signed with the project's own keys, is coming soon.
+> **Barley 1.0 is out**, the first official release, for Linux (x86_64) and Android (arm64): get it from the [latest release](https://github.com/Barley-Bible/Barley/releases/latest). It is signed with the project's own keys and can update itself when you ask (Settings › Updates). Barley is still young and changes often. The pre-releases marked "test" are for trying new things before a release. On Android, moving from a test build to the official app means uninstalling the test build, which deletes its data: back up first (Settings › Backup and restore › Make a backup…), then restore in the official app.
 
 **Barley** is a free, open-source Bible study app for Linux and Android (more platforms later). It works fully offline and is built in Rust.
 
@@ -14,14 +14,14 @@
 More screenshots and details are in [`apps/barley/README.md`](apps/barley/README.md).
 
 ## Status
-Test builds run on Linux (x86_64) and Android (arm64). Working now:
+Barley runs on Linux (x86_64) and Android (arm64). Working now:
 
 - parallel Bibles, interlinear, word study with lexicons, commentaries, dictionaries, books and search;
 - notes, notebooks, highlights, bookmarks and reading plans, with encrypted sync directly between your devices;
 - installing resources from signed packs and online repositories;
 - an optional study assistant that answers from your own library and cites it, with a model on your computer or on a server you choose. Models make mistakes: check answers against the sources.
 
-Before the first official release: the project's signing keys, and the resource library signed again with them. See [`PLAN.md`](PLAN.md) for the vision, the decisions log and the roadmap.
+See [`PLAN.md`](PLAN.md) for the vision, the decisions log and the roadmap.
 
 ## Layout
 

@@ -74,6 +74,8 @@ bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
 app=$here/apps/barley
 build=$(tr -d "[:space:]" < "$app/build-number")
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' "$app/Cargo.toml" | head -1)
+# shown as 1.0, 1.1, … (update::version): Cargo's 1.1.0 is Barley 1.1
+[[ $version =~ ^[0-9]+\.[0-9]+\.0$ ]] && version=${version%.0}
 abi=$([ "$target" = aarch64 ] && echo arm64 || echo x86_64)
 
 if [ -z "${BARLEY_KEYSTORE_PASS:-}" ]; then
@@ -95,6 +97,8 @@ gradle_dir=$app/target/dx/barley/release/android/app
 gradle=$gradle_dir/app/build.gradle.kts
 sed -i -E "s/^( *versionCode = )[0-9]+$/\\1$build/" "$gradle"
 grep -q "versionCode = $build$" "$gradle" || { echo "couldn't set versionCode in $gradle" >&2; exit 1; }
+sed -i -E "s/^( *versionName = )\"[^\"]*\"$/\1\"$version\"/" "$gradle"
+grep -q "versionName = \"$version\"$" "$gradle" || { echo "couldn't set versionName in $gradle" >&2; exit 1; }
 if [ -z "$self_update" ]; then
     m=$gradle_dir/app/src/main/AndroidManifest.xml
     sed -i '/<!-- self-update: begin/,/<!-- self-update: end/d' "$m"

@@ -25,7 +25,7 @@ pub fn install(library_dir: &Path) {
     std::panic::set_hook(Box::new(move |info| {
         let backtrace = std::backtrace::Backtrace::force_capture();
         let thread = std::thread::current().name().unwrap_or("unnamed").to_string();
-        let entry = format!("== {} · Barley {} · thread {thread}\n{info}\n{backtrace}\n\n", now_utc(), env!("CARGO_PKG_VERSION"));
+        let entry = format!("== {} · Barley {} · thread {thread}\n{info}\n{backtrace}\n\n", now_utc(), crate::update::version());
         let _ = append(&file, &entry);
         previous(info);
         // Android keeps the process after the app's thread unwinds and starts

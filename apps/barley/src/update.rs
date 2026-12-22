@@ -27,7 +27,19 @@ use barley_release::{Download, PublicKey, TrustStore, Verified};
 /// Whether this build can update itself. Left out (`self-update` off) where
 /// something else does it: F-Droid, a Linux distribution's packages.
 pub const SUPPORTED: bool = cfg!(all(feature = "self-update", any(target_os = "linux", target_os = "android")));
-pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+/// Barley's version as people see it: 1.0, 1.1, … (a new major version is
+/// 2.0). Cargo needs three parts, so `1.1.0` in `Cargo.toml` is shown as
+/// `1.1`. The release file, the download names and `--build-info` use this.
+pub fn version() -> &'static str {
+    shown_version(env!("CARGO_PKG_VERSION"))
+}
+
+fn shown_version(v: &str) -> &str {
+    match v.strip_suffix(".0") {
+        Some(short) if short.matches('.').count() == 1 => short,
+        _ => v,
+    }
+}
 /// Asks a program which build it is; it answers with [`build_info`].
 pub const BUILD_INFO: &str = "--build-info";
 /// Set for a program started again after an update was undone: the version.
@@ -689,5 +701,15 @@ mod tests {
         assert!(is_the_app("org.example.other 52", 52).unwrap_err().contains("not Barley"));
         assert!(is_the_app("", 52).unwrap_err().contains("can't read"));
         assert!(is_the_app(&format!("{app}.evil 52"), 52).is_err());
+    }
+
+    #[test]
+    fn versions_are_shown_as_one_point_one() {
+        assert_eq!(shown_version("1.0.0"), "1.0");
+        assert_eq!(shown_version("1.10.0"), "1.10");
+        assert_eq!(shown_version("2.0.0"), "2.0");
+        assert_eq!(shown_version("1.0.1"), "1.0.1");
+        assert_eq!(shown_version("0.1.0"), "0.1");
+        assert_eq!(version(), shown_version(env!("CARGO_PKG_VERSION")));
     }
 }

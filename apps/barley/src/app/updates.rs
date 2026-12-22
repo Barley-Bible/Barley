@@ -164,7 +164,7 @@ pub(super) fn updates_settings(ui: Ui) -> Element {
     let build = config.as_ref().map_or_else(update::build, |c| c.build);
     rsx! {
         h3 { id: "updates", "Updates" }
-        p { class: "plan-meta", id: "update-version", "This is Barley {update::VERSION} (build {build})." }
+        p { class: "plan-meta", id: "update-version", "This is Barley {update::version()} (build {build})." }
         if config.is_none() {
             p { class: "plan-meta", id: "update-none", "This copy doesn't look for updates by itself: get new versions where you got this one." }
         } else {

@@ -33,7 +33,7 @@ fn main() {
             "--sync-background" => background = true,
             // asked of a new version before it takes this one's place
             barley::update::BUILD_INFO => {
-                println!("{}", barley::update::build_info(barley::update::VERSION, barley::update::build()));
+                println!("{}", barley::update::build_info(barley::update::version(), barley::update::build()));
                 return;
             }
             "-h" | "--help" => {

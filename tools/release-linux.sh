@@ -38,6 +38,8 @@ export BARLEY_RELEASE_BUILD=1
 
 app=$here/apps/barley
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' "$app/Cargo.toml" | head -1)
+# shown as 1.0, 1.1, … (update::version): Cargo's 1.1.0 is Barley 1.1
+[[ $version =~ ^[0-9]+\.[0-9]+\.0$ ]] && version=${version%.0}
 (cd "$app" && cargo build --release --bin barley)
 
 name=Barley-$version-linux-x86_64$suffix

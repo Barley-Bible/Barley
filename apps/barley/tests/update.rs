@@ -329,7 +329,7 @@ fn an_update_is_found_checked_and_put_in_place() {
 fn a_new_version_that_does_not_start_is_undone() {
     let barley = env!("CARGO_BIN_EXE_barley");
     let out = std::process::Command::new(barley).arg(update::BUILD_INFO).output().unwrap();
-    assert_eq!(String::from_utf8(out.stdout).unwrap().trim(), update::build_info(update::VERSION, update::build()));
+    assert_eq!(String::from_utf8(out.stdout).unwrap().trim(), update::build_info(update::version(), update::build()));
 
     let d = std::env::temp_dir().join(format!("barley-undo-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);

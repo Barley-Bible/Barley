@@ -110,6 +110,9 @@ installer (COSMIC Store on Pop!_OS, GNOME Software, …), which asks for your pa
 On Windows, Barley checks the setup program against the signed file, starts it, and closes so that its files can be
 replaced; the setup offers to start Barley again at the end.
 
+**Offer beta versions too** (off at first) also looks at the newest beta: the next version, published before everyone
+gets it. It is signed the same way; once it is released to everyone, it is the same files.
+
 **Update from a file…** is for a device without internet: choose `barley.release` and the download that came with
 it, from a USB stick or someone else's copy (on Android press and hold the first to choose two; on Linux one is
 enough if they are side by side). They go through the same checks, and nothing is fetched.

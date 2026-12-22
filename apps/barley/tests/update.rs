@@ -73,6 +73,10 @@ struct Fx {
 impl Fx {
     /// Offer build `build`, holding `program`, signed with `key`.
     fn offer(&self, version: &str, build: u32, program: &str, key: &SecretKey, cert: &Certificate) {
+        self.offer_at("up", version, build, program, key, cert);
+    }
+    /// The same at `/{at}/`: `up` for everyone, `beta` for betas.
+    fn offer_at(&self, at: &str, version: &str, build: u32, program: &str, key: &SecretKey, cert: &Certificate) {
         let file = self.d.join("Barley-x.tar.gz");
         std::fs::write(&file, archive(program)).unwrap();
         let r = Release {
@@ -87,8 +91,8 @@ impl Fx {
             certificates: vec![],
         };
         let mut f = self.files.lock().unwrap();
-        f.insert("/up/barley.release".into(), sign(&r, key, cert).unwrap());
-        f.insert("/up/Barley-x.tar.gz".into(), std::fs::read(&file).unwrap());
+        f.insert(format!("/{at}/barley.release"), sign(&r, key, cert).unwrap());
+        f.insert(format!("/{at}/Barley-x.tar.gz"), std::fs::read(&file).unwrap());
     }
     fn program(&self) -> PathBuf {
         self.d.join("bin/barley")
@@ -157,7 +161,7 @@ fn an_update_is_found_checked_and_put_in_place() {
     assert!(h.text_content("#update-version").contains(&format!("build {}", update::build())));
     drop(h);
 
-    update::configure_for_tests(Config { url: format!("http://127.0.0.1:{port}/up/barley.release"), roots: vec![fx.root.public()], program: fx.program(), build: 50 });
+    update::configure_for_tests(Config { url: format!("http://127.0.0.1:{port}/up/barley.release"), beta_url: Some(format!("http://127.0.0.1:{port}/beta/barley.release")), roots: vec![fx.root.public()], program: fx.program(), build: 50 });
     let mut h = open(&lib);
     settings(&mut h);
     // nothing is contacted until asked
@@ -174,6 +178,55 @@ fn an_update_is_found_checked_and_put_in_place() {
         settle(&mut h, "#update-newest");
         assert!(h.query("#update-install").is_none());
     }
+    // betas only for those who asked for them
+    fx.offer_at("beta", "0.3", 52, &script("barley 0.3 build 52"), &fx.key, &fx.cert);
+    h.click("#update-check");
+    settle(&mut h, "#update-newest");
+    assert!(!fx.asked.lock().unwrap().iter().any(|p| p.starts_with("/beta/")), "not asked for betas: not looked at");
+    h.click("#update-beta");
+    h.pump();
+    assert!(update::Prefs::load(&store).beta && h.query("#update-beta.on").is_some());
+    h.click("#update-check");
+    settle(&mut h, "#update-available");
+    assert!(h.text_content("#update-available").contains("Barley 0.3 beta is available"), "{}", h.text_content("#update-available"));
+    // released to everyone, unchanged: the same build, no longer a beta
+    fx.offer("0.3", 52, &script("barley 0.3 build 52"), &fx.key, &fx.cert);
+    h.click("#update-later");
+    settle(&mut h, "#update-check");
+    h.click("#update-check");
+    settle(&mut h, "#update-available");
+    let said = h.text_content("#update-available");
+    assert!(said.contains("Barley 0.3 is available") && !said.contains("beta"), "{said}");
+    // the beta address not there: the other still answers
+    {
+        let mut f = fx.files.lock().unwrap();
+        f.remove("/beta/barley.release");
+    }
+    h.click("#update-later");
+    settle(&mut h, "#update-check");
+    h.click("#update-check");
+    settle(&mut h, "#update-available");
+    // but a beta file that is there and wrong is said, not passed over
+    let stranger = SecretKey::generate("Stranger").unwrap();
+    let stranger_cert = Certificate::issue(&stranger, &stranger.public(), &["release"]).unwrap();
+    fx.offer_at("beta", "0.4", 53, &script("x"), &stranger, &stranger_cert);
+    h.click("#update-later");
+    settle(&mut h, "#update-check");
+    h.click("#update-check");
+    settle(&mut h, "#update-error");
+    assert!(h.text_content("#update-error").contains("isn't signed by the Barley project"), "{}", h.text_content("#update-error"));
+    // back to how it was
+    h.click("#update-beta");
+    h.pump();
+    assert!(!update::Prefs::load(&store).beta);
+    {
+        let mut f = fx.files.lock().unwrap();
+        f.retain(|k, _| !k.starts_with("/beta/"));
+    }
+    fx.offer("0.1.0", 50, &script("x"), &fx.key, &fx.cert);
+    h.click("#update-check");
+    settle(&mut h, "#update-newest");
+
     // signed by someone else, even one whose key and root the user trusts
     let other = SecretKey::generate("Someone's library").unwrap();
     std::fs::write(store.trust_path(), format!("{}\n{}\n{}\n", fx.root.public().to_root_line(), other.public().to_root_line(), other.public().to_line())).unwrap();

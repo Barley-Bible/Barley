@@ -806,6 +806,17 @@ impl Store {
 
     /// Apply every trust update found in these folders (and the inbox and
     /// downloaded repositories). Errors are reported, not hidden.
+    /// A trust update published with a repository (its own copy here, or a
+    /// copy on a USB stick) that no root this device trusts has signed: it
+    /// is for devices that trust other roots (a project's old test root, say)
+    /// and changes nothing here, so it isn't reported. One the user brought
+    /// by itself still is.
+    fn not_for_this_device(&self, file: &Path) -> bool {
+        let in_repository = file.parent().is_some_and(|d| d.join(INDEX_FILE).is_file());
+        let trust = TrustStore::parse(&std::fs::read_to_string(self.trust_path()).unwrap_or_default());
+        in_repository && trust.is_ok_and(|t| matches!(sheaf_pack::trust_update::read(file, &t), Err(sheaf_pack::Error::Untrusted(_))))
+    }
+
     pub fn apply_trust_updates_in(&self, dirs: &[PathBuf]) -> Vec<std::result::Result<String, String>> {
         let mut out = Vec::new();
         let mut files: Vec<PathBuf> = dirs.iter().map(|d| if d.is_dir() { d.join(sheaf_pack::trust_update::FILE_NAME) } else { d.clone() }).collect();
@@ -819,6 +830,7 @@ impl Store {
             match self.apply_trust_update(&f) {
                 Ok(Some(msg)) => out.push(Ok(msg)),
                 Ok(None) => {}
+                Err(_) if self.not_for_this_device(&f) => {}
                 Err(e) => out.push(Err(format!("{}: {e}", f.display()))),
             }
         }

@@ -284,6 +284,23 @@ fn trust_updates_found_nearby_are_applied_once_and_take_effect() {
     trust_update::build(&u3, &[&fx.publisher], &bad.join(trust_update::FILE_NAME)).unwrap();
     let r = fx.store.apply_trust_updates_in(std::slice::from_ref(&bad));
     assert!(r.len() == 1 && r[0].is_err());
+
+    // published with a repository, signed by a root this device doesn't
+    // trust (another project's, or an old test root): not for this device,
+    // so nothing is applied and nothing said
+    let other_root = SecretKey::generate("Old Test Root").unwrap();
+    let u4 = TrustUpdate { update_format: 1, sequence: 10, note: "for the old test builds".into(), lines: vec![fx.publisher.public().to_line()] };
+    let _ = std::fs::remove_file(site.join(trust_update::FILE_NAME));
+    trust_update::build(&u4, &[&other_root], &site.join(trust_update::FILE_NAME)).unwrap();
+    let before = std::fs::read_to_string(fx.store.trust_path()).unwrap();
+    assert!(fx.store.apply_trust_updates_in(std::slice::from_ref(&site)).is_empty());
+    assert_eq!(std::fs::read_to_string(fx.store.trust_path()).unwrap(), before);
+    // the same file brought by itself is still reported
+    let alone = fx.d.join("alone");
+    std::fs::create_dir_all(&alone).unwrap();
+    std::fs::copy(site.join(trust_update::FILE_NAME), alone.join(trust_update::FILE_NAME)).unwrap();
+    let r = fx.store.apply_trust_updates_in(std::slice::from_ref(&alone));
+    assert!(r.len() == 1 && r[0].as_ref().unwrap_err().contains("not signed by any trusted key"), "{r:?}");
 }
 
 #[test]

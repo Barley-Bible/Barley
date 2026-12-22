@@ -9976,7 +9976,7 @@ fn menu_view(ui: Ui, view: View, can_listen: bool) -> Element {
             button { class: item(View::Sync), id: "menu-sync", onclick: move |_| ui.menu_go(View::Sync), "Sync between devices" }
             button { class: item(View::Settings), id: "menu-settings", onclick: move |_| ui.menu_go(View::Settings), "Settings" }
             if let Some(f) = updates::offered(ui) {
-                div { class: "drawer-note", id: "menu-update", "Barley {f.release.release.version} is available: see it there" }
+                div { class: "drawer-note", id: "menu-update", "Barley {f.release.release.version}{updates::beta_label(&f)} is available: see it there" }
             }
         }
     }

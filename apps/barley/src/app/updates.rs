@@ -51,6 +51,17 @@ fn close(ui: Ui, again: bool) {
     }
 }
 
+/// " beta" for a version not yet released to everyone.
+pub(super) fn beta_label(f: &Found) -> &'static str {
+    if f.beta { " beta" } else { "" }
+}
+
+fn set_beta(ui: Ui, on: bool) {
+    let mut sm = ui.update_msg;
+    sm.set(Prefs::change(&ui.store(), |p| p.beta = on).err());
+    redraw(ui);
+}
+
 fn set_auto(ui: Ui, on: bool) {
     let mut sm = ui.update_msg;
     sm.set(Prefs::change(&ui.store(), |p| p.auto = on).err());
@@ -83,7 +94,7 @@ pub(super) fn bar(ui: Ui) -> Element {
     let Some(f) = (if on() { offered(ui) } else { None }) else { return rsx! {} };
     rsx! {
         div { class: "pickbar", id: "update-bar",
-            span { class: "pick-label", "Barley {f.release.release.version} is available" }
+            span { class: "pick-label", "Barley {f.release.release.version}{beta_label(&f)} is available" }
             button {
                 id: "update-see",
                 class: "primary",
@@ -174,7 +185,7 @@ pub(super) fn updates_settings(ui: Ui) -> Element {
     let state = update::state();
     let store = ui.store();
     let prefs = Prefs::load(&store);
-    let auto = prefs.auto;
+    let (auto, beta) = (prefs.auto, prefs.beta);
     let hold = if cfg!(target_os = "android") { " (press and hold the first to choose two)" } else { "" };
     let mb = |b: u64| format!("{:.0} MB", (b as f64 / 1e6).max(1.0));
     let build = config.as_ref().map_or_else(update::build, |c| c.build);
@@ -205,7 +216,7 @@ pub(super) fn updates_settings(ui: Ui) -> Element {
                     let f_file = f.file.is_some();
                     rsx! {
                         div { class: "note", id: "update-available",
-                            div { b { "Barley {r.version} is available" } span { class: "muted small", " · build {r.build}, {r.published}{size}" } }
+                            div { b { "Barley {r.version}{beta_label(&f)} is available" } span { class: "muted small", " · build {r.build}, {r.published}{size}" } }
                             for line in r.notes.lines().filter(|l| !l.trim().is_empty()) {
                                 div { class: "small", "{line}" }
                             }
@@ -259,6 +270,19 @@ pub(super) fn updates_settings(ui: Ui) -> Element {
                     if auto { "✓" } else { "" }
                 }
                 div { id: "update-auto-label", class: "update-auto-label", onclick: move |_| set_auto(ui, !auto), "Check for updates automatically and tell me" }
+            }
+            if config.as_ref().is_some_and(|c| c.beta_url.is_some()) {
+                div { class: "group update-auto",
+                    button {
+                        id: "update-beta",
+                        class: if beta { "tick on" } else { "tick" },
+                        title: if beta { "On; tap to turn off" } else { "Off; tap to turn on" },
+                        onclick: move |_| set_beta(ui, !beta),
+                        if beta { "✓" } else { "" }
+                    }
+                    div { id: "update-beta-label", class: "update-auto-label", onclick: move |_| set_beta(ui, !beta), "Offer beta versions too" }
+                }
+                p { class: "plan-meta", "A beta is the next version before everyone gets it, to try it and tell us what goes wrong. It is signed by the Barley project like any other." }
             }
             p { class: "plan-meta", "Automatically means once a day while Barley is open. Checking shows GitHub this device's internet address, unless Tor is on in the Library. Nothing is installed until you say so, and only if the Barley project signed it." }
             p { class: "plan-meta", "Without internet: get barley.release and the download for this device from someone who has them, or on a USB stick, and choose both with “Update from a file”{hold}. They are checked the same way." }

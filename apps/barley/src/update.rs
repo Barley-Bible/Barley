@@ -85,6 +85,11 @@ const WENT_BACK: &str = "BARLEY_WENT_BACK";
 
 /// The newest ordinary release (GitHub leaves out pre-releases here).
 const LATEST: &str = "https://github.com/Barley-Bible/Barley/releases/latest/download/barley.release";
+/// Betas: the newest beta's release file, replaced with each one (the
+/// pre-release `beta-updates`). A beta is an ordinary build published as a
+/// pre-release; when it is good, the pre-release becomes the latest release,
+/// unchanged, and [`LATEST`] has it.
+const BETA: &str = "https://github.com/Barley-Bible/Barley/releases/download/beta-updates/barley.release";
 /// Test builds follow test builds, signed under the throwaway test root.
 const LATEST_TEST: &str = "https://github.com/Barley-Bible/Barley/releases/download/test-updates/barley.release";
 /// Another address for a test build, to try an update locally. An address is
@@ -121,6 +126,8 @@ pub fn build_info(version: &str, build: u32) -> String {
 pub struct Config {
     /// Where the signed release file is.
     pub url: String,
+    /// Where the newest beta's is, for those who asked for betas.
+    pub beta_url: Option<String>,
     /// The roots Barley was shipped with; never the user's own list.
     pub roots: Vec<PublicKey>,
     pub program: PathBuf,
@@ -146,8 +153,8 @@ pub fn config() -> Option<Config> {
     if !SUPPORTED || !RELEASE_BUILD || roots.is_empty() {
         return None;
     }
-    let url = if defaults::test_build() { TEST_ADDRESS.unwrap_or(LATEST_TEST) } else { LATEST };
-    Some(Config { url: url.into(), roots, program: program()?, build: build() })
+    let (url, beta) = if defaults::test_build() { (TEST_ADDRESS.unwrap_or(LATEST_TEST), None) } else { (LATEST, Some(BETA)) };
+    Some(Config { url: url.into(), beta_url: beta.map(String::from), roots, program: program()?, build: build() })
 }
 
 fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
@@ -178,6 +185,8 @@ pub struct Found {
     /// The download itself, if the user chose files (a USB stick, a copy
     /// from someone else). Then nothing is fetched.
     pub file: Option<PathBuf>,
+    /// Found among the betas, and not (yet) released to everyone.
+    pub beta: bool,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -322,7 +331,7 @@ fn open_files(store: &Store, c: &Config, files: &[PathBuf]) -> Result<Found, Str
     let file = near.into_iter().find(|f| d.check(f).is_ok()).ok_or_else(|| {
         format!("The file that came with it isn't {} as the Barley project signed it: it is another version, incomplete or altered. Nothing was changed.", d.name)
     })?;
-    Ok(Found { release: release.clone(), url: String::new(), file: Some(file) })
+    Ok(Found { release: release.clone(), url: String::new(), file: Some(file), beta: false })
 }
 
 fn no_download(version: &str) -> String {
@@ -339,12 +348,40 @@ fn clear_picked(store: &Store) {
 }
 
 fn look(store: &Store, c: &Config) -> Result<Option<Found>, String> {
-    let bytes = crate::net::fetcher(store)?.fetch_bytes(&c.url, barley_release::MAX_FILE as u64).map_err(|e| match e {
-        sheaf_fetch::Error::Status { status: 404, .. } => "No update has been published yet.".to_string(),
-        e => format!("Couldn't look for updates: {e}"),
-    })?;
-    let release = barley_release::read(&bytes, &shipped(store, c)?).map_err(|e| format!("Not used: {e}."))?;
-    Ok(release.is_newer_than(c.build).then(|| Found { release, url: c.url.clone(), file: None }))
+    let trust = shipped(store, c)?;
+    let beta = c.beta_url.as_ref().filter(|_| Prefs::load(store).beta);
+    let mut found: Vec<(Verified, &String, bool)> = Vec::new();
+    let mut unreached = None;
+    for (url, is_beta) in std::iter::once((&c.url, false)).chain(beta.map(|u| (u, true))) {
+        match fetch_release(store, url, &trust) {
+            Ok(Some(r)) => found.push((r, url, is_beta)),
+            Ok(None) => {}
+            // offline, or one address not there: the other may answer
+            Err(Look::Unreached(e)) => unreached = unreached.or(Some(e)),
+            // a file that is there but not right is always said
+            Err(Look::Refused(e)) => return Err(e),
+        }
+    }
+    // the newest; the same build both as a beta and released is released
+    let Some((release, url, beta)) = found.into_iter().max_by_key(|(r, _, b)| (r.release.build, !b)) else {
+        return Err(unreached.unwrap_or_else(|| "No update has been published yet.".into()));
+    };
+    Ok(release.is_newer_than(c.build).then(|| Found { release, url: url.clone(), file: None, beta }))
+}
+
+enum Look {
+    Unreached(String),
+    Refused(String),
+}
+
+/// One release file: `None` if nothing is published there.
+fn fetch_release(store: &Store, url: &str, trust: &TrustStore) -> Result<Option<Verified>, Look> {
+    let bytes = match crate::net::fetcher(store).map_err(Look::Unreached)?.fetch_bytes(url, barley_release::MAX_FILE as u64) {
+        Ok(b) => b,
+        Err(sheaf_fetch::Error::Status { status: 404, .. }) => return Ok(None),
+        Err(e) => return Err(Look::Unreached(format!("Couldn't look for updates: {e}"))),
+    };
+    barley_release::read(&bytes, trust).map(Some).map_err(|e| Look::Refused(format!("Not used: {e}.")))
 }
 
 /// Barley's own roots, less what this device knows to be revoked.
@@ -734,6 +771,8 @@ pub struct Prefs {
     pub checked: u64,
     /// A build the user said "Not now" to: not mentioned again by itself.
     pub later: u32,
+    /// Offer betas too: new versions to try before everyone has them.
+    pub beta: bool,
 }
 
 fn now() -> u64 {
@@ -743,7 +782,12 @@ fn now() -> u64 {
 impl Prefs {
     pub fn load(store: &Store) -> Prefs {
         let v: serde_json::Value = std::fs::read(store.data_dir.join("update.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
-        Prefs { auto: v["auto"].as_bool().unwrap_or(false), checked: v["checked"].as_u64().unwrap_or(0), later: v["later"].as_u64().and_then(|n| n.try_into().ok()).unwrap_or(0) }
+        Prefs {
+            auto: v["auto"].as_bool().unwrap_or(false),
+            checked: v["checked"].as_u64().unwrap_or(0),
+            later: v["later"].as_u64().and_then(|n| n.try_into().ok()).unwrap_or(0),
+            beta: v["beta"].as_bool().unwrap_or(false),
+        }
     }
 
     /// Change what is saved, one change at a time.
@@ -756,7 +800,7 @@ impl Prefs {
     }
 
     pub fn save(&self, store: &Store) -> Result<(), String> {
-        let v = serde_json::json!({ "auto": self.auto, "checked": self.checked, "later": self.later });
+        let v = serde_json::json!({ "auto": self.auto, "checked": self.checked, "later": self.later, "beta": self.beta });
         let (path, tmp) = (store.data_dir.join("update.json"), store.data_dir.join("update.json.tmp"));
         std::fs::write(&tmp, v.to_string()).and_then(|()| std::fs::rename(&tmp, &path)).map_err(|e| format!("{}: {e}", path.display()))
     }

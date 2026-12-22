@@ -285,7 +285,7 @@ fn settle(h: &mut Harness<DioxusDocument>, until: impl Fn(&Harness<DioxusDocumen
         }
         std::thread::sleep(std::time::Duration::from_millis(20));
     }
-    panic!("timed out");
+    panic!("timed out{}", h.query("#player").map(|_| format!(": player says {:?}", h.text_content("#player"))).unwrap_or_default());
 }
 
 /// Pump until `until` holds, for up to `limit`.
@@ -1065,6 +1065,106 @@ fn listen_reads_the_chapter_in_a_translation() {
     h.click("#listen-from");
     h.pump();
     assert_eq!(barley::speech::headless_spoken().iter().map(|(id, _)| id.as_str()).collect::<Vec<_>>(), ["Gen.1.2"]);
+    let ids = || barley::speech::headless_spoken().into_iter().map(|(id, _)| id).collect::<Vec<_>>();
+    let session = barley::speech::headless_session;
+    settle(&mut h, |h| h.text_content("#player").contains("Reading Genesis 1:2"));
+    assert!(session().starts_with("playing\tGenesis 1:2\t"), "the notification and lock screen say what is read: {}", session());
+
+    // pause, and play on from the verse being read
+    h.click("#listen-pause");
+    h.pump();
+    assert!(h.text_content("#player").contains("Paused at Genesis 1:2"), "{}", h.text_content("#player"));
+    assert!(ids().is_empty(), "nothing is spoken while paused");
+    assert!(session().starts_with("paused\tGenesis 1:2"), "{}", session());
+    h.click("#listen-faster");
+    h.pump();
+    assert!(ids().is_empty(), "a new speed waits for Play");
+    h.click("#listen-play");
+    h.pump();
+    assert_eq!(ids(), ["Gen.1.2"]);
+    assert!(session().starts_with("playing\t"), "{}", session());
+
+    // a headset's or the notification's buttons do the same
+    use barley::speech::{Command, headless_finish, headless_press};
+    headless_press(Command::Toggle);
+    settle(&mut h, |h| h.text_content("#player").contains("Paused at"));
+    headless_press(Command::Play);
+    settle(&mut h, |h| h.text_content("#player").contains("Reading Genesis 1:2"));
+    // Previous goes back to the chapter's start (a verse in), Stop stops
+    headless_press(Command::Previous);
+    settle(&mut h, |_| ids().first().is_some_and(|id| id == "title:Gen.1"));
+    headless_press(Command::Stop);
+    settle(&mut h, |h| h.query("#player").is_none());
+    assert_eq!(session(), "stopped");
+
+    // several picked verses are read as a passage, which ends there…
+    verse_rows(&mut h);
+    h.click("#vn1");
+    h.click("#vn2");
+    h.click("#listen-from");
+    h.pump();
+    assert_eq!(ids(), ["Gen.1.1", "Gen.1.2"]);
+    assert!(h.text_content("#player").contains("(verses 1–2)"), "{}", h.text_content("#player"));
+    headless_finish();
+    settle(&mut h, |h| h.query("#player").is_none());
+    assert_eq!(h.text_content("#title"), "Genesis 1", "a passage doesn't go on to the next chapter");
+    // …or, with Repeat, starts again
+    h.click("#vn1");
+    h.click("#vn2");
+    h.click("#listen-from");
+    h.click("#listen-repeat");
+    h.pump();
+    assert!(h.query("#listen-repeat.on").is_some());
+    headless_finish();
+    settle(&mut h, |h| barley::speech::headless_spoken().len() == 2 && !matches!(barley::speech::state(), barley::speech::State::Done(_)) && h.query("#player").is_some());
+    assert_eq!(ids(), ["Gen.1.1", "Gen.1.2"], "read again");
+    h.click("#listen-stop");
+    h.pump();
+
+    // at a chapter's end the next one follows; Next and Previous step chapters
+    h.click("#menu-btn");
+    h.click("#menu-listen");
+    h.pump();
+    headless_finish();
+    settle(&mut h, |h| h.text_content("#title") == "Malachi 3");
+    assert_eq!(ids(), ["title:Mal.3", "Mal.3.18"]);
+    headless_press(Command::Next);
+    settle(&mut h, |h| h.text_content("#title") == "Malachi 4");
+    headless_press(Command::Previous);
+    settle(&mut h, |h| h.text_content("#title") == "Malachi 3");
+    assert!(session().starts_with("playing\tMalachi 3"), "{}", session());
+    h.click("#listen-stop");
+    h.pump();
+}
+
+#[test]
+fn fullscreen_font_and_margins() {
+    let (_data, lib) = data_dir("fullscreen");
+    let mut h = app(&lib, Start { place: Some("Gen 1".into()), ..Default::default() });
+    h.click("#menu-btn");
+    h.click("#menu-fullscreen");
+    h.pump();
+    assert!(h.query("#menu-btn").is_none() && h.query("#tabs").is_none(), "no header or tabs");
+    assert!(h.text_content(".main").contains("In the beginning"), "the reading stays");
+    // Back (Escape) shows them again, as does the button
+    escape(&mut h);
+    h.pump();
+    assert!(h.query("#menu-btn").is_some() && h.query("#tabs").is_some() && h.query("#fullscreen-exit").is_none());
+    h.click("#menu-btn");
+    h.click("#menu-fullscreen");
+    h.click("#fullscreen-exit");
+    h.pump();
+    assert!(h.query("#menu-btn").is_some());
+
+    // the font and margins are kept
+    screen(&mut h, "settings");
+    assert!(h.query("#font-gentium.on").is_some() && h.query("#margins-12.on").is_some(), "Gentium and normal margins at first");
+    h.click("#font-sans");
+    h.click("#margins-28");
+    h.pump();
+    assert!(h.query("#font-sans.on").is_some() && h.query("#margins-28.on").is_some());
+    let st = barley_core::Settings::load(&barley_core::Store::for_library(&lib).settings_path()).unwrap();
+    assert_eq!((st.font, st.margins), (barley_core::Font::Sans, 28));
 }
 
 #[test]

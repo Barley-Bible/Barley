@@ -47,6 +47,7 @@ button.nav { font-size: 20px; padding: 0 12px; }
 }
 
 .body { display: flex; flex: 1; min-height: 0; }
+.fs-exit { position: absolute; top: 6px; right: 10px; z-index: 20; font-family: sans-serif, "Ezra SIL", "Gentium"; font-size: 12px; padding: 4px 10px; color: #8a7f6a; background: #fbf8f1; border: 1px solid #d9ccae; border-radius: 12px; opacity: 0.85; }
 .reading-area { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .reading-area.two { flex-grow: 2; }
 .reading-row { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; }
@@ -678,11 +679,38 @@ fn css_at(text_size: u32, dark: bool, scale: f64) -> String {
     out
 }
 
-/// What the reading settings add: red letters and the line spacing of
-/// Bible text (a percentage of the font size).
-pub fn reading_css(red_letters: bool, line_spacing: u32, dark: bool) -> String {
-    let lh = line_spacing as f64 / 100.0;
-    let mut out = format!(" .cell {{ line-height: {lh:.2}; }} .cell.heb {{ line-height: {:.2}; }}", lh + 0.2);
+/// The whole stylesheet for these settings: [`css`] in the chosen font,
+/// then [`reading_css`].
+pub fn page_css(st: &barley_core::Settings, dark: bool) -> String {
+    with_font(&css(st.text_size, dark), st.font) + &reading_css(st, dark)
+}
+
+/// The font stack for text read in this typeface.
+fn font_stack(font: barley_core::Font) -> &'static str {
+    match font {
+        barley_core::Font::Gentium => r#""Gentium", serif"#,
+        // Gentium after the system's face, for letters it lacks
+        barley_core::Font::Serif => r#"serif, "Gentium""#,
+        barley_core::Font::Sans => r#"sans-serif, "Gentium""#,
+    }
+}
+
+/// Text read (set in Gentium in [`CSS`]) in another typeface. Greek keeps
+/// Gentium, which has every accent; Hebrew has its own font.
+fn with_font(css: &str, font: barley_core::Font) -> String {
+    if font == barley_core::Font::Gentium {
+        return css.to_string();
+    }
+    css.replace(r#"font-family: "Gentium", serif"#, &format!("font-family: {}", font_stack(font))) + r#" .grc { font-family: "Gentium", serif, "Ezra SIL"; }"#
+}
+
+/// What the reading settings add: red letters, the line spacing of Bible
+/// text (a percentage of the font size) and the side margins.
+pub fn reading_css(st: &barley_core::Settings, dark: bool) -> String {
+    let lh = st.line_spacing as f64 / 100.0;
+    let m = st.margins;
+    let mut out = format!(" .cell {{ line-height: {lh:.2}; }} .cell.heb {{ line-height: {:.2}; }} .main {{ padding-left: {m}px; padding-right: {m}px; }} .pane-scroll {{ padding-left: {}px; padding-right: {}px; }}", lh + 0.2, m + 2, m + 2);
+    let red_letters = st.red_letters;
     if red_letters {
         out.push_str(" .w.wj { color: #a0301e; }");
     }
@@ -727,11 +755,13 @@ impl Insets {
     pub fn css(&self) -> String {
         let Insets { top, right, bottom, left } = *self;
         format!(
-            ".app {{ padding-left: {left}px; padding-right: {right}px; }} .hbar, .body.cols .work-head {{ padding-top: {}px; }} .main {{ padding-bottom: {}px; }} .panel {{ padding-bottom: {}px; }} .body.with-panel .main {{ padding-bottom: 12px; }} .pickbar, .notice {{ padding-bottom: {}px; }}",
+            ".app {{ padding-left: {left}px; padding-right: {right}px; }} .hbar, .body.cols .work-head {{ padding-top: {}px; }} .main {{ padding-bottom: {}px; }} .panel {{ padding-bottom: {}px; }} .body.with-panel .main {{ padding-bottom: 12px; }} .pickbar, .notice {{ padding-bottom: {}px; }} .fs-exit {{ top: {}px; }} .app.full .main {{ padding-top: {}px; }}",
             top + 2,
             (bottom + 16).max(40),
             bottom + 12,
             bottom + 6,
+            top + 6,
+            top,
         )
     }
 }
@@ -768,6 +798,22 @@ mod tests {
         }
         assert!(css_at(100, false, 2.625).contains("border: 1.1px solid #cbbd9c") && !css_at(100, false, 2.625).contains(": 1px solid"));
         assert_eq!(css_at(100, false, 2.0), CSS);
+    }
+
+    #[test]
+    fn fonts_and_margins() {
+        use barley_core::{Font, Settings};
+        let gentium = page_css(&Settings::default(), false);
+        assert!(gentium.contains(r#"body {
+  background: #fbf8f1; color: #2b2620;
+  font-family: "Gentium", serif"#));
+        assert!(gentium.contains(".main { padding-left: 12px; padding-right: 12px; }"));
+        let sans = page_css(&Settings { font: Font::Sans, margins: 48, ..Default::default() }, false);
+        assert!(sans.contains(r#"font-family: sans-serif, "Gentium", "Ezra SIL"; font-size: 17px;"#), "the text read");
+        assert!(sans.contains(r#" .grc { font-family: "Gentium", serif, "Ezra SIL"; }"#), "Greek keeps Gentium");
+        assert!(sans.contains(r#".heb { font-family: "Ezra SIL""#), "Hebrew keeps its font");
+        assert!(sans.contains(".main { padding-left: 48px; padding-right: 48px; }"));
+        assert!(page_css(&Settings { font: Font::Serif, ..Default::default() }, false).contains(r#"font-family: serif, "Gentium", "Ezra SIL""#));
     }
 
     #[test]

@@ -53,6 +53,9 @@ class MainActivity : android.app.NativeActivity() {
      * installs are already on disk when this happens.
      */
     override fun onDestroy() {
+        endSession()
+        session?.release()
+        session = null
         tts?.shutdown()
         tts = null
         multicast?.release()
@@ -134,6 +137,33 @@ class MainActivity : android.app.NativeActivity() {
         }
     }
 
+    /**
+     * Called from Rust: "on" hides the status and navigation bars while
+     * reading fullscreen (a swipe from the edge shows them for a moment),
+     * "off" shows them again.
+     */
+    fun setFullscreen(on: String) {
+        runOnUiThread {
+            val w = window ?: return@runOnUiThread
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                val c = w.insetsController ?: return@runOnUiThread
+                if (on == "on") {
+                    c.systemBarsBehavior = android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                    c.hide(android.view.WindowInsets.Type.systemBars())
+                } else {
+                    c.show(android.view.WindowInsets.Type.systemBars())
+                }
+            } else {
+                @Suppress("DEPRECATION")
+                run {
+                    val hide = android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or android.view.View.SYSTEM_UI_FLAG_FULLSCREEN or android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                    val f = w.decorView.systemUiVisibility
+                    w.decorView.systemUiVisibility = if (on == "on") f or hide else f and hide.inv()
+                }
+            }
+        }
+    }
+
     /** Called from Rust when Back has nothing left to close: leave, as apps do. */
     fun leave() {
         runOnUiThread { moveTaskToBack(true) }
@@ -194,6 +224,8 @@ class MainActivity : android.app.NativeActivity() {
                     tts = t
                     ttsReady = true
                     t.setOnUtteranceProgressListener(progress)
+                    // spoken as media: to Bluetooth headphones, with the media volume
+                    t.setAudioAttributes(speechAudio)
                     val voices = try { t.voices } catch (e: Exception) { null }
                     if (voices.isNullOrEmpty()) {
                         // an engine fresh from F-Droid may have no voice data yet: ask it to install some
@@ -232,6 +264,159 @@ class MainActivity : android.app.NativeActivity() {
 
     /** Called from Rust, often: what is being spoken. */
     fun speechState(): String = speech
+
+    // ---- reading aloud with the screen off: the media session, the
+    // notification and lock-screen controls, headset and Bluetooth buttons ----
+
+    private val speechAudio: android.media.AudioAttributes = android.media.AudioAttributes.Builder()
+        .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+        .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH)
+        .build()
+    private var session: android.media.session.MediaSession? = null
+    private var focusRequest: android.media.AudioFocusRequest? = null
+    private var hasFocus = false
+    private var pausedForFocus = false
+    private var noisyRegistered = false
+    private var silence: android.media.AudioTrack? = null
+
+    /**
+     * Android gives headset and Bluetooth buttons to the app it hears
+     * playing, and the speech engine plays from its own process. So while
+     * reading, Barley also plays silence (half a second of zeros, looped):
+     * then the buttons come to Barley's media session.
+     */
+    private fun playSilence(on: Boolean) {
+        if (!on) {
+            silence?.pause()
+            return
+        }
+        val t = silence ?: try {
+            val rate = 8000
+            val frames = rate / 2
+            android.media.AudioTrack.Builder()
+                .setAudioAttributes(speechAudio)
+                .setAudioFormat(android.media.AudioFormat.Builder()
+                    .setEncoding(android.media.AudioFormat.ENCODING_PCM_16BIT)
+                    .setSampleRate(rate)
+                    .setChannelMask(android.media.AudioFormat.CHANNEL_OUT_MONO)
+                    .build())
+                .setTransferMode(android.media.AudioTrack.MODE_STATIC)
+                .setBufferSizeInBytes(frames * 2)
+                .build()
+                .also {
+                    it.write(ShortArray(frames), 0, frames)
+                    it.setLoopPoints(0, frames, -1)
+                    silence = it
+                }
+        } catch (e: Exception) {
+            android.util.Log.w("barley", "no silent track for the media buttons: $e")
+            return
+        }
+        if (t.playState != android.media.AudioTrack.PLAYSTATE_PLAYING) t.play()
+    }
+
+    /** Headphones unplugged or Bluetooth gone: pause, as players do. */
+    private val noisy = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: android.content.Context, intent: Intent) {
+            if (intent.action == android.media.AudioManager.ACTION_AUDIO_BECOMING_NOISY) ListenService.press(context, "pause")
+        }
+    }
+
+    /** A call or another app's sound: pause, and play again after a short interruption. */
+    private val focusChange = android.media.AudioManager.OnAudioFocusChangeListener { change ->
+        when (change) {
+            android.media.AudioManager.AUDIOFOCUS_LOSS -> { hasFocus = false; pausedForFocus = false; ListenService.press(this@MainActivity, "pause") }
+            android.media.AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> { pausedForFocus = true; ListenService.press(this@MainActivity, "pause") }
+            android.media.AudioManager.AUDIOFOCUS_GAIN -> if (pausedForFocus) { pausedForFocus = false; ListenService.press(this@MainActivity, "play") }
+        }
+    }
+
+    private val sessionCallback = object : android.media.session.MediaSession.Callback() {
+        override fun onPlay() { ListenService.press(this@MainActivity, "play") }
+        override fun onPause() { ListenService.press(this@MainActivity, "pause") }
+        override fun onSkipToNext() { ListenService.press(this@MainActivity, "next") }
+        override fun onSkipToPrevious() { ListenService.press(this@MainActivity, "previous") }
+        override fun onStop() { ListenService.press(this@MainActivity, "stop") }
+    }
+
+    /** Called from Rust, often: a button pressed since the last call ("play", "pause", "next"…), or "". */
+    fun mediaCommand(): String = ListenService.commands.poll() ?: ""
+
+    /** Called from Rust: "playing\ttitle\tsubtitle", "paused\ttitle\tsubtitle" or "stopped". */
+    fun listenSession(spec: String) {
+        val parts = spec.split("\t")
+        runOnUiThread {
+            when (parts[0]) {
+                "playing", "paused" -> showSession(parts[0] == "playing", parts.getOrElse(1) { "" }, parts.getOrElse(2) { "" })
+                else -> endSession()
+            }
+        }
+    }
+
+    private fun showSession(playing: Boolean, title: String, what: String) {
+        val s = session ?: android.media.session.MediaSession(this, "Barley").also {
+            it.setCallback(sessionCallback)
+            session = it
+        }
+        s.setMetadata(android.media.MediaMetadata.Builder()
+            .putString(android.media.MediaMetadata.METADATA_KEY_TITLE, title)
+            .putString(android.media.MediaMetadata.METADATA_KEY_ARTIST, what)
+            .putString(android.media.MediaMetadata.METADATA_KEY_ALBUM, "Barley")
+            .build())
+        s.setPlaybackState(android.media.session.PlaybackState.Builder()
+            .setActions(android.media.session.PlaybackState.ACTION_PLAY or android.media.session.PlaybackState.ACTION_PAUSE or
+                android.media.session.PlaybackState.ACTION_PLAY_PAUSE or android.media.session.PlaybackState.ACTION_SKIP_TO_NEXT or
+                android.media.session.PlaybackState.ACTION_SKIP_TO_PREVIOUS or android.media.session.PlaybackState.ACTION_STOP)
+            .setState(if (playing) android.media.session.PlaybackState.STATE_PLAYING else android.media.session.PlaybackState.STATE_PAUSED,
+                android.media.session.PlaybackState.PLAYBACK_POSITION_UNKNOWN, 1f)
+            .build())
+        s.isActive = true
+        val audio = getSystemService(android.content.Context.AUDIO_SERVICE) as android.media.AudioManager
+        if (playing) {
+            // the CPU stays awake between verses and chapters with the screen off
+            ListenService.awake(this, 4 * 60 * 60 * 1000L)
+            if (!hasFocus) {
+                hasFocus = if (android.os.Build.VERSION.SDK_INT >= 26) {
+                    val r = focusRequest ?: android.media.AudioFocusRequest.Builder(android.media.AudioManager.AUDIOFOCUS_GAIN)
+                        .setAudioAttributes(speechAudio).setOnAudioFocusChangeListener(focusChange).build().also { focusRequest = it }
+                    audio.requestAudioFocus(r) == android.media.AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+                } else {
+                    @Suppress("DEPRECATION")
+                    audio.requestAudioFocus(focusChange, android.media.AudioManager.STREAM_MUSIC, android.media.AudioManager.AUDIOFOCUS_GAIN) == android.media.AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+                }
+            }
+            if (!noisyRegistered) {
+                val filter = android.content.IntentFilter(android.media.AudioManager.ACTION_AUDIO_BECOMING_NOISY)
+                if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(noisy, filter, android.content.Context.RECEIVER_NOT_EXPORTED)
+                else registerReceiver(noisy, filter)
+                noisyRegistered = true
+            }
+        } else {
+            ListenService.asleep()
+        }
+        playSilence(playing)
+        ListenService.show(this, playing, title, what, s.sessionToken)
+    }
+
+    private fun endSession() {
+        session?.isActive = false
+        silence?.let { it.stop(); it.release() }
+        silence = null
+        ListenService.asleep()
+        if (noisyRegistered) {
+            try { unregisterReceiver(noisy) } catch (e: IllegalArgumentException) {}
+            noisyRegistered = false
+        }
+        if (hasFocus) {
+            val audio = getSystemService(android.content.Context.AUDIO_SERVICE) as android.media.AudioManager
+            if (android.os.Build.VERSION.SDK_INT >= 26) focusRequest?.let { audio.abandonAudioFocusRequest(it) }
+            else @Suppress("DEPRECATION") audio.abandonAudioFocus(focusChange)
+            hasFocus = false
+        }
+        pausedForFocus = false
+        ListenService.commands.clear()
+        ListenService.end(this)
+    }
 
     /** Called from Rust: keep the screen on ("on") or let it sleep. */
     fun setKeepAwake(on: String) {
@@ -780,6 +965,125 @@ class MainActivity : android.app.NativeActivity() {
  * the APKs in files/updates, read-only, and only for an app Barley has given
  * the address to.
  */
+/**
+ * Keeps Barley running while it reads aloud, also with the screen off (a
+ * foreground service of the media playback kind), and shows the
+ * notification with the reading's controls. The activity holds the media
+ * session; buttons pressed come back to Rust through [commands].
+ */
+class ListenService : android.app.Service() {
+    companion object {
+        const val CHANNEL = "listen"
+        const val ID = 7201
+        const val COMMAND = "io.github.barley_bible.barley.LISTEN_COMMAND"
+        /** Buttons pressed, read by Rust through MainActivity.mediaCommand(). */
+        val commands = java.util.concurrent.ConcurrentLinkedQueue<String>()
+        @Volatile var running = false
+        private var last: android.app.Notification? = null
+        private var wakeLock: android.os.PowerManager.WakeLock? = null
+
+        /**
+         * A button pressed: for Rust to read. Paused with the screen off, the
+         * CPU may be asleep, so it is kept awake a few seconds for Rust to
+         * see the press.
+         */
+        fun press(ctx: android.content.Context, cmd: String) {
+            commands.add(cmd)
+            awake(ctx, 10_000L)
+        }
+
+        /** Keep the CPU awake (screen off) for `ms`, replacing an earlier time. */
+        @Synchronized fun awake(ctx: android.content.Context, ms: Long) {
+            val wl = wakeLock ?: (ctx.applicationContext.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager)
+                .newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "barley:listen").also { it.setReferenceCounted(false); wakeLock = it }
+            wl.acquire(ms)
+        }
+
+        @Synchronized fun asleep() {
+            wakeLock?.let { if (it.isHeld) it.release() }
+        }
+
+        /** Start the service (first time) or update its notification. */
+        fun show(ctx: android.content.Context, playing: Boolean, title: String, what: String, token: android.media.session.MediaSession.Token) {
+            val n = notification(ctx, playing, title, what, token)
+            last = n
+            if (running) {
+                (ctx.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager).notify(ID, n)
+            } else {
+                val i = Intent(ctx, ListenService::class.java)
+                try {
+                    if (android.os.Build.VERSION.SDK_INT >= 26) ctx.startForegroundService(i) else ctx.startService(i)
+                } catch (e: Exception) {
+                    // not allowed from the background (Android 12+): the reading still goes on while the screen is on
+                    android.util.Log.w("barley", "could not start the reading-aloud service: $e")
+                }
+            }
+        }
+
+        fun end(ctx: android.content.Context) {
+            last = null
+            if (running) ctx.stopService(Intent(ctx, ListenService::class.java))
+        }
+
+        private fun notification(ctx: android.content.Context, playing: Boolean, title: String, what: String, token: android.media.session.MediaSession.Token): android.app.Notification {
+            val nm = ctx.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+            if (android.os.Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CHANNEL) == null) {
+                nm.createNotificationChannel(android.app.NotificationChannel(CHANNEL, "Reading aloud", android.app.NotificationManager.IMPORTANCE_LOW).apply {
+                    description = "Shown while Barley reads aloud, with its controls"
+                    setShowBadge(false)
+                })
+            }
+            val flags = android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT
+            val open = android.app.PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), flags)
+            fun action(icon: Int, label: String, cmd: String, req: Int) = android.app.Notification.Action.Builder(
+                android.graphics.drawable.Icon.createWithResource(ctx, icon), label,
+                android.app.PendingIntent.getService(ctx, req, Intent(ctx, ListenService::class.java).setAction(COMMAND).putExtra("cmd", cmd), flags)).build()
+            val b = if (android.os.Build.VERSION.SDK_INT >= 26) android.app.Notification.Builder(ctx, CHANNEL) else @Suppress("DEPRECATION") android.app.Notification.Builder(ctx)
+            // Barley's ear of barley (android-res; looked up by name, as dx builds
+            // this file once before tools/release-apk.sh adds the resources)
+            val icon = ctx.resources.getIdentifier("ic_stat_listen", "drawable", ctx.packageName).takeIf { it != 0 } ?: android.R.drawable.ic_media_play
+            return b.setSmallIcon(icon)
+                .setContentTitle(title)
+                .setContentText(what)
+                .setContentIntent(open)
+                .setOngoing(playing)
+                .setShowWhen(false)
+                .setVisibility(android.app.Notification.VISIBILITY_PUBLIC)
+                .addAction(action(android.R.drawable.ic_media_previous, "Previous", "previous", 1))
+                .addAction(if (playing) action(android.R.drawable.ic_media_pause, "Pause", "pause", 2) else action(android.R.drawable.ic_media_play, "Play", "play", 2))
+                .addAction(action(android.R.drawable.ic_media_next, "Next", "next", 3))
+                .addAction(action(android.R.drawable.ic_menu_close_clear_cancel, "Stop", "stop", 4))
+                .setStyle(android.app.Notification.MediaStyle().setMediaSession(token).setShowActionsInCompactView(0, 1, 2))
+                .build()
+        }
+    }
+
+    override fun onBind(intent: Intent?): android.os.IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val cmd = intent?.takeIf { it.action == COMMAND }?.getStringExtra("cmd")
+        if (cmd != null) {
+            press(this, cmd)
+            if (running) return START_NOT_STICKY
+        }
+        val n = last
+        if (n == null) {
+            // started for a notification button after the reading ended
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        if (android.os.Build.VERSION.SDK_INT >= 29) startForeground(ID, n, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+        else startForeground(ID, n)
+        running = true
+        return START_NOT_STICKY
+    }
+
+    override fun onDestroy() {
+        running = false
+        super.onDestroy()
+    }
+}
+
 class UpdateProvider : android.content.ContentProvider() {
     companion object {
         const val APK = "application/vnd.android.package-archive"

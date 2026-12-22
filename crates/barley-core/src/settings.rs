@@ -1,4 +1,4 @@
-//! The reader's settings: text size and theme.
+//! The reader's settings: text size, theme, font, margins and the rest.
 //!
 //! Kept in `settings.json` beside the library, written like the notes (a
 //! temporary file renamed into place). A file that can't be read is
@@ -17,6 +17,24 @@ pub const TEXT_SIZES: &[u32] = &[85, 100, 115, 130, 150, 175];
 
 /// Line spacings offered for Bible text, as a percentage of the font size.
 pub const LINE_SPACINGS: &[(u32, &str)] = &[(135, "Compact"), (155, "Normal"), (180, "Relaxed"), (210, "Wide")];
+
+/// Side margins offered for the reading: (extra space at each side in CSS
+/// pixels, name).
+pub const MARGINS: &[(u32, &str)] = &[(4, "Narrow"), (12, "Normal"), (28, "Wide"), (48, "Wider")];
+
+/// The typeface of the text read: Bibles, books, commentaries and notes.
+/// Hebrew and Greek keep their own fonts.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Font {
+    /// Gentium, bundled with Barley (the same on every device).
+    #[default]
+    Gentium,
+    /// The system's serif typeface.
+    Serif,
+    /// The system's sans-serif typeface.
+    Sans,
+}
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -38,6 +56,9 @@ pub struct Settings {
     pub red_letters: bool,
     /// Line height of Bible text, one of [`LINE_SPACINGS`].
     pub line_spacing: u32,
+    pub font: Font,
+    /// Space at each side of the reading, one of [`MARGINS`].
+    pub margins: u32,
     /// Keep the screen on while Barley is open (Android).
     pub keep_awake: bool,
     /// Show a single Bible as paragraphs rather than a verse per line.
@@ -64,7 +85,7 @@ pub const PANE_SIZES: std::ops::RangeInclusive<u32> = 10..=90;
 
 impl Default for Settings {
     fn default() -> Settings {
-        Settings { text_size: 100, theme: Theme::Light, red_letters: true, line_spacing: 155, keep_awake: false, paragraphs: true, upright_panes: false, beside: true, choose_verse: true, panel_width: 0, panel_height: 0, side_width: 0 }
+        Settings { text_size: 100, theme: Theme::Light, red_letters: true, line_spacing: 155, font: Font::Gentium, margins: 12, keep_awake: false, paragraphs: true, upright_panes: false, beside: true, choose_verse: true, panel_width: 0, panel_height: 0, side_width: 0 }
     }
 }
 
@@ -88,6 +109,9 @@ impl Settings {
         }
         if !LINE_SPACINGS.iter().any(|(l, _)| *l == s.line_spacing) {
             return Err(Error::Invalid(format!("{what}: line spacing {}% is not one Barley offers", s.line_spacing)));
+        }
+        if !MARGINS.iter().any(|(m, _)| *m == s.margins) {
+            return Err(Error::Invalid(format!("{what}: margins of {}px are not ones Barley offers", s.margins)));
         }
         for (what_size, size) in [("panel width", s.panel_width), ("panel height", s.panel_height), ("width beside", s.side_width)] {
             if size != 0 && !PANE_SIZES.contains(&size) {

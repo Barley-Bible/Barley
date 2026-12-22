@@ -155,6 +155,17 @@ pub fn request(kind: Pick) -> Result<(), String> {
     )
 }
 
+/// A failed call's message. A Java exception it threw is logged and cleared:
+/// left pending, it would make every later JNI call on this thread fail.
+#[cfg(target_os = "android")]
+fn failed(env: &mut jni::JNIEnv, method: &str, e: jni::errors::Error) -> String {
+    if env.exception_check().unwrap_or(false) {
+        let _ = env.exception_describe();
+        let _ = env.exception_clear();
+    }
+    format!("{method}: {e}")
+}
+
 /// Call a `MainActivity` method taking nothing or one string.
 #[cfg(target_os = "android")]
 pub(crate) fn call_activity(method: &str, arg: Option<&str>) -> Result<(), String> {
@@ -166,14 +177,14 @@ pub(crate) fn call_activity(method: &str, arg: Option<&str>) -> Result<(), Strin
     let vm = unsafe { jni::JavaVM::from_raw(app.vm_as_ptr() as *mut jni::sys::JavaVM) }.map_err(|e| e.to_string())?;
     let mut env = vm.attach_current_thread().map_err(|e| e.to_string())?;
     let activity = unsafe { JObject::from_raw(app.activity_as_ptr() as jni::sys::jobject) };
-    match arg {
+    let r = match arg {
         None => env.call_method(&activity, method, "()V", &[]),
         Some(a) => {
             let s = env.new_string(a).map_err(|e| e.to_string())?;
             env.call_method(&activity, method, "(Ljava/lang/String;)V", &[JValue::Object(&s)])
         }
-    }
-    .map_err(|e| e.to_string())?;
+    };
+    r.map_err(|e| failed(&mut env, method, e))?;
     Ok(())
 }
 
@@ -187,7 +198,8 @@ pub(crate) fn call_activity_string_arg(method: &str, arg: &str) -> Result<String
     let mut env = vm.attach_current_thread().map_err(|e| e.to_string())?;
     let activity = unsafe { JObject::from_raw(app.activity_as_ptr() as jni::sys::jobject) };
     let a = env.new_string(arg).map_err(|e| e.to_string())?;
-    let obj = env.call_method(&activity, method, "(Ljava/lang/String;)Ljava/lang/String;", &[JValue::Object(&a)]).and_then(|v| v.l()).map_err(|e| e.to_string())?;
+    let r = env.call_method(&activity, method, "(Ljava/lang/String;)Ljava/lang/String;", &[JValue::Object(&a)]).and_then(|v| v.l());
+    let obj = r.map_err(|e| failed(&mut env, method, e))?;
     if obj.is_null() {
         return Err(format!("{method} returned nothing"));
     }
@@ -205,7 +217,8 @@ pub(crate) fn call_activity_string(method: &str) -> Result<String, String> {
     let vm = unsafe { jni::JavaVM::from_raw(app.vm_as_ptr() as *mut jni::sys::JavaVM) }.map_err(|e| e.to_string())?;
     let mut env = vm.attach_current_thread().map_err(|e| e.to_string())?;
     let activity = unsafe { JObject::from_raw(app.activity_as_ptr() as jni::sys::jobject) };
-    let obj = env.call_method(&activity, method, "()Ljava/lang/String;", &[]).and_then(|v| v.l()).map_err(|e| e.to_string())?;
+    let r = env.call_method(&activity, method, "()Ljava/lang/String;", &[]).and_then(|v| v.l());
+    let obj = r.map_err(|e| failed(&mut env, method, e))?;
     if obj.is_null() {
         return Err(format!("{method} returned nothing"));
     }

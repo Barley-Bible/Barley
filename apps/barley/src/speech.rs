@@ -10,6 +10,11 @@
 //!
 //! Each item has an id (the verse's OSIS ref); [`state`] says which one is
 //! being spoken, so the reader can mark it and go on to the next chapter.
+//!
+//! While reading aloud, Android shows a media notification and lock-screen
+//! controls, and takes headset and Bluetooth buttons ([`session`],
+//! [`command`]); a foreground service keeps Barley running with the screen
+//! off.
 
 use std::sync::Mutex;
 
@@ -23,8 +28,61 @@ pub enum State {
     Error(String),
 }
 
+/// A button pressed on a headset, a Bluetooth device, the notification or
+/// the lock screen.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Command {
+    Play,
+    Pause,
+    /// Play or pause, whichever it isn't doing.
+    Toggle,
+    Next,
+    Previous,
+    Stop,
+}
+
+impl Command {
+    #[cfg_attr(not(target_os = "android"), allow(dead_code))]
+    fn parse(s: &str) -> Option<Command> {
+        Some(match s {
+            "play" => Command::Play,
+            "pause" => Command::Pause,
+            "toggle" => Command::Toggle,
+            "next" => Command::Next,
+            "previous" => Command::Previous,
+            "stop" => Command::Stop,
+            _ => return None,
+        })
+    }
+}
+
+/// What the system's media controls show.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Session {
+    /// Reading aloud: the title (such as "Genesis 1:3") and what is read
+    /// ("BSB").
+    Playing(String, String),
+    Paused(String, String),
+    Stopped,
+}
+
+impl Session {
+    /// `playing\ttitle\tsubtitle`, `paused\t…`, `stopped`.
+    fn spec(&self) -> String {
+        let clean = |s: &str| s.replace(['\t', '\n', '\r'], " ");
+        match self {
+            Session::Playing(t, w) => format!("playing\t{}\t{}", clean(t), clean(w)),
+            Session::Paused(t, w) => format!("paused\t{}\t{}", clean(t), clean(w)),
+            Session::Stopped => "stopped".into(),
+        }
+    }
+}
+
 static HEADLESS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 static SPOKEN: Mutex<Vec<(String, String)>> = Mutex::new(Vec::new());
+static HEADLESS_STATE: Mutex<Option<State>> = Mutex::new(None);
+static HEADLESS_SESSION: Mutex<String> = Mutex::new(String::new());
+static HEADLESS_COMMANDS: Mutex<Vec<Command>> = Mutex::new(Vec::new());
 #[cfg(not(target_os = "android"))]
 static DESKTOP: Mutex<Option<desktop::Speaker>> = Mutex::new(None);
 
@@ -42,6 +100,47 @@ pub fn headless_spoken() -> Vec<(String, String)> {
     SPOKEN.lock().unwrap().clone()
 }
 
+/// Headless: as if the engine had spoken every item it was given.
+pub fn headless_finish() {
+    let last = SPOKEN.lock().unwrap().last().map(|(id, _)| id.clone());
+    *HEADLESS_STATE.lock().unwrap() = last.map(State::Done);
+}
+
+/// Headless: as if this button had been pressed.
+pub fn headless_press(c: Command) {
+    HEADLESS_COMMANDS.lock().unwrap().push(c);
+}
+
+/// Headless: what the media controls were last told ([`Session`]'s spec).
+pub fn headless_session() -> String {
+    HEADLESS_SESSION.lock().unwrap().clone()
+}
+
+/// Tell the system's media controls what is happening. On Android this
+/// also starts or stops the service that keeps reading with the screen off.
+pub fn session(s: &Session) {
+    if headless() {
+        *HEADLESS_SESSION.lock().unwrap() = s.spec();
+    } else {
+        #[cfg(target_os = "android")]
+        let _ = crate::picker::call_activity("listenSession", Some(&s.spec()));
+    }
+}
+
+/// A button pressed since the last call, if any.
+pub fn command() -> Option<Command> {
+    if headless() {
+        let mut c = HEADLESS_COMMANDS.lock().unwrap();
+        return (!c.is_empty()).then(|| c.remove(0));
+    }
+    #[cfg(target_os = "android")]
+    {
+        crate::picker::call_activity_string("mediaCommand").ok().and_then(|s| Command::parse(&s))
+    }
+    #[cfg(not(target_os = "android"))]
+    None
+}
+
 /// Speak these items in order, at `rate` (1.0 is normal), replacing
 /// anything being spoken.
 pub fn start(rate: f32, items: &[(String, String)]) -> Result<(), String> {
@@ -50,6 +149,7 @@ pub fn start(rate: f32, items: &[(String, String)]) -> Result<(), String> {
     }
     if headless() {
         *SPOKEN.lock().unwrap() = items.to_vec();
+        *HEADLESS_STATE.lock().unwrap() = None;
         return Ok(());
     }
     #[cfg(target_os = "android")]
@@ -74,6 +174,7 @@ pub fn start(rate: f32, items: &[(String, String)]) -> Result<(), String> {
 pub fn stop() {
     if headless() {
         SPOKEN.lock().unwrap().clear();
+        *HEADLESS_STATE.lock().unwrap() = None;
         return;
     }
     #[cfg(target_os = "android")]
@@ -87,6 +188,9 @@ pub fn stop() {
 /// What is being spoken.
 pub fn state() -> State {
     if headless() {
+        if let Some(s) = HEADLESS_STATE.lock().unwrap().clone() {
+            return s;
+        }
         return match SPOKEN.lock().unwrap().first() {
             Some((id, _)) => State::At(id.clone()),
             None => State::Idle,
@@ -225,5 +329,15 @@ mod tests {
         assert_eq!(parse_state("done:Gen.1.31"), State::Done("Gen.1.31".into()));
         assert_eq!(parse_state("error:no engine"), State::Error("no engine".into()));
         assert_eq!(parse_state("idle"), State::Idle);
+    }
+
+    #[test]
+    fn commands_and_sessions() {
+        use super::{Command, Session};
+        assert_eq!(Command::parse("toggle"), Some(Command::Toggle));
+        assert_eq!(Command::parse("previous"), Some(Command::Previous));
+        assert_eq!(Command::parse(""), None);
+        assert_eq!(Session::Playing("Genesis 1:3".into(), "BSB\tx".into()).spec(), "playing\tGenesis 1:3\tBSB x");
+        assert_eq!(Session::Stopped.spec(), "stopped");
     }
 }

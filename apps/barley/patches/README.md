@@ -38,3 +38,22 @@ screen allows per frame. Text was checked to look the same (Latin, italics,
 pointed Hebrew in the interlinear) on Vulkan and OpenGL ES. Vello calls the
 cache experimental; if text ever draws wrongly, this patch is the first
 suspect.
+
+## winit-android 0.31.0-beta.4 (Apache-2.0)
+
+From crates.io (https://github.com/rust-windowing/winit). Two changes in
+`src/event_loop.rs`, each marked there.
+
+1. Media keys (headset and Bluetooth buttons: play, pause, next, previous
+   and the rest) are reported as unhandled, as volume keys already were, so
+   Android passes them on to Barley's media session for reading aloud.
+   Upstream consumed every other key, so the buttons did nothing while
+   Barley was in front.
+2. `poll_events_with_timeout`: a wake up from the event loop proxy is
+   handled while the app is suspended too. Upstream ignored them until the
+   app resumed, so with the screen off or Barley in the background no task
+   ran: reading aloud spoke to the end of the chapter and then stopped,
+   because the task that queues the next chapter never woke (found on the
+   emulator, 2026-12-22). Redraws still wait for the app to resume. Blitz's
+   side of the same fix (keeping the document's waker while its surface is
+   gone) is in our fork, `blitz-shell/src/window.rs`.

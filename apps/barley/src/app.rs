@@ -14,7 +14,7 @@ use std::rc::Rc;
 use barley_core::bidi::isolate;
 use barley_core::passage::gloss_from_links;
 use barley_core::search::SearchHit;
-use barley_core::{Progress, Mode, SearchOptions, SearchScope, Settings, Style, Theme, VerseMarks, Anchor, Cell, Chapter, CiteGroup, Citation, InstalledResource, TextEntry, TextGroup, TextHit, TextKind, SearchTerm, KeyInfo, Note, Notes, Library, Offer, OfferState, PersonalFile, PersonalState, Place, Problem, Query, Row, SearchResults, Source, SourceKind, Store, VerseText, Word, WordKey, WordStudy, parse_place};
+use barley_core::{Progress, Mode, SearchOptions, SearchScope, Settings, Font, Style, Theme, VerseMarks, Anchor, Cell, Chapter, CiteGroup, Citation, InstalledResource, TextEntry, TextGroup, TextHit, TextKind, SearchTerm, KeyInfo, Note, Notes, Library, Offer, OfferState, PersonalFile, PersonalState, Place, Problem, Query, Row, SearchResults, Source, SourceKind, Store, VerseText, Word, WordKey, WordStudy, parse_place};
 use dioxus_native::prelude::*;
 
 use crate::style::CSS;
@@ -153,6 +153,8 @@ struct Ui {
     /// The ☰ menu, a tab's menu (by id), the list of books to open (with
     /// its category: "all" or "bibles").
     menu_open: Signal<bool>,
+    /// Reading with no header or tabs (and on Android no system bars).
+    fullscreen: Signal<bool>,
     tab_menu: Signal<Option<String>>,
     tab_menu_top: Signal<f64>,
     adding: Signal<Option<&'static str>>,
@@ -462,7 +464,22 @@ struct Speaking {
     rate: f32,
     /// Stop then (the sleep timer), and the minutes it was set for.
     until: Option<(std::time::Instant, u32)>,
+    /// Paused (by the Pause button, a headset or the notification): nothing
+    /// is spoken, and Play goes on from `verse`.
+    paused: bool,
+    /// At the end, read the passage (or the chapter) again instead of going
+    /// on.
+    repeat: bool,
+    /// Picked verses being read, rather than the chapter from a verse on.
+    passage: Option<(u32, u32)>,
+    /// The Bible read (an index into the library's entries).
+    col: usize,
+    /// Which reading this is: each start has a new one, and the one
+    /// following an older start stops.
+    run: u64,
 }
+
+static LISTEN_RUN: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
 const RATES: &[f32] = &[0.75, 1.0, 1.25, 1.5, 2.0];
 
@@ -2304,6 +2321,8 @@ impl Ui {
             self.view.set(View::Reader);
         } else if self.picked.peek().is_some() {
             self.picked.set(None);
+        } else if *self.fullscreen.peek() {
+            self.fullscreen.set(false);
         } else if self.results.peek().is_some() {
             self.results.set(None);
         } else if !self.history.peek().is_empty() {
@@ -3443,10 +3462,23 @@ impl Ui {
 
     /// Read the shown chapter aloud from a verse (or its start), in the
     /// first Bible shown that has text here.
-    fn listen(mut self, from: Option<u32>) {
+    fn listen(self, from: Option<u32>) {
+        self.listen_passage(from, None);
+    }
+
+    /// Read the picked verses: one verse reads on from there, several are
+    /// read as a passage of their own (again and again with Repeat).
+    fn listen_picked(self, a: u32, b: u32) {
+        self.listen_passage(Some(a), (a != b).then_some((a, b)));
+    }
+
+    /// Read aloud from verse `from` (or from the chapter's title) to the end
+    /// of the chapter, or of `passage`.
+    fn listen_passage(mut self, from: Option<u32>, passage: Option<(u32, u32)>) {
         let current = *self.speaking.peek();
         let rate = current.map(|s| s.rate).unwrap_or(1.0);
         let until = current.and_then(|s| s.until);
+        let repeat = current.is_some_and(|s| s.repeat);
         let lib = self.lib();
         let Ok(ch) = self.chapter.peek().clone() else { return };
         let has_text = ch.entries_with_text();
@@ -3461,7 +3493,7 @@ impl Ui {
             items.push((format!("title:{}.{}", ch.book.osis, ch.chapter), format!("{} chapter {}", ch.book.name, ch.chapter)));
         }
         let mut last = 0;
-        for row in ch.rows.iter().filter(|r| r.verse >= from.unwrap_or(0)) {
+        for row in ch.rows.iter().filter(|r| r.verse >= from.unwrap_or(0) && passage.is_none_or(|(_, b)| r.verse <= b)) {
             if let Some(t) = ch.verses_text(col, row.verse, row.verse) {
                 items.push((format!("{}.{}.{}", ch.book.osis, ch.chapter, row.verse), t));
                 last = row.verse;
@@ -3470,8 +3502,11 @@ impl Ui {
         match crate::speech::start(rate, &items) {
             Ok(()) => {
                 self.picked.set(None);
-                self.speaking.set(Some(Speaking { book: ch.book, chapter: ch.chapter, verse: from, last, rate, until }));
-                self.watch_speech();
+                let run = LISTEN_RUN.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
+                let sp = Speaking { book: ch.book, chapter: ch.chapter, verse: from, last, rate, until, paused: false, repeat, passage, col, run };
+                self.speaking.set(Some(sp));
+                tell_session(&lib, &sp);
+                self.watch_speech(run);
             }
             Err(e) => self.notice.set(Some(format!("Reading aloud failed: {e}"))),
         }
@@ -3480,11 +3515,83 @@ impl Ui {
     fn stop_listening(mut self) {
         crate::speech::stop();
         self.speaking.set(None);
+        crate::speech::session(&crate::speech::Session::Stopped);
+    }
+
+    /// Pause: stop speaking, and keep the place for Play.
+    fn pause_listening(mut self) {
+        let Some(sp) = *self.speaking.peek() else { return };
+        if sp.paused {
+            return;
+        }
+        crate::speech::stop();
+        let sp = Speaking { paused: true, ..sp };
+        self.speaking.set(Some(sp));
+        tell_session(&self.lib(), &sp);
+    }
+
+    /// Play after a pause: from the verse that was being read.
+    fn resume_listening(self) {
+        let Some(sp) = *self.speaking.peek() else { return };
+        if !sp.paused {
+            return;
+        }
+        let here = *self.place.peek();
+        if (here.book.osis, here.chapter) != (sp.book.osis, sp.chapter) {
+            self.show(Place { book: sp.book, chapter: sp.chapter, verse: sp.verse });
+        }
+        self.listen_passage(sp.verse, sp.passage);
+    }
+
+    /// Next: the next chapter. Previous: back to the start of the chapter
+    /// (or the passage), or, from its start, the chapter before.
+    fn listen_step(self, forward: bool) {
+        let Some(sp) = *self.speaking.peek() else { return };
+        let at_start = sp.verse.is_none_or(|v| v <= sp.passage.map(|(a, _)| a).unwrap_or(1));
+        if !forward && !at_start {
+            if (self.place.peek().book.osis, self.place.peek().chapter) != (sp.book.osis, sp.chapter) {
+                self.show(Place { book: sp.book, chapter: sp.chapter, verse: None });
+            }
+            return self.listen_passage(sp.passage.map(|(a, _)| a), sp.passage);
+        }
+        match self.lib().step_chapter(sp.book, sp.chapter, forward) {
+            Some((book, chapter)) => {
+                self.show(Place { book, chapter, verse: None });
+                self.listen(None);
+            }
+            None => {
+                let mut n = self.notice;
+                n.set(Some(if forward { "This is the last chapter." } else { "This is the first chapter." }.into()));
+            }
+        }
+    }
+
+    /// Read the passage or chapter again at its end, or go on.
+    fn toggle_repeat(mut self) {
+        let Some(sp) = *self.speaking.peek() else { return };
+        self.speaking.set(Some(Speaking { repeat: !sp.repeat, ..sp }));
+    }
+
+    /// A button pressed on a headset, a Bluetooth device, the notification
+    /// or the lock screen.
+    fn media_command(self, c: crate::speech::Command) {
+        use crate::speech::Command;
+        let paused = self.speaking.peek().is_some_and(|s| s.paused);
+        match c {
+            Command::Play => self.resume_listening(),
+            Command::Pause => self.pause_listening(),
+            Command::Toggle if paused => self.resume_listening(),
+            Command::Toggle => self.pause_listening(),
+            Command::Next => self.listen_step(true),
+            Command::Previous => self.listen_step(false),
+            Command::Stop => self.stop_listening(),
+        }
     }
 
     /// Follow the speech: mark the verse being read, go on to the next
-    /// chapter at the end, stop when the sleep timer runs out.
-    fn watch_speech(self) {
+    /// chapter at the end (or read again, with Repeat), take the media
+    /// buttons, stop when the sleep timer runs out.
+    fn watch_speech(self, run: u64) {
         spawn(async move {
             let mut last_verse = None;
             let started = std::time::Instant::now();
@@ -3492,17 +3599,27 @@ impl Ui {
             loop {
                 sleep_ms(300).await;
                 let Some(sp) = *self.speaking.peek() else { return };
-                // an engine that takes the text but never starts
-                if !heard && started.elapsed() > std::time::Duration::from_secs(15) {
-                    self.stop_listening();
-                    let mut n = self.notice;
-                    n.set(Some("The speech engine isn't speaking. Check it in Android's text-to-speech settings (it may need a voice installed).".into()));
+                if sp.run != run {
                     return;
+                }
+                if let Some(c) = crate::speech::command() {
+                    self.media_command(c);
+                    continue;
                 }
                 if sp.until.is_some_and(|(t, _)| std::time::Instant::now() >= t) {
                     self.stop_listening();
                     let mut n = self.notice;
                     n.set(Some("The sleep timer stopped the reading.".into()));
+                    return;
+                }
+                if sp.paused {
+                    continue;
+                }
+                // an engine that takes the text but never starts
+                if !heard && started.elapsed() > std::time::Duration::from_secs(15) {
+                    self.stop_listening();
+                    let mut n = self.notice;
+                    n.set(Some("The speech engine isn't speaking. Check it in Android's text-to-speech settings (it may need a voice installed).".into()));
                     return;
                 }
                 let verse_of = |id: &str| id.rsplit('.').next().and_then(|v| v.parse::<u32>().ok()).filter(|_| !id.starts_with("title:"));
@@ -3513,7 +3630,9 @@ impl Ui {
                         if v.is_some() && v != last_verse {
                             last_verse = v;
                             let mut s = self.speaking;
-                            s.set(Some(Speaking { verse: v, ..sp }));
+                            let now = Speaking { verse: v, ..sp };
+                            s.set(Some(now));
+                            tell_session(&self.lib(), &now);
                             let here = *self.place.peek();
                             if *self.view.peek() == View::Reader && (here.book.osis, here.chapter) == (sp.book.osis, sp.chapter) {
                                 self.scroll_to_verse(v);
@@ -3521,15 +3640,21 @@ impl Ui {
                         }
                     }
                     crate::speech::State::Done(id) if { heard = true; verse_of(&id) == Some(sp.last) } => {
-                        // on to the next chapter, if the reader is still there
                         let here = *self.place.peek();
-                        if (here.book.osis, here.chapter) == (sp.book.osis, sp.chapter)
-                            && let Some((book, chapter)) = self.lib().step_chapter(sp.book, sp.chapter, true)
-                        {
-                            self.show(Place { book, chapter, verse: None });
-                            self.listen(None);
-                        } else {
-                            self.stop_listening();
+                        let still_here = (here.book.osis, here.chapter) == (sp.book.osis, sp.chapter);
+                        match sp.passage {
+                            // picked verses: again, or done
+                            Some((a, _)) if sp.repeat && still_here => self.listen_passage(Some(a), sp.passage),
+                            Some(_) => self.stop_listening(),
+                            None if sp.repeat && still_here => self.listen(None),
+                            // on to the next chapter, if the reader is still there
+                            None => match self.lib().step_chapter(sp.book, sp.chapter, true).filter(|_| still_here) {
+                                Some((book, chapter)) => {
+                                    self.show(Place { book, chapter, verse: None });
+                                    self.listen(None);
+                                }
+                                None => self.stop_listening(),
+                            },
                         }
                         return;
                     }
@@ -3545,13 +3670,16 @@ impl Ui {
         });
     }
 
-    /// Read faster or slower, from the verse being read.
+    /// Read faster or slower, from the verse being read (or, paused, when
+    /// it plays again).
     fn listen_rate(mut self, faster: bool) {
         let Some(sp) = *self.speaking.peek() else { return };
         let i = RATES.iter().position(|r| *r == sp.rate).unwrap_or(1);
         let j = if faster { (i + 1).min(RATES.len() - 1) } else { i.saturating_sub(1) };
         self.speaking.set(Some(Speaking { rate: RATES[j], ..sp }));
-        self.listen(sp.verse);
+        if !sp.paused {
+            self.listen_passage(sp.verse, sp.passage);
+        }
     }
 
     /// The sleep timer: off, 15, 30, 60 minutes, off…
@@ -4531,6 +4659,7 @@ fn Reader(lib: LibHandle, library_dir: PathBuf, problems: Vec<String>, start: St
         book_query: use_signal(String::new),
         book_marks: use_hook(|| CopyValue::new(Default::default())),
         menu_open: use_signal(|| false),
+        fullscreen: use_signal(|| false),
         tab_menu: use_signal(|| None),
         tab_menu_top: use_signal(|| 0.0),
         adding: use_signal(|| None),
@@ -4731,6 +4860,18 @@ fn Reader(lib: LibHandle, library_dir: PathBuf, problems: Vec<String>, start: St
             if let WindowEvent::KeyboardInput { event, .. } = event
                 && event.state == ElementState::Pressed
                 && !event.repeat
+                && event.logical_key == Key::Named(NamedKey::F11)
+            {
+                let on = !*ui.fullscreen.peek();
+                if on {
+                    let mut v = ui.view;
+                    v.set(View::Reader);
+                }
+                let mut f = ui.fullscreen;
+                f.set(on);
+            } else if let WindowEvent::KeyboardInput { event, .. } = event
+                && event.state == ElementState::Pressed
+                && !event.repeat
                 && matches!(event.logical_key, Key::Named(NamedKey::BrowserBack | NamedKey::Escape))
                 && !ui.back()
             {
@@ -4749,7 +4890,25 @@ fn Reader(lib: LibHandle, library_dir: PathBuf, problems: Vec<String>, start: St
     });
     let css = use_memo(move || {
         let st = (ui.settings)();
-        crate::style::css(st.text_size, dark()) + &crate::style::reading_css(st.red_letters, st.line_spacing, dark())
+        crate::style::page_css(&st, dark())
+    });
+    // fullscreen: the window fills the screen (desktop), the system bars
+    // hide (Android); only while reading
+    let window = use_hook(try_consume_context::<std::sync::Arc<dyn dioxus_native::winit::window::Window>>);
+    use_effect(move || {
+        let on = (ui.fullscreen)() && (ui.view)() == View::Reader;
+        #[cfg(target_os = "android")]
+        {
+            let _ = &window;
+            let _ = crate::picker::call_activity("setFullscreen", Some(if on { "on" } else { "off" }));
+        }
+        #[cfg(not(target_os = "android"))]
+        if let Some(w) = &window {
+            use dioxus_native::winit::monitor::Fullscreen;
+            if on != w.fullscreen().is_some() {
+                w.set_fullscreen(on.then_some(Fullscreen::Borderless(None)));
+            }
+        }
     });
     // Android: keep the screen on if asked
     use_effect(move || {
@@ -4977,6 +5136,9 @@ fn Reader(lib: LibHandle, library_dir: PathBuf, problems: Vec<String>, start: St
                 }
             }
     });
+    // fullscreen: the reading alone
+    let full = view == View::Reader && (ui.fullscreen)();
+    let tab_row = tab_row.filter(|_| !full);
     let (tabs_top, tabs_in_area) = if tabs_inline { (None, tab_row) } else { (tab_row, None) };
     // the open list for a pane in a window of its own is shown there
     let adding_popped = ui.add_to.read().is_some_and(|k| ui.work.read().get(k).is_some_and(|p| p.popped));
@@ -5062,7 +5224,8 @@ fn Reader(lib: LibHandle, library_dir: PathBuf, problems: Vec<String>, start: St
             }
         }
     };
-    let (hbar_top, hbar_in_area) = if tabs_inline { (None, Some(hbar)) } else { (Some(hbar), None) };
+    let hbar = (!full).then_some(hbar);
+    let (hbar_top, hbar_in_area) = if tabs_inline { (None, hbar) } else { (hbar, None) };
     #[cfg(target_os = "android")]
     let platform_css = insets().css();
     #[cfg(not(target_os = "android"))]
@@ -5071,7 +5234,7 @@ fn Reader(lib: LibHandle, library_dir: PathBuf, problems: Vec<String>, start: St
     rsx! {
         style { {css()} }
         style { {platform_css} }
-        div { class: "app",
+        div { class: if full { "app full" } else { "app" },
             // a divider being dragged follows the pointer anywhere in the window
             onpointermove: move |e: Event<PointerData>| {
                 if ui.drag.peek().is_some() {
@@ -5129,6 +5292,15 @@ fn Reader(lib: LibHandle, library_dir: PathBuf, problems: Vec<String>, start: St
             }
             {hbar_top}
             {tabs_top}
+            if full {
+                button {
+                    class: "fs-exit",
+                    id: "fullscreen-exit",
+                    title: "Show the header and tabs again (Back, Escape or F11)",
+                    onclick: move |_| { let mut f = ui.fullscreen; f.set(false); },
+                    "Exit fullscreen"
+                }
+            }
             if *ui.menu_open.read() || ui.tab_menu.read().is_some() || (ui.adding.read().is_some() && !adding_popped) {
                 div { class: "shade", id: "shade", onclick: move |_| { ui.close_overlays(); } }
             }
@@ -5285,11 +5457,32 @@ fn Reader(lib: LibHandle, library_dir: PathBuf, problems: Vec<String>, start: St
             }
             if let Some(sp) = speaking {
                 div { class: "pickbar player", id: "player",
-                    span { class: "pick-label", if let Some(v) = sp.verse { "Reading {sp.book.name} {sp.chapter}:{v}" } else { "Reading {sp.book.name} {sp.chapter}" } }
-                    button { id: "listen-stop", class: "primary", onclick: move |_| ui.stop_listening(), "Stop" }
+                    span { class: "pick-label",
+                        {
+                            let doing = if sp.paused { "Paused at" } else { "Reading" };
+                            let at = match sp.verse { Some(v) => format!("{} {}:{v}", sp.book.name, sp.chapter), None => format!("{} {}", sp.book.name, sp.chapter) };
+                            match sp.passage {
+                                Some((a, b)) => format!("{doing} {at} (verses {a}–{b})"),
+                                None => format!("{doing} {at}"),
+                            }
+                        }
+                    }
+                    if sp.paused {
+                        button { id: "listen-play", class: "primary", onclick: move |_| ui.resume_listening(), "Play" }
+                    } else {
+                        button { id: "listen-pause", class: "primary", onclick: move |_| ui.pause_listening(), "Pause" }
+                    }
+                    button { id: "listen-stop", onclick: move |_| ui.stop_listening(), "Stop" }
                     button { id: "listen-slower", onclick: move |_| ui.listen_rate(false), "Slower" }
                     span { class: "rate", "{sp.rate}×" }
                     button { id: "listen-faster", onclick: move |_| ui.listen_rate(true), "Faster" }
+                    button {
+                        id: "listen-repeat",
+                        class: if sp.repeat { "toggle on" } else { "toggle" },
+                        title: if sp.passage.is_some() { "Read these verses again at their end" } else { "Read this chapter again at its end, instead of going on" },
+                        onclick: move |_| ui.toggle_repeat(),
+                        "Repeat"
+                    }
                     button {
                         id: "listen-sleep",
                         onclick: move |_| ui.sleep_timer(),
@@ -5316,7 +5509,7 @@ fn Reader(lib: LibHandle, library_dir: PathBuf, problems: Vec<String>, start: St
                     button { id: "note-add", onclick: move |_| pk.new_note(), "Add note" }
                     button { id: "notes-about", onclick: move |_| pk.open_about(), "Notes…" }
                     button { id: "bookmark", onclick: move |_| pk.toggle_bookmark(), if bookmarked { "Remove bookmark" } else { "Bookmark" } }
-                    button { id: "listen-from", onclick: move |_| pk.listen(Some(a)), "Listen" }
+                    button { id: "listen-from", onclick: move |_| pk.listen_picked(a, b), "Listen" }
                     button {
                         id: "label-btn",
                         class: if hl_menu { "toggle on" } else { "" },
@@ -7058,6 +7251,17 @@ fn row_view(ui: Ui, cx: &Drawn, lib: &Library, row: &Row, cols: &[usize], interl
     }
 }
 
+/// Tell the system's media controls (notification, lock screen, headset)
+/// what is being read.
+fn tell_session(lib: &Library, sp: &Speaking) {
+    let title = match sp.verse {
+        Some(v) => format!("{} {}:{v}", sp.book.name, sp.chapter),
+        None => format!("{} {}", sp.book.name, sp.chapter),
+    };
+    let what = lib.entries.get(sp.col).map(|e| e.abbrev.clone()).unwrap_or_else(|| "Barley".into());
+    crate::speech::session(&if sp.paused { crate::speech::Session::Paused(title, what) } else { crate::speech::Session::Playing(title, what) });
+}
+
 fn lang_class(lib: &Library, i: usize) -> &'static str {
     match lib.entries[i].language.as_str() {
         "hbo" | "he" | "arc" => "heb",
@@ -8404,6 +8608,28 @@ fn settings_view(ui: Ui) -> Element {
                     }
                 }
             }
+            div { class: "group wrap",
+                span { class: "muted small", "Font:" }
+                for (f, id, name) in [(Font::Gentium, "font-gentium", "Gentium"), (Font::Serif, "font-serif", "System serif"), (Font::Sans, "font-sans", "System sans-serif")] {
+                    button {
+                        id: "{id}",
+                        class: if s.font == f { "toggle on" } else { "toggle" },
+                        onclick: move |_| ui.set_settings(Settings { font: f, ..s }),
+                        "{name}"
+                    }
+                }
+            }
+            div { class: "group wrap",
+                span { class: "muted small", "Margins:" }
+                for (m, name) in barley_core::settings::MARGINS.iter().copied() {
+                    button {
+                        id: "margins-{m}",
+                        class: if s.margins == m { "toggle on" } else { "toggle" },
+                        onclick: move |_| ui.set_settings(Settings { margins: m, ..s }),
+                        "{name}"
+                    }
+                }
+            }
             h3 { "Backup and restore" }
             p { class: "plan-meta", "A backup is one file with your notes, bookmarks, labels, reading plans and settings, and the lists of your repositories, trusted keys and resources. Restoring merges it with what is here." }
             div { class: "group wrap",
@@ -9028,7 +9254,7 @@ fn PoppedPane(ui: Ui, pane: u64) -> Element {
         Theme::Dark => true,
         Theme::System => (ui.system_dark)(),
     };
-    let css = crate::style::css(st.text_size, dark) + &crate::style::reading_css(st.red_letters, st.line_spacing, dark);
+    let css = crate::style::page_css(&st, dark);
     rsx! {
         style { {css} }
         div { class: "app popped",
@@ -9968,6 +10194,19 @@ fn menu_view(ui: Ui, view: View, can_listen: bool) -> Element {
                     },
                     "Listen"
                 }
+            }
+            button {
+                class: "drawer-item",
+                id: "menu-fullscreen",
+                onclick: move |_| {
+                    let mut m = ui.menu_open;
+                    m.set(false);
+                    let mut v = ui.view;
+                    v.set(View::Reader);
+                    let mut f = ui.fullscreen;
+                    f.set(true);
+                },
+                "Fullscreen"
             }
             button { class: item(View::Library), id: "menu-library", onclick: move |_| ui.menu_go(View::Library), "Library" }
             div { class: "drawer-note", "Get and update Bibles, commentaries, dictionaries and books" }

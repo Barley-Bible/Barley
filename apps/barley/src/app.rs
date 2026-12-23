@@ -189,6 +189,8 @@ struct Ui {
     pop: Signal<Option<WordKey>>,
     /// Reading aloud, if it is.
     speaking: Signal<Option<Speaking>>,
+    /// Where reading aloud was stopped, for Play from a car or a headset.
+    stopped_at: CopyValue<Option<Place>>,
     /// Whether the window is a phone held upright (narrow and taller than
     /// wide): then two or more Bibles are shown as panes, one above the other.
     portrait: Signal<bool>,
@@ -3514,6 +3516,10 @@ impl Ui {
 
     fn stop_listening(mut self) {
         crate::speech::stop();
+        if let Some(sp) = *self.speaking.peek() {
+            let mut at = self.stopped_at;
+            at.set(Some(Place { book: sp.book, chapter: sp.chapter, verse: sp.verse }));
+        }
         self.speaking.set(None);
         crate::speech::session(&crate::speech::Session::Stopped);
     }
@@ -3572,12 +3578,18 @@ impl Ui {
         self.speaking.set(Some(Speaking { repeat: !sp.repeat, ..sp }));
     }
 
-    /// A button pressed on a headset, a Bluetooth device, the notification
-    /// or the lock screen.
+    /// A button pressed on a headset, a Bluetooth device, the notification,
+    /// the lock screen or a car's screen.
     fn media_command(self, c: crate::speech::Command) {
         use crate::speech::Command;
+        let speaking = self.speaking.peek().is_some();
         let paused = self.speaking.peek().is_some_and(|s| s.paused);
         match c {
+            Command::Play | Command::Toggle if !speaking => self.listen_here(),
+            Command::Search(q) if q.is_empty() && !speaking => self.listen_here(),
+            Command::Search(q) if q.is_empty() => self.resume_listening(),
+            Command::Open(id) => self.listen_at(&id, &id),
+            Command::Search(q) => self.listen_at(&spoken_reference(&q), &q),
             Command::Play => self.resume_listening(),
             Command::Pause => self.pause_listening(),
             Command::Toggle if paused => self.resume_listening(),
@@ -3586,6 +3598,95 @@ impl Ui {
             Command::Previous => self.listen_step(false),
             Command::Stop => self.stop_listening(),
         }
+    }
+
+    /// Play with nothing being read: from the chapter shown, at the verse
+    /// where reading aloud stopped here (or the verse shown).
+    fn listen_here(self) {
+        let here = *self.place.peek();
+        let at = self.stopped_at.peek().filter(|p| (p.book.osis, p.chapter) == (here.book.osis, here.chapter));
+        self.listen(at.map_or(here.verse, |p| p.verse));
+    }
+
+    /// Read aloud from a reference chosen on a car's screen or asked for by
+    /// voice (`asked`, as said). One that isn't found is said where it was
+    /// asked, never read from somewhere near it.
+    fn listen_at(self, reference: &str, asked: &str) {
+        let lib = self.lib();
+        let fail = |m: String| {
+            crate::speech::session(&crate::speech::Session::Error(m.clone()));
+            let mut n = self.notice;
+            n.set(Some(m));
+        };
+        match parse_place(reference) {
+            Ok(p) if lib.verses(p.book, p.chapter).is_empty() => fail(format!("{} is not in your library.", p.label())),
+            Ok(p) => {
+                self.go(p);
+                self.listen(p.verse);
+            }
+            Err(_) => fail(format!("Barley didn't find “{asked}”. Ask for a book and chapter, such as John 3.")),
+        }
+    }
+
+    /// What a car's screen (Android Auto, Gearslip) offers to play: the
+    /// place being read, then the chapters left of each reading plan's
+    /// next day.
+    fn car_list(self) -> Vec<(String, String, String)> {
+        let here = *self.place.peek();
+        // while reading, the chapter (a car's list isn't redrawn at every
+        // verse); stopped, the verse it stopped at
+        let speaking = *self.speaking.peek();
+        let at = match speaking {
+            Some(s) => Some(Place { book: s.book, chapter: s.chapter, verse: None }),
+            None => *self.stopped_at.peek(),
+        };
+        let here = at.filter(|p| (p.book.osis, p.chapter) == (here.book.osis, here.chapter)).unwrap_or(here);
+        let id = |b: &barley_core::sheaf_refs::Book, c: u32, v: Option<u32>| match v {
+            Some(v) => format!("{}.{c}.{v}", b.osis),
+            None => format!("{}.{c}", b.osis),
+        };
+        let mut items = vec![(id(here.book, here.chapter, here.verse), here.label(), "Continue reading".to_string())];
+        if let Ok(p) = &*self.progress.peek() {
+            let today = today();
+            for (pl, s) in p.started() {
+                let Some(d) = p.status(pl, &s, today).next else { continue };
+                for ps in &pl.days[d] {
+                    for (b, c) in ps.chapters().filter(|&(b, c)| !p.chapter_done(&s, b, c)) {
+                        if (b.osis, c) != (here.book.osis, here.chapter) || here.verse.is_some() {
+                            items.push((id(b, c, None), format!("{} {c}", b.name), format!("{}, day {}", pl.name, d + 1)));
+                        }
+                    }
+                }
+            }
+        }
+        items.truncate(20);
+        items
+    }
+
+    /// Media buttons while nothing is read (the reading's own loop takes
+    /// them while it reads), and the car's list kept up to date. Only on
+    /// Android and in UI tests, where there are such buttons.
+    fn watch_media(self) {
+        if !crate::speech::has_media_buttons() {
+            return;
+        }
+        spawn(async move {
+            let mut sent: Option<Vec<(String, String, String)>> = None;
+            loop {
+                let list = self.car_list();
+                if sent.as_ref() != Some(&list) {
+                    crate::speech::browse(&list);
+                    sent = Some(list);
+                }
+                if self.speaking.peek().is_none()
+                    && let Some(c) = crate::speech::command()
+                {
+                    self.media_command(c);
+                    continue;
+                }
+                sleep_ms(1000).await;
+            }
+        });
     }
 
     /// Follow the speech: mark the verse being read, go on to the next
@@ -4691,6 +4792,7 @@ fn Reader(lib: LibHandle, library_dir: PathBuf, problems: Vec<String>, start: St
         split_panes: use_hook(|| CopyValue::new(vec![])),
         pop: use_signal(|| None),
         speaking: use_signal(|| None),
+        stopped_at: use_hook(|| CopyValue::new(None)),
         library_dir: use_hook(|| CopyValue::new(library_dir.clone())),
         view: use_signal(|| if lib.0.entries.is_empty() { View::Library } else { View::Reader }),
         problems: use_signal(|| problems.clone()),
@@ -4790,6 +4892,7 @@ fn Reader(lib: LibHandle, library_dir: PathBuf, problems: Vec<String>, start: St
         }
     });
     use_hook(|| updates::on_open(ui));
+    use_hook(|| ui.watch_media());
     // read the references in books' notes a book at a time while the app is
     // idle, so the first "Cited elsewhere" doesn't wait for all of them
     use_effect(move || {
@@ -7249,6 +7352,44 @@ fn row_view(ui: Ui, cx: &Drawn, lib: &Library, row: &Row, cols: &[usize], interl
             }
         }
     }
+}
+
+/// A reference as a voice assistant hears it ("first John chapter 3 verse
+/// 16") written as Barley reads references ("1 John 3:16").
+fn spoken_reference(q: &str) -> String {
+    let mut words: Vec<String> = q.split_whitespace().map(str::to_string).collect();
+    // "the book of John 3"
+    while words.first().is_some_and(|w| ["the", "book", "of"].contains(&w.to_lowercase().as_str())) {
+        words.remove(0);
+    }
+    if let Some(n) = words.first().and_then(|w| match w.to_lowercase().as_str() {
+        "first" | "1st" => Some("1"),
+        "second" | "2nd" => Some("2"),
+        "third" | "3rd" => Some("3"),
+        _ => None,
+    }) {
+        words[0] = n.into();
+    }
+    let mut out = String::new();
+    let mut verse = false;
+    for w in words {
+        match w.to_lowercase().as_str() {
+            "chapter" => {}
+            "verse" | "verses" => verse = true,
+            _ if verse => {
+                out.push(':');
+                out.push_str(&w);
+                verse = false;
+            }
+            _ => {
+                if !out.is_empty() {
+                    out.push(' ');
+                }
+                out.push_str(&w);
+            }
+        }
+    }
+    out
 }
 
 /// Tell the system's media controls (notification, lock screen, headset)
@@ -10443,5 +10584,22 @@ mod pane_tests {
         assert_eq!(super::pane_limit(true, 411.0), 1, "a phone, upright or sideways");
         assert_eq!(super::pane_limit(true, 800.0), 4, "a tablet");
         assert_eq!(super::pane_limit(false, 411.0), barley_core::reading::MAX_PANES, "a computer, however small its window");
+    }
+}
+
+#[cfg(test)]
+mod voice_tests {
+    #[test]
+    fn spoken_references_are_written_as_references() {
+        use super::spoken_reference as s;
+        assert_eq!(s("John 3"), "John 3");
+        assert_eq!(s("John chapter 3"), "John 3");
+        assert_eq!(s("first John chapter 3 verse 16"), "1 John 3:16");
+        assert_eq!(s("the book of Romans 8"), "Romans 8");
+        assert_eq!(s("Song of Songs 2"), "Song of Songs 2");
+        assert_eq!(s("Psalm 23 verse 4"), "Psalm 23:4");
+        for q in ["John 3", "John chapter 3", "first John chapter 3 verse 16", "the book of Romans 8", "Psalm 23 verse 4"] {
+            assert!(barley_core::parse_place(&s(q)).is_ok(), "{q}");
+        }
     }
 }

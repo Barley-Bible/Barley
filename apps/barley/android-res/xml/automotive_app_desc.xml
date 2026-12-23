@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Barley is a media app on a car's screen (Android Auto, Gearslip): Listen. -->
+<automotiveApp>
+    <uses name="media" />
+</automotiveApp>

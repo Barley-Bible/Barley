@@ -77,6 +77,26 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
+        <!-- Listen in the car: what a car's screen offers to play, and its
+             controls. Android Auto and Gearslip (its open-source alternative)
+             both list media apps that have this service and the meta-data
+             below; both are plain Android, no Google library (D22). -->
+        <service android:name="dev.dioxus.main.BrowseService"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.media.browse.MediaBrowserService" />
+            </intent-filter>
+        </service>
+        <!-- car: begin (tools/release-apk.sh turns this on once Barley's resources are in:
+             dx builds the project once before, without them)
+        <meta-data android:name="com.google.android.gms.car.application"
+            android:resource="@xml/automotive_app_desc" />
+        car: end -->
+        <!-- Gearslip's "Works with Gearslip" label (it finds Barley without it) -->
+        <meta-data android:name="app.seb3thehacker.gearslip.works_with"
+            android:value="true" />
+
         <!-- self-update: begin (lets Android's installer read the update Barley downloaded and checked) -->
         <provider android:name="dev.dioxus.main.UpdateProvider"
             android:authorities="io.github.barley_bible.barley.updates"

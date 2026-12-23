@@ -116,6 +116,11 @@ res=$gradle_dir/app/src/main/res
 rm -f "$res"/mipmap-*/ic_launcher.webp "$res"/mipmap-*/ic_launcher_round.webp \
       "$res"/drawable*/ic_launcher_foreground.xml "$res"/drawable*/ic_launcher_background.xml
 cp -r "$app"/android-res/. "$res"/
+# the car's meta-data (Android Auto, Gearslip) names a resource of ours, so
+# it is turned on only now
+m=$gradle_dir/app/src/main/AndroidManifest.xml
+sed -i -e '/<!-- car: begin/d' -e '/car: end -->/d' "$m"
+grep -q 'android:resource="@xml/automotive_app_desc"' "$m" && ! grep -q 'car: begin' "$m" || { echo "couldn't turn on the car meta-data in $m" >&2; exit 1; }
 
 # 2. the release build shrinks Java code: keep what Rust calls by name over JNI
 cat > "$gradle_dir/app/barley-keep.pro" <<'EOF'

@@ -1137,6 +1137,63 @@ fn listen_reads_the_chapter_in_a_translation() {
     h.pump();
 }
 
+/// A car's screen (Android Auto, Gearslip): what it offers to play, a
+/// chapter chosen there, a passage asked for by voice, and Play with
+/// nothing being read.
+#[test]
+fn listen_from_a_cars_screen() {
+    use barley::speech::{Command, headless_browse, headless_press, headless_session, headless_spoken};
+    let (_data, lib) = data_dir("car");
+    let mut h = app(&lib, Start { place: Some("Gen 1".into()), ..Default::default() });
+    let ids = || headless_spoken().into_iter().map(|(id, _)| id).collect::<Vec<_>>();
+    settle(&mut h, |_| headless_browse() == "Gen.1\tGenesis 1\tContinue reading");
+    // a reading plan's next chapters follow the place being read
+    screen(&mut h, "plans");
+    h.click("#plan-start-bible-year");
+    screen(&mut h, "plans");
+    settle(&mut h, |_| headless_browse().lines().count() == 3);
+    assert_eq!(
+        headless_browse(),
+        "Gen.1\tGenesis 1\tContinue reading\nGen.2\tGenesis 2\tThe Bible in a year, day 1\nGen.3\tGenesis 3\tThe Bible in a year, day 1",
+        "Genesis 1 is offered once"
+    );
+
+    // Play with nothing read: the chapter being read
+    headless_press(Command::Play);
+    settle(&mut h, |h| h.query("#player").is_some());
+    assert!(h.text_content("#player").contains("Reading Genesis 1"), "{}", h.text_content("#player"));
+    assert_eq!(ids().first().map(String::as_str), Some("title:Gen.1"));
+    headless_press(Command::Stop);
+    settle(&mut h, |h| h.query("#player").is_none());
+
+    // a chapter chosen on the car's screen
+    headless_press(Command::Open("Mal.4".into()));
+    settle(&mut h, |h| h.text_content("#title") == "Malachi 4" && h.query("#player").is_some());
+    assert_eq!(ids().first().map(String::as_str), Some("title:Mal.4"));
+    assert!(headless_session().starts_with("playing\tMalachi 4"), "{}", headless_session());
+    settle(&mut h, |_| headless_browse().starts_with("Mal.4"));
+    // asked for by voice, while reading
+    headless_press(Command::Search("Malachi chapter 3 verse 18".into()));
+    settle(&mut h, |_| ids() == ["Mal.3.18"]);
+    assert_eq!(h.text_content("#title"), "Malachi 3:18");
+    h.click("#listen-stop");
+    h.pump();
+    // what can't be read is said on the car's screen, and nothing is read
+    headless_press(Command::Open("Gen.2".into()));
+    settle(&mut h, |_| headless_session().starts_with("error\t"));
+    assert_eq!(headless_session(), "error\tGenesis 2 is not in your library.");
+    assert!(ids().is_empty() && h.query("#player").is_none());
+    headless_press(Command::Search("Hezekiah 4".into()));
+    settle(&mut h, |_| headless_session().contains("Hezekiah"));
+    assert_eq!(headless_session(), "error\tBarley didn't find “Hezekiah 4”. Ask for a book and chapter, such as John 3.");
+    // "play Barley": from where reading stopped
+    headless_press(Command::Search(String::new()));
+    settle(&mut h, |h| h.query("#player").is_some());
+    assert_eq!(ids(), ["Mal.3.18"], "where it stopped in Malachi 3");
+    h.click("#listen-stop");
+    h.pump();
+}
+
 #[test]
 fn fullscreen_font_and_margins() {
     let (_data, lib) = data_dir("fullscreen");

@@ -402,6 +402,11 @@ impl Progress {
         passage.chapters().filter(|&(b, c)| self.read_since(b, c, started.at)).count() as u32
     }
 
+    /// Whether one chapter is done in a started plan.
+    pub fn chapter_done(&self, started: &Started, book: &Book, chapter: u32) -> bool {
+        self.read_since(book, chapter, started.at)
+    }
+
     pub fn day_done(&self, started: &Started, day: &[Passage]) -> bool {
         day.iter().all(|p| self.passage_done(started, p))
     }

@@ -16,6 +16,8 @@
 //! [`command`]); a foreground service keeps Barley running with the screen
 //! off.
 
+use std::cell::RefCell;
+#[cfg(not(target_os = "android"))]
 use std::sync::Mutex;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -28,9 +30,9 @@ pub enum State {
     Error(String),
 }
 
-/// A button pressed on a headset, a Bluetooth device, the notification or
-/// the lock screen.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// A button pressed on a headset, a Bluetooth device, the notification,
+/// the lock screen or a car's screen (Android Auto, Gearslip).
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Command {
     Play,
     Pause,
@@ -39,6 +41,10 @@ pub enum Command {
     Next,
     Previous,
     Stop,
+    /// An item of [`browse`]'s list chosen on a car's screen: its id.
+    Open(String),
+    /// Asked for by voice ("play John 3 on Barley"); empty: anything.
+    Search(String),
 }
 
 impl Command {
@@ -51,7 +57,11 @@ impl Command {
             "next" => Command::Next,
             "previous" => Command::Previous,
             "stop" => Command::Stop,
-            _ => return None,
+            _ => match s.split_once(':') {
+                Some(("open", id)) => Command::Open(id.into()),
+                Some(("search", q)) => Command::Search(q.trim().into()),
+                _ => return None,
+            },
         })
     }
 }
@@ -64,6 +74,9 @@ pub enum Session {
     Playing(String, String),
     Paused(String, String),
     Stopped,
+    /// Something asked for that can't be read, said where the controls are
+    /// (a car's screen above all, where Barley's own notice isn't seen).
+    Error(String),
 }
 
 impl Session {
@@ -74,15 +87,21 @@ impl Session {
             Session::Playing(t, w) => format!("playing\t{}\t{}", clean(t), clean(w)),
             Session::Paused(t, w) => format!("paused\t{}\t{}", clean(t), clean(w)),
             Session::Stopped => "stopped".into(),
+            Session::Error(m) => format!("error\t{}", clean(m)),
         }
     }
 }
 
 static HEADLESS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-static SPOKEN: Mutex<Vec<(String, String)>> = Mutex::new(Vec::new());
-static HEADLESS_STATE: Mutex<Option<State>> = Mutex::new(None);
-static HEADLESS_SESSION: Mutex<String> = Mutex::new(String::new());
-static HEADLESS_COMMANDS: Mutex<Vec<Command>> = Mutex::new(Vec::new());
+// A headless document's speech, per thread: each UI test pumps its own
+// document on its own thread, and tests run side by side.
+thread_local! {
+    static SPOKEN: RefCell<Vec<(String, String)>> = const { RefCell::new(Vec::new()) };
+    static HEADLESS_STATE: RefCell<Option<State>> = const { RefCell::new(None) };
+    static HEADLESS_SESSION: RefCell<String> = const { RefCell::new(String::new()) };
+    static HEADLESS_COMMANDS: RefCell<Vec<Command>> = const { RefCell::new(Vec::new()) };
+    static HEADLESS_BROWSE: RefCell<String> = const { RefCell::new(String::new()) };
+}
 #[cfg(not(target_os = "android"))]
 static DESKTOP: Mutex<Option<desktop::Speaker>> = Mutex::new(None);
 
@@ -95,43 +114,67 @@ fn headless() -> bool {
     HEADLESS.load(std::sync::atomic::Ordering::Relaxed)
 }
 
+/// Whether there are media buttons and a car's screen to listen to: on
+/// Android, and in headless UI tests.
+pub fn has_media_buttons() -> bool {
+    cfg!(target_os = "android") || headless()
+}
+
 /// What a headless document was last asked to speak: (id, text).
 pub fn headless_spoken() -> Vec<(String, String)> {
-    SPOKEN.lock().unwrap().clone()
+    SPOKEN.with_borrow(|s| s.clone())
 }
 
 /// Headless: as if the engine had spoken every item it was given.
 pub fn headless_finish() {
-    let last = SPOKEN.lock().unwrap().last().map(|(id, _)| id.clone());
-    *HEADLESS_STATE.lock().unwrap() = last.map(State::Done);
+    let last = SPOKEN.with_borrow(|s| s.last().map(|(id, _)| id.clone()));
+    HEADLESS_STATE.set(last.map(State::Done));
 }
 
 /// Headless: as if this button had been pressed.
 pub fn headless_press(c: Command) {
-    HEADLESS_COMMANDS.lock().unwrap().push(c);
+    HEADLESS_COMMANDS.with_borrow_mut(|q| q.push(c));
 }
 
 /// Headless: what the media controls were last told ([`Session`]'s spec).
 pub fn headless_session() -> String {
-    HEADLESS_SESSION.lock().unwrap().clone()
+    HEADLESS_SESSION.with_borrow(|s| s.clone())
 }
 
 /// Tell the system's media controls what is happening. On Android this
 /// also starts or stops the service that keeps reading with the screen off.
 pub fn session(s: &Session) {
     if headless() {
-        *HEADLESS_SESSION.lock().unwrap() = s.spec();
+        HEADLESS_SESSION.set(s.spec());
     } else {
         #[cfg(target_os = "android")]
         let _ = crate::picker::call_activity("listenSession", Some(&s.spec()));
     }
 }
 
+/// What a car's screen offers to play: (id, title, subtitle). An id goes
+/// back as [`Command::Open`].
+pub fn browse(items: &[(String, String, String)]) {
+    let clean = |s: &str| s.replace(['\t', '\n', '\r'], " ");
+    let spec = items.iter().map(|(i, t, w)| format!("{}\t{}\t{}", clean(i), clean(t), clean(w))).collect::<Vec<_>>().join("\n");
+    if headless() {
+        HEADLESS_BROWSE.set(spec);
+    } else {
+        #[cfg(target_os = "android")]
+        let _ = crate::picker::call_activity("listenBrowse", Some(&spec));
+    }
+}
+
+/// Headless: what [`browse`] was last given, as lines of id, title and
+/// subtitle (tab-separated).
+pub fn headless_browse() -> String {
+    HEADLESS_BROWSE.with_borrow(|s| s.clone())
+}
+
 /// A button pressed since the last call, if any.
 pub fn command() -> Option<Command> {
     if headless() {
-        let mut c = HEADLESS_COMMANDS.lock().unwrap();
-        return (!c.is_empty()).then(|| c.remove(0));
+        return HEADLESS_COMMANDS.with_borrow_mut(|c| (!c.is_empty()).then(|| c.remove(0)));
     }
     #[cfg(target_os = "android")]
     {
@@ -148,8 +191,8 @@ pub fn start(rate: f32, items: &[(String, String)]) -> Result<(), String> {
         return Err("there is no text to read here".into());
     }
     if headless() {
-        *SPOKEN.lock().unwrap() = items.to_vec();
-        *HEADLESS_STATE.lock().unwrap() = None;
+        SPOKEN.set(items.to_vec());
+        HEADLESS_STATE.set(None);
         return Ok(());
     }
     #[cfg(target_os = "android")]
@@ -173,8 +216,8 @@ pub fn start(rate: f32, items: &[(String, String)]) -> Result<(), String> {
 /// Stop speaking.
 pub fn stop() {
     if headless() {
-        SPOKEN.lock().unwrap().clear();
-        *HEADLESS_STATE.lock().unwrap() = None;
+        SPOKEN.with_borrow_mut(|s| s.clear());
+        HEADLESS_STATE.set(None);
         return;
     }
     #[cfg(target_os = "android")]
@@ -188,11 +231,11 @@ pub fn stop() {
 /// What is being spoken.
 pub fn state() -> State {
     if headless() {
-        if let Some(s) = HEADLESS_STATE.lock().unwrap().clone() {
+        if let Some(s) = HEADLESS_STATE.with_borrow(|s| s.clone()) {
             return s;
         }
-        return match SPOKEN.lock().unwrap().first() {
-            Some((id, _)) => State::At(id.clone()),
+        return match SPOKEN.with_borrow(|s| s.first().cloned()) {
+            Some((id, _)) => State::At(id),
             None => State::Idle,
         };
     }
@@ -336,6 +379,11 @@ mod tests {
         use super::{Command, Session};
         assert_eq!(Command::parse("toggle"), Some(Command::Toggle));
         assert_eq!(Command::parse("previous"), Some(Command::Previous));
+        assert_eq!(Command::parse("open:John.3"), Some(Command::Open("John.3".into())));
+        assert_eq!(Command::parse("search: John 3:16 "), Some(Command::Search("John 3:16".into())));
+        assert_eq!(Command::parse("search:"), Some(Command::Search(String::new())));
+        assert_eq!(Command::parse("rewind"), None);
+        assert_eq!(Session::Error("No\tsuch".into()).spec(), "error\tNo such");
         assert_eq!(Command::parse(""), None);
         assert_eq!(Session::Playing("Genesis 1:3".into(), "BSB\tx".into()).spec(), "playing\tGenesis 1:3\tBSB x");
         assert_eq!(Session::Stopped.spec(), "stopped");

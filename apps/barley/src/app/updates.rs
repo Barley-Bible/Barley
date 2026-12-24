@@ -252,7 +252,13 @@ pub(super) fn updates_settings(ui: Ui) -> Element {
                 }
                 State::Installing => rsx! { p { class: "muted small", id: "update-progress", "Checking and installing…" } },
                 State::Installed(v) => rsx! {
-                    div { class: "note", id: "update-installed", "Barley {v} is installed. It runs when Barley next starts. If it can't start, the version you have now comes back by itself." }
+                    div { class: "note", id: "update-installed",
+                        if update::kind() == update::Kind::Deb {
+                            "Barley {v} is installed. It runs when Barley next starts."
+                        } else {
+                            "Barley {v} is installed. It runs when Barley next starts. If it can't start, the version you have now comes back by itself."
+                        }
+                    }
                     div { class: "group wrap",
                         button { id: "update-restart", onclick: move |_| close(ui, true), "Restart Barley now" }
                     }

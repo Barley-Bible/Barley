@@ -104,8 +104,11 @@ itself: Android doesn't allow it. Tested on the plain AOSP emulator (2026-12-21)
 mislabelled APK, and one signed with another key.
 
 From the Debian package (`.deb`), Barley checks the package the same way: that it is Barley at the version and build the
-signed file names, and that the program in it runs here and says so. Then it opens the package with the system's software
-installer (COSMIC Store on Pop!_OS, GNOME Software, …), which asks for your password; restart Barley afterwards.
+signed file names, and that the program in it runs here and says so. Then it installs it with `pkexec apt-get install -y
+FILE`: the system asks for your password, and Barley says how it went (cancelled, not allowed, or apt's own error, with the
+`sudo apt install` line to do it by hand); restart Barley afterwards. It used to open the package with the software
+installer, but COSMIC Store (and others) show a package that is already installed as installed, with only Uninstall, so an
+update couldn't be installed there (found with 1.3, 2026-12-23). Without `pkexec`, the software installer still opens it.
 
 On Windows, Barley checks the setup program against the signed file, starts it, and closes so that its files can be
 replaced; the setup offers to start Barley again at the end.

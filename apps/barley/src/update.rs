@@ -11,8 +11,10 @@
 //!
 //! From a Debian package (`.deb`), the same: Barley checks that the package is
 //! Barley and the version and build the signed file names, runs the program
-//! in it once (`--build-info`), and opens it with the system's installer,
-//! which asks for the user's password.
+//! in it once (`--build-info`), and installs it with `pkexec apt-get install`
+//! (the system asks for the user's password). Software centres such as COSMIC
+//! Store show a package that is already installed as installed, with only
+//! Uninstall, so they are used only where there is no `pkexec`.
 //!
 //! On Windows, Barley runs the checked setup program and closes, so that its
 //! files can be replaced.
@@ -399,8 +401,8 @@ pub fn install(store: Store, found: Found) {
     set(if found.file.is_some() { State::Installing } else { State::Downloading(PathBuf::new(), 0) });
     std::thread::spawn(move || {
         set(match fetch_and_replace(&store, &c, &found) {
-            Ok(()) if kind() != Kind::Program => State::Confirm(found),
-            Ok(()) => State::Installed(found.release.release.version),
+            Ok(Handed::ToInstaller) => State::Confirm(found),
+            Ok(Handed::Installed) => State::Installed(found.release.release.version),
             Err(e) => {
                 clear_picked(&store);
                 State::Failed(e)
@@ -409,7 +411,16 @@ pub fn install(store: Store, found: Found) {
     });
 }
 
-fn fetch_and_replace(store: &Store, c: &Config, found: &Found) -> Result<(), String> {
+/// How far an update got.
+#[derive(Debug)]
+enum Handed {
+    /// In place: it runs when Barley next starts.
+    Installed,
+    /// With the system's installer, or Barley's setup, which asks the user.
+    ToInstaller,
+}
+
+fn fetch_and_replace(store: &Store, c: &Config, found: &Found) -> Result<Handed, String> {
     let program = kind() == Kind::Program;
     // before a large download, not after it
     if program {
@@ -437,7 +448,7 @@ fn fetch_and_replace(store: &Store, c: &Config, found: &Found) -> Result<(), Str
     // checked again from here on, in Barley's own copy
     let result = got.and_then(|()| {
         set(State::Installing);
-        if program { replace(c, r, d, &file) } else { hand_over(r, d, &file) }
+        if program { replace(c, r, d, &file).map(|()| Handed::Installed) } else { hand_over(r, d, &file) }
     });
     // the installer still has to read it
     if result.is_err() || program {
@@ -467,14 +478,51 @@ pub fn clear_leftovers(store: &Store) {
 }
 
 /// Check the download again and hand it to what installs it.
-fn hand_over(r: &Verified, d: &Download, file: &Path) -> Result<(), String> {
+fn hand_over(r: &Verified, d: &Download, file: &Path) -> Result<Handed, String> {
     let unchanged = |e: String| format!("{e} Nothing was changed.");
     d.check(file).map_err(|e| unchanged(format!("The update wasn't used: {e}.")))?;
     match kind() {
-        Kind::Apk => hand_over_apk(r, file).map_err(unchanged),
-        Kind::Deb => deb::check(file, &r.release.version, r.release.build).and_then(|()| open_with_system(file)).map_err(unchanged),
-        Kind::Setup => run_setup(file).map_err(unchanged),
+        Kind::Apk => hand_over_apk(r, file).map(|()| Handed::ToInstaller).map_err(unchanged),
+        Kind::Deb => {
+            deb::check(file, &r.release.version, r.release.build).map_err(unchanged)?;
+            install_deb(file)
+        }
+        Kind::Setup => run_setup(file).map(|()| Handed::ToInstaller).map_err(unchanged),
         Kind::Program => Err("This copy of Barley replaces its own program.".into()),
+    }
+}
+
+/// A checked `.deb`: installed by apt as root, after the system asks for
+/// the user's password (`pkexec`); without `pkexec`, opened with the
+/// desktop's software installer.
+fn install_deb(file: &Path) -> Result<Handed, String> {
+    use std::process::{Command, Stdio};
+    let apt = ["/usr/bin/apt-get", "/bin/apt-get"].into_iter().find(|p| Path::new(p).exists());
+    let Some(apt) = apt else { return open_with_system(file).map(|()| Handed::ToInstaller) };
+    // -y: there is no terminal to answer in; a path, so apt reads this file
+    let out = Command::new("pkexec").arg(apt).args(["install", "-y", "-q"]).arg(file).stdin(Stdio::null()).output();
+    match out {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => open_with_system(file).map(|()| Handed::ToInstaller),
+        Err(e) => Err(format!("The system's password prompt (pkexec) couldn't be started: {e}. Nothing was changed.")),
+        Ok(o) => apt_result(o.status.code(), &String::from_utf8_lossy(&o.stderr), file),
+    }
+}
+
+/// What `pkexec apt-get install` ended with: pkexec's own codes (126: the
+/// prompt was closed, 127: not allowed), else apt's.
+fn apt_result(code: Option<i32>, stderr: &str, file: &Path) -> Result<Handed, String> {
+    let yourself = format!("You can install it yourself in a terminal: sudo apt install {}", file.display());
+    match code {
+        Some(0) => Ok(Handed::Installed),
+        Some(126) => Err("Installing was cancelled at the password prompt. Nothing was changed.".into()),
+        Some(127) => Err(format!("The system didn't allow installing (the password wasn't accepted, or this account may not install software). Nothing was changed. {yourself}")),
+        _ => {
+            // apt's own messages ("E: …"), not its notes ("N: …", "W: …")
+            let said: Vec<&str> = stderr.lines().filter(|l| l.starts_with("E:")).collect();
+            let said = if said.is_empty() { stderr.lines().last().unwrap_or("").trim().to_string() } else { said.join(" ") };
+            let said = if said.is_empty() { String::new() } else { format!(": {said}") };
+            Err(format!("apt couldn't install the update{said}. {yourself}"))
+        }
     }
 }
 
@@ -908,6 +956,17 @@ mod deb {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn what_apt_ended_with_is_said() {
+        let f = Path::new("/home/u/.local/share/barley/updates/barley_1.3-57_amd64.deb");
+        assert!(matches!(apt_result(Some(0), "N: Download is performed unsandboxed as root", f), Ok(Handed::Installed)));
+        assert!(apt_result(Some(126), "", f).unwrap_err().contains("cancelled"));
+        assert!(apt_result(Some(127), "", f).unwrap_err().contains("sudo apt install /home/u/.local/share/barley/updates/barley_1.3-57_amd64.deb"));
+        let e = apt_result(Some(100), "W: something\nE: Could not get lock /var/lib/dpkg/lock-frontend\nN: note", f).unwrap_err();
+        assert!(e.starts_with("apt couldn't install the update: E: Could not get lock"), "{e}");
+        assert!(apt_result(None, "", f).unwrap_err().starts_with("apt couldn't install the update. You can"));
+    }
 
     #[test]
     fn an_apk_must_be_barley_and_the_promised_build() {

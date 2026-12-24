@@ -524,16 +524,34 @@ Phases overlap. Each one has exit criteria.
   - **Key ceremony done (2026-12-21):** `barley-core::store::defaults::TRUST` holds the project's root, and the library is signed with the real keys. **Not yet:** the first official release (needs the user's own Android app key), more settings (text size and theme are done), notes sync (export and import are done, highlights included). Next: the daily-use parity list below.
 - *Exit:* R2 released on GitHub (APK and a Linux package, D25).
 
-**Daily-use parity (from AndBible's feature list, 2026-12-04)**
+**Compared with AndBible, Blue Letter Bible and Logos (2026-12-24)**
 
-The user reads with AndBible today. We compared its user guide (andbible.org/docs) with Barley; we take only feature ideas from it, never its code (GPL-3.0).
+This replaces the AndBible-only parity list of 2026-12-04, whose work order (below, all done) is kept as the record. We take only feature ideas from these apps, never their code (AndBible is GPL-3.0) or content. Sources: AndBible's 6.0 release notes and docs, Blue Letter Bible's help pages, Logos's 2025–26 release posts.
 
-- **Already ahead of it:**
-  - word study: aligned words lit across Bibles, STEPBible lexicons, readable grammar, BSB renderings, ketiv/qere, interlinear cards;
-  - "Cited elsewhere";
-  - signed packages and publisher keys; USB/SD install; Tor through Orbot;
-  - the user's own converted files, kept apart from verified ones.
-- **Work order:**
+- **What changed:** AndBible 6.0 (2026-12-19) runs on Android, iPhone and iPad, Mac, Windows and Linux (Compose Multiplatform) and syncs through Google Drive, Nextcloud, WebDAV or iCloud; its search has proximity, fuzzy and (experimental) regular expressions; it lists an AI study assistant. Logos ships a cited Study Assistant (rationed without a subscription), Smart Search, summaries, Sermon Builder and reading-plan reminders. Blue Letter Bible has devotionals, morphology search, TSK, maps, timelines and chronological plans. Being on every platform no longer sets Barley apart; privacy and study depth do.
+- **Barley is ahead in:** sync between the user's own devices with no account or cloud; signed resources from any source, USB/SD install, Tor; FOSS throughout; word study (aligned words lit across Bibles, phrase selection by the original word, readable grammar, occurrence counts and renderings, ketiv/qere, interlinear cards); "Cited elsewhere"; a study assistant that runs on the user's computer, cites exact passages and has its citations checked; converted, searchable books; Listen in the car; the user's own converted files kept apart from verified ones.
+- **Barley is behind in:**
+  - **Bibles and languages:** about 15 English Bibles plus Hebrew and Greek, against AndBible's thousands of resources and Blue Letter Bible's ~40 translations. eBible.org offers hundreds of openly licensed translations our USFM converter reads.
+  - **Compare translations** (a verse in every Bible): all three.
+  - **Search:** proximity, fuzzy and regular expressions (AndBible); **morphology search** (Blue Letter Bible, Logos).
+  - **A Passage Guide** (everything on a passage at once): Logos.
+  - **Devotionals** (Morning and Evening, Faith's Checkbook): Blue Letter Bible.
+  - **Reading plans:** chronological (Blue Letter Bible), the user's own (AndBible, Logos), reminders (Logos).
+  - **People and places, maps, timelines:** Logos (Factbook, Atlas), Blue Letter Bible.
+  - **Fuller lexicons** (Thayer's, Gesenius/BDB): Blue Letter Bible.
+  - **iPhone and Mac:** all three. **Interface languages:** AndBible. **Cloud-drive sync** (WebDAV, Nextcloud): AndBible.
+  - **Textual apparatus, sermon tools, recorded narration:** Logos.
+- **Next targets (the user's choice, 2026-12-24):**
+  1. A **compare view** and a **Passage Guide**.
+  2. *(Later)* Many more Bibles and languages (eBible.org, with the verse check) and a language filter in the Library.
+  3. **Search:** morphology (from the STEPBible tags already in our Hebrew and Greek), proximity and fuzzy matching.
+  4. **Daily use:** Morning and Evening as a dated devotional, a chronological reading plan, reading reminders.
+  5. *(Later)* People and places (STEPBible's names data, OpenBible.info's places; check their licences), then maps.
+  - Then: iPhone and Mac (tied to the company for the Apple account), and the study assistant on the phone.
+
+**The AndBible parity list (2026-12-04 to 2026-12-22, all done)**
+
+- **Work order (done):**
   1. **Getting around:** done 2026-12-04; the chooser goes on to a chapter's verses since 2026-12-14 (Settings › "Chooser: pick a verse after the chapter", on by default; "Go to the chapter" skips it, a one-chapter book goes straight to its verses, Back steps up a level, and each grid opens with where the reader is in view). **Continuous reading (2026-12-10):** the reader loads the next or previous chapter while scrolling pauses within three screens of an end (or mid-fling within one), across books, and drops chapters more than eight screens out of sight (at most 40 held; a first version held five, and with short psalms loaded and dropped chapters endlessly, which the user saw as text pulsing; found with the diagnostics line, Settings › Diagnostics, 2026-12-12); the chapter at the top becomes the current one (title, saved place, what picked verses act on; picking a verse in another chapter shown makes that one current). Each chapter starts with its name. Split panes do the same and stay together across chapters. Text added or dropped above stays still through scroll anchoring, added to our Blitz fork (`scroll_anchor.rs`, only on frames whose layout changes). Fast flings across chapters can still hitch briefly when a chapter loads while moving (54–243 ms on the emulator). The reader keeps the verse at its top across layout changes (showing or hiding a Bible, interlinear) and when coming back from another screen (2026-12-12). Reading panes take only vertical drags (`touch-action: pan-y`), for the user's report of text wiggling sideways while scrolling on the Pixel (not reproduced on the emulator). Book/chapter chooser with Recent (since 2026-12-09 the reference box lives in the chooser, opened by tapping the reference, with the keyboard up), swipe between chapters, Back (closes things first, then returns from jumps, then leaves the app), reopen where the reader left off (place, shown columns, interlinear).
   2. **Bookmarks and labels:** done 2026-12-04 (D31): labels with colour and style (highlight, marker, underline) on verse ranges, highlights folded in, a Labels screen, notes with light Markdown and linked references, search and label filters. Not yet: labels on part of a verse (selected words), StudyPads.
   3. **Search options:** done 2026-12-04: all/any/phrase modes, quoted phrases, -word, prefix*, scope (OT/NT/book), only the Bibles shown, recent searches. The phrase and exclusion checks are in Sheaf (`search_verses`), so other apps get them. Not yet: proximity and fuzzy matching, regular expressions.
@@ -585,7 +603,7 @@ The user reads with AndBible today. We compared its user guide (andbible.org/doc
   - Reading plans: import a plan from a file, chronological or topical plans (need a source with a clear licence), reminders.
   - Sync: start at login on the desktop.
   - Backup: an encrypted backup (passphrase), reinstalling the listed resources in one step.
-- **Later:** a compare-translations view (independent windows and workspaces came with D35), StudyPads and study documents, memorise exercises, maps, customisable verse actions.
+- **Later:** study documents, memorise exercises, maps, customisable verse actions.
 - **Then local AI (D36; the user wants it, not necessarily next):** local models only, grounded in the tool server (R1) and the structured data first (D13), answers citing exact passages; no cloud providers by default (D22). In order:
   1. **Spike on a phone:** llama.cpp cross-compiled into a test build; 3–4 candidate models measured for prompt and writing speed, memory, heat and battery; a set of about 50 study questions with expected citations to judge answers; Vulkan against CPU. Report in `ai-spike/REPORT.md`. *Progress (2026-12-18):* six models compared on the laptop on 26 questions (Gemma 4 E2B/E4B the most faithful, Qwen3.5-2B the fastest and smallest; SmolLM3 and Ministral 3 dropped); the Android build runs the whole pipeline on the emulator. *2026-12-19:* prompt v2 (full titles in the sources, cite by number, decline questions about works not given) ended misnaming and the outside-work trap; on 27 new questions every model still got about 1 in 15–25 wrong in a believable way, so Barley's checks (quotes beside the answer, uncited marks, strict mode) are required; about 3,000 characters of sources (35% faster) didn't hurt Gemma 4 E2B, the phone candidate. The phone measurements are next.
   2. **`barley-ai` crate:** retrieval (passages, lexicon, commentary sections by verse, dictionaries, search), prompt building within a token budget, the citation checker, strict mode; tested without a model. *Begun 2026-12-19:* passages in chosen Bibles and commentary notes (only resources whose licence has `ai-ingest`, D7; the rest listed as left out), long notes cut to the opening and the sentences with the question's words, the prompt (spike v2 plus two lessons), and the checker (citations resolved, uncited sentences, quotations found in what they cite, works named but not cited, strict mode, loops caught). *2026-12-19:* a support check: the share of a sentence's words in what it cites, and a YES/NO judge prompt for the weakly supported ones. On the saved answers it flagged 7 of the 8 wrong Qwen answers; it doesn't catch Gemma's wrong-speaker reading (ai-spike REPORT). *2026-12-20:* lexicon and dictionary entries, and questions about the whole Bible (step 4). Still to add: budgets in tokens, scopes between a passage and the whole Bible (a book, a testament).

@@ -9,7 +9,7 @@ fn settings_are_kept_and_checked() {
     let path = d.join("settings.json");
     assert_eq!(Settings::load(&path).unwrap(), Settings::default(), "no file: defaults");
 
-    let s = Settings { text_size: 130, theme: Theme::Dark, red_letters: false, line_spacing: 180, font: Font::Sans, margins: 28, keep_awake: true, paragraphs: true, upright_panes: true, beside: false, choose_verse: false, panel_width: 25, panel_height: 40, side_width: 0 };
+    let s = Settings { text_size: 130, theme: Theme::Dark, red_letters: false, line_spacing: 180, font: Font::Sans, margins: 28, keep_awake: true, paragraphs: true, upright_panes: true, beside: false, choose_verse: false, panel_width: 25, panel_height: 40, side_width: 0, reminder: Some(7 * 60 + 30) };
     s.save(&path).unwrap();
     assert_eq!(Settings::load(&path).unwrap(), s);
     assert!(std::fs::read_to_string(&path).unwrap().contains("\"theme\": \"dark\""));

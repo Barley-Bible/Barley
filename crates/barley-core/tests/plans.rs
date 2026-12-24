@@ -146,3 +146,31 @@ fn two_copies_merge_newer_wins() {
     assert_eq!(a.merge(&b.export().unwrap()).unwrap(), 0);
     assert!(a.merge(b"{not json").is_err());
 }
+
+#[test]
+fn reminders_say_what_is_left_to_read() {
+    use barley_core::reminder::reminders;
+    let d = dir("reminders");
+    let mut p = Progress::load(&d.join("progress.json")).unwrap();
+    let today = 20_811;
+    // nothing followed: a reminder every day, naming the devotionals
+    let r = reminders(&p, &["Daily Light".into()], today, 3);
+    assert_eq!(r.len(), 3);
+    assert_eq!((r[0].title.as_str(), r[0].body.as_str(), r[0].date().as_str()), ("Today's reading", "Daily Light", "2026-12-24"));
+    assert_eq!(reminders(&p, &[], today, 1)[0].body, "Time for today's reading.");
+
+    // the Gospels in 30 days, started yesterday with yesterday's reading not done
+    std::thread::sleep(std::time::Duration::from_millis(1100));
+    p.start("gospels-30", today - 1);
+    let r = reminders(&p, &[], today, 2);
+    let g = plans::plan("gospels-30").unwrap();
+    let label = |d: usize| g.days[d].iter().map(|x| x.label()).collect::<Vec<_>>().join(", ");
+    assert_eq!(r[0].body, format!("The Gospels in 30 days: {} (and 1 day to catch up)", label(1)));
+    assert_eq!(r[1].body, format!("The Gospels in 30 days: {}", label(2)), "no catching up said of days to come");
+    // today's reading done: no reminder today
+    for ps in &g.days[1] {
+        p.set_passage(ps, true);
+    }
+    let r = reminders(&p, &[], today, 2);
+    assert_eq!(r.iter().map(|r| r.day).collect::<Vec<_>>(), [today + 1]);
+}

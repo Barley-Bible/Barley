@@ -34,6 +34,7 @@ class MainActivity : android.app.NativeActivity() {
         private const val SAVE_FILE = 7104
         private const val SYNC_FOLDER = 7106
         private const val PICK_UPDATE = 7107
+        private const val ASK_NOTIFICATIONS = 7108
         private const val MAX_SYNC_FILE = 32L shl 20
         private const val MAX_BYTES = 1L shl 30 // 1 GiB per file
         private const val MAX_FILES = 2000
@@ -328,6 +329,23 @@ class MainActivity : android.app.NativeActivity() {
             android.media.AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> { pausedForFocus = true; ListenService.press(this@MainActivity, "pause") }
             android.media.AudioManager.AUDIOFOCUS_GAIN -> if (pausedForFocus) { pausedForFocus = false; ListenService.press(this@MainActivity, "play") }
         }
+    }
+
+    /** Called from Rust when the reading reminder or its days change: the spec (apps/barley/src/reminder.rs) or "off". */
+    fun setReminder(spec: String) = Reminders.save(this, spec)
+
+    /** Called from Rust when the reminder is turned on: Android 13+ asks the user to allow notifications. */
+    fun askNotifications() {
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            runOnUiThread { requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), ASK_NOTIFICATIONS) }
+        }
+    }
+
+    /** "yes", or "no" when the user turned Barley's notifications off. */
+    fun notificationsAllowed(): String {
+        val nm = getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+        return if (nm.areNotificationsEnabled()) "yes" else "no"
     }
 
     /** Called from Rust, often: a button pressed since the last call ("play", "pause", "next"…), or "". */
@@ -1276,4 +1294,92 @@ class UpdateProvider : android.content.ContentProvider() {
     override fun insert(uri: Uri, values: android.content.ContentValues?): Uri? = null
     override fun update(uri: Uri, values: android.content.ContentValues?, selection: String?, args: Array<String>?) = 0
     override fun delete(uri: Uri, selection: String?, args: Array<String>?) = 0
+}
+
+/**
+ * Reading reminders (apps/barley/src/reminder.rs): Barley hands over the
+ * time and the coming days' texts, kept in files/reminder.tsv; an alarm
+ * shows the day's text at that time, with Barley running or not, and sets
+ * the next one. The alarm is inexact and allowed while the phone dozes
+ * (setAndAllowWhileIdle), so it needs no special permission. A day with no
+ * line has no reminder: its readings are done.
+ */
+object Reminders {
+    private const val FILE = "reminder.tsv"
+    private const val CHANNEL = "reminders"
+    const val FIRE = "io.github.barley_bible.barley.REMIND"
+
+    fun save(ctx: android.content.Context, spec: String) {
+        try {
+            val f = File(ctx.filesDir, FILE)
+            val tmp = File(ctx.filesDir, "$FILE.new")
+            tmp.writeText(spec)
+            if (!tmp.renameTo(f)) throw IOException("could not replace $f")
+        } catch (e: IOException) {
+            android.util.Log.w("barley", "reminder not saved: $e")
+        }
+        schedule(ctx)
+    }
+
+    private fun spec(ctx: android.content.Context): String? = try { File(ctx.filesDir, FILE).readText() } catch (e: IOException) { null }
+
+    private fun alarm(ctx: android.content.Context): android.app.PendingIntent =
+        android.app.PendingIntent.getBroadcast(ctx, 0, Intent(ctx, ReminderReceiver::class.java).setAction(FIRE),
+            android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT)
+
+    /** Set the alarm for the next time the reminder is due, or none. */
+    fun schedule(ctx: android.content.Context) {
+        val am = ctx.getSystemService(android.content.Context.ALARM_SERVICE) as android.app.AlarmManager
+        val pi = alarm(ctx)
+        am.cancel(pi)
+        val hm = spec(ctx)?.lineSequence()?.firstOrNull()?.split(":")?.mapNotNull { it.trim().toIntOrNull() } ?: return
+        if (hm.size != 2 || hm[0] !in 0..23 || hm[1] !in 0..59) return
+        val at = java.util.Calendar.getInstance().apply {
+            set(java.util.Calendar.HOUR_OF_DAY, hm[0])
+            set(java.util.Calendar.MINUTE, hm[1])
+            set(java.util.Calendar.SECOND, 0)
+            set(java.util.Calendar.MILLISECOND, 0)
+            if (timeInMillis <= System.currentTimeMillis()) add(java.util.Calendar.DAY_OF_MONTH, 1)
+        }
+        am.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, at.timeInMillis, pi)
+    }
+
+    /** Show today's reminder, if today has one. */
+    fun show(ctx: android.content.Context) {
+        val spec = spec(ctx) ?: return
+        val c = java.util.Calendar.getInstance()
+        val today = String.format(java.util.Locale.ROOT, "%04d-%02d-%02d", c.get(java.util.Calendar.YEAR), c.get(java.util.Calendar.MONTH) + 1, c.get(java.util.Calendar.DAY_OF_MONTH))
+        val line = spec.lineSequence().drop(1).map { it.split("\t", limit = 3) }.firstOrNull { it.size == 3 && it[0] == today } ?: return
+        val body = line[2].replace("\\n", "\n")
+        val nm = ctx.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+        if (android.os.Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CHANNEL) == null) {
+            nm.createNotificationChannel(android.app.NotificationChannel(CHANNEL, "Reading reminders", android.app.NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = "Each day at the time you chose in Barley's settings"
+            })
+        }
+        val open = android.app.PendingIntent.getActivity(ctx, 1, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT)
+        val b = if (android.os.Build.VERSION.SDK_INT >= 26) android.app.Notification.Builder(ctx, CHANNEL) else @Suppress("DEPRECATION") android.app.Notification.Builder(ctx)
+        val icon = ctx.resources.getIdentifier("ic_stat_listen", "drawable", ctx.packageName).takeIf { it != 0 } ?: android.R.drawable.ic_dialog_info
+        try {
+            nm.notify(7201, b.setSmallIcon(icon)
+                .setContentTitle(line[1])
+                .setContentText(body.lineSequence().first())
+                .setStyle(android.app.Notification.BigTextStyle().bigText(body))
+                .setContentIntent(open)
+                .setAutoCancel(true)
+                .build())
+        } catch (e: SecurityException) {
+            // notifications not allowed (Android 13+): Barley's settings say so
+            android.util.Log.w("barley", "reminder not shown: $e")
+        }
+    }
+}
+
+/** The reminder's alarm, and setting it again after a restart, an update or a change of the clock. */
+class ReminderReceiver : android.content.BroadcastReceiver() {
+    override fun onReceive(ctx: android.content.Context, intent: Intent) {
+        if (intent.action == Reminders.FIRE) Reminders.show(ctx)
+        Reminders.schedule(ctx)
+    }
 }

@@ -8,6 +8,7 @@ pub mod assistant;
 pub mod crashlog;
 mod net;
 pub mod picker;
+pub mod reminder;
 pub mod scrolltest;
 pub mod share;
 pub mod speech;

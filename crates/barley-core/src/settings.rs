@@ -78,6 +78,9 @@ pub struct Settings {
     pub panel_width: u32,
     pub panel_height: u32,
     pub side_width: u32,
+    /// A reading reminder each day at this time, in minutes after local
+    /// midnight; None for none.
+    pub reminder: Option<u16>,
 }
 
 /// The smallest and largest size a pane can be dragged to (percent).
@@ -85,7 +88,7 @@ pub const PANE_SIZES: std::ops::RangeInclusive<u32> = 10..=90;
 
 impl Default for Settings {
     fn default() -> Settings {
-        Settings { text_size: 100, theme: Theme::Light, red_letters: true, line_spacing: 155, font: Font::Gentium, margins: 12, keep_awake: false, paragraphs: true, upright_panes: false, beside: true, choose_verse: true, panel_width: 0, panel_height: 0, side_width: 0 }
+        Settings { text_size: 100, theme: Theme::Light, red_letters: true, line_spacing: 155, font: Font::Gentium, margins: 12, keep_awake: false, paragraphs: true, upright_panes: false, beside: true, choose_verse: true, panel_width: 0, panel_height: 0, side_width: 0, reminder: None }
     }
 }
 
@@ -117,6 +120,9 @@ impl Settings {
             if size != 0 && !PANE_SIZES.contains(&size) {
                 return Err(Error::Invalid(format!("{what}: a {what_size} of {size}% is outside {}–{}%", PANE_SIZES.start(), PANE_SIZES.end())));
             }
+        }
+        if s.reminder.is_some_and(|m| m >= 24 * 60) {
+            return Err(Error::Invalid(format!("{what}: a reminder at minute {} of the day", s.reminder.unwrap_or(0))));
         }
         Ok(s)
     }

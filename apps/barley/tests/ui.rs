@@ -3692,3 +3692,39 @@ fn todays_devotional_from_reading_plans() {
     let shown: Vec<String> = (-1..=1).map(|i| { let (_, m, d) = barley_core::plans::date(utc_day + i); format!("The text for Reading {m}/{d}.") }).filter(|t| text.contains(t.as_str())).collect();
     assert_eq!(shown.len(), 1, "one day's reading: {text}");
 }
+
+#[test]
+fn a_reading_reminder_each_day() {
+    let lib = library("reminder");
+    let mut h = app(&lib, Start { place: Some("Gen 1".into()), ..Default::default() });
+    screen(&mut h, "settings");
+    assert!(h.query("#reminder-time").is_none(), "off at first");
+    h.click("#reminder-on");
+    h.pump();
+    assert_eq!(h.text_content("#reminder-time"), "07:30");
+    let spec = barley::reminder::headless_spec();
+    let lines: Vec<&str> = spec.lines().collect();
+    assert_eq!((lines[0], lines.len()), ("07:30", 1 + barley::reminder::DAYS), "{spec}");
+    assert!(lines[1].ends_with("\tToday's reading\tTime for today's reading."), "no plan followed: {}", lines[1]);
+    h.click("#reminder-back-hour");
+    h.click("#reminder-on-15");
+    h.pump();
+    assert_eq!(h.text_content("#reminder-time"), "06:45");
+    assert!(barley::reminder::headless_spec().starts_with("06:45\n"));
+    assert!(barley_core::Settings::load(&barley_core::Store::for_library(&lib).settings_path()).unwrap().reminder == Some(405), "kept in settings.json");
+
+    // a plan started: the reminders name its readings, and today's goes once it is done
+    screen(&mut h, "plans");
+    h.click("#plan-start-gospels-30");
+    h.pump();
+    let spec = barley::reminder::headless_spec();
+    assert!(spec.lines().nth(1).unwrap().ends_with("\tThe Gospels in 30 days: Matthew 1–5"), "{spec}");
+    h.click("#tick-gospels-30-0");
+    h.pump();
+    let spec = barley::reminder::headless_spec();
+    assert!(spec.lines().nth(1).unwrap().ends_with("\tThe Gospels in 30 days: Matthew 6–8"), "today's reading done: tomorrow's comes first: {spec}");
+    screen(&mut h, "settings");
+    h.click("#reminder-off");
+    h.pump();
+    assert_eq!(barley::reminder::headless_spec(), "off");
+}

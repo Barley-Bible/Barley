@@ -3830,9 +3830,37 @@ impl Ui {
 
     /// Change a setting and save.
     fn set_settings(mut self, s: Settings) {
+        let before = self.settings.peek().reminder;
         self.settings.set(s);
         let path = self.store().settings_path();
         self.settings_msg.set(s.save(&path).err().map(|e| format!("Your settings could not be saved: {e}")));
+        if s.reminder != before {
+            if before.is_none() {
+                crate::reminder::ask_permission();
+            }
+            self.update_reminders(true);
+        }
+    }
+
+    /// Hand the coming days' reminders to the system, when they are on (or
+    /// turn them off, when `changed` says they were just turned off).
+    fn update_reminders(mut self, changed: bool) {
+        let at = self.settings.peek().reminder;
+        if at.is_none() && !changed {
+            return;
+        }
+        let devotionals: Vec<String> = {
+            let lib = self.lib();
+            (0..lib.books.len()).filter(|&i| lib.is_devotional(i)).map(|i| lib.books[i].title.clone()).collect()
+        };
+        let days = match &*self.progress.peek() {
+            Ok(p) if at.is_some() => barley_core::reminder::reminders(p, &devotionals, today(), crate::reminder::DAYS),
+            _ => vec![],
+        };
+        let dir = self.store().settings_path().parent().map(std::path::Path::to_path_buf).unwrap_or_default();
+        if let Err(e) = crate::reminder::apply(at, &days, &dir) {
+            self.settings_msg.set(Some(e));
+        }
     }
 
     /// The sync service, started if it isn't running.
@@ -4079,6 +4107,7 @@ impl Ui {
         if let Err(e) = r {
             self.notice.set(Some(format!("Reading progress not saved: {e}")));
         }
+        self.update_reminders(false);
     }
 
     /// Put a label on the picked verses or take it off (`Some`), or take
@@ -4975,6 +5004,7 @@ fn Reader(lib: LibHandle, library_dir: PathBuf, problems: Vec<String>, start: St
     });
     use_hook(|| updates::on_open(ui));
     use_hook(|| ui.watch_media());
+    use_hook(|| ui.update_reminders(false));
     // read the references in books' notes a book at a time while the app is
     // idle, so the first "Cited elsewhere" doesn't wait for all of them
     use_effect(move || {
@@ -8598,7 +8628,7 @@ fn chapter_end_view(ui: Ui, book: &'static barley_core::sheaf_refs::Book, chapte
 }
 
 /// Today's local day number.
-fn today() -> i64 {
+pub(crate) fn today() -> i64 {
     let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0);
     barley_core::plans::day_number(secs, utc_offset(secs))
 }
@@ -8922,6 +8952,32 @@ fn restore_view(ui: Ui) -> Element {
 }
 
 /// Text size and theme.
+/// A warning while the system won't show Barley's notifications. Checked
+/// again each second: the answer to Android's question comes after the
+/// reminder was turned on, and the user may change it in the phone's settings.
+#[component]
+fn ReminderBlocked() -> Element {
+    let mut allowed = use_signal(crate::reminder::notifications_allowed);
+    use_hook(|| {
+        spawn(async move {
+            loop {
+                sleep_ms(1000).await;
+                let now = crate::reminder::notifications_allowed();
+                let was = *allowed.peek();
+                if now != was {
+                    allowed.set(now);
+                }
+            }
+        })
+    });
+    if allowed() {
+        return rsx! {};
+    }
+    rsx! {
+        div { class: "note bad", id: "reminder-blocked", "Notifications from Barley are turned off in the phone's settings, so reminders can't be shown." }
+    }
+}
+
 fn settings_view(ui: Ui) -> Element {
     let s = (ui.settings)();
     let msg = ui.settings_msg.read().clone();
@@ -9027,6 +9083,38 @@ fn settings_view(ui: Ui) -> Element {
                         "{name}"
                     }
                 }
+            }
+            h3 { "Reading reminder" }
+            if crate::reminder::supported() {
+                div { class: "group wrap",
+                    button {
+                        id: "reminder-off",
+                        class: if s.reminder.is_none() { "toggle on" } else { "toggle" },
+                        onclick: move |_| ui.set_settings(Settings { reminder: None, ..s }),
+                        "Off"
+                    }
+                    button {
+                        id: "reminder-on",
+                        class: if s.reminder.is_some() { "toggle on" } else { "toggle" },
+                        onclick: move |_| ui.set_settings(Settings { reminder: Some(s.reminder.unwrap_or(7 * 60 + 30)), ..s }),
+                        "Each day"
+                    }
+                }
+                if let Some(at) = s.reminder {
+                    div { class: "group wrap",
+                        for (id, by, name) in [("reminder-back-hour", -60, "−1 h"), ("reminder-back", -15, "−15 min")] {
+                            button { id: "{id}", onclick: move |_| ui.set_settings(Settings { reminder: Some(((at as i32 + by).rem_euclid(1440)) as u16), ..s }), "{name}" }
+                        }
+                        span { class: "reminder-time", id: "reminder-time", {barley_core::reminder::time_label(at)} }
+                        for (id, by, name) in [("reminder-on-15", 15, "+15 min"), ("reminder-on-hour", 60, "+1 h")] {
+                            button { id: "{id}", onclick: move |_| ui.set_settings(Settings { reminder: Some(((at as i32 + by).rem_euclid(1440)) as u16), ..s }), "{name}" }
+                        }
+                    }
+                    p { class: "plan-meta", "At {barley_core::reminder::time_label(at)} each day, a notification with your reading plans' readings for the day and the devotionals you have, even with Barley closed. None on a day whose readings are done." }
+                    ReminderBlocked {}
+                }
+            } else {
+                p { class: "plan-meta", "Not available on this system yet." }
             }
             h3 { "Backup and restore" }
             p { class: "plan-meta", "A backup is one file with your notes, bookmarks, labels, reading plans and settings, and the lists of your repositories, trusted keys and resources. Restoring merges it with what is here." }

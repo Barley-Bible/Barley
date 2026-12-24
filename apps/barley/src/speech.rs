@@ -110,7 +110,7 @@ pub fn set_headless() {
     HEADLESS.store(true, std::sync::atomic::Ordering::Relaxed);
 }
 
-fn headless() -> bool {
+pub(crate) fn headless() -> bool {
     HEADLESS.load(std::sync::atomic::Ordering::Relaxed)
 }
 

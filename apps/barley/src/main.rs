@@ -29,6 +29,15 @@ fn main() {
             "--interlinear" => start.interlinear = true,
             "--scroll-test" => start.scroll_test = true,
             "--pop-out" => start.pop_out = true,
+            // run by the reading reminder's timer (Linux): show today's reminder
+            "--remind" => {
+                let file = val("--remind");
+                if let Err(e) = barley::reminder::remind(std::path::Path::new(&file)) {
+                    eprintln!("barley: reminder: {e}");
+                    std::process::exit(1);
+                }
+                return;
+            }
             // started by Barley itself when its window closes (desktop sync)
             "--sync-background" => background = true,
             // asked of a new version before it takes this one's place

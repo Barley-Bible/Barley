@@ -14,6 +14,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
+    <!-- reading reminders: a notification at the chosen time, set again after a restart -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <!-- self-update: begin (Settings › Updates, D37; tools/release-apk.sh can leave this out) -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- self-update: end -->
@@ -71,6 +75,17 @@
 
 
         </activity>
+
+        <!-- reading reminders (MainActivity.kt.hbs, Reminders): the alarm, and setting it again
+             after a restart, an update or a change of the clock -->
+        <receiver android:name="dev.dioxus.main.ReminderReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
 
         <!-- reading aloud: keeps Barley running with the screen off, with the reading's controls -->
         <service android:name="dev.dioxus.main.ListenService"

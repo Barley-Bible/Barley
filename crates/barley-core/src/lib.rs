@@ -32,6 +32,7 @@ pub mod notetext;
 pub mod passage;
 pub mod plans;
 pub mod reading;
+pub mod reminder;
 pub mod search;
 pub mod settings;
 pub mod store;

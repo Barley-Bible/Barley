@@ -65,8 +65,10 @@ fn original(path: &Path) {
     w.add_token_value("morph.oshb", p[1], 0, "HVqp3ms").unwrap();
     verse(&mut w, "bible.x", "Gen.1.2", &[("וְהָאָרֶץ", "H776")]);
     w.add_empty_verse("bible.x", &parse_verse("Gen.1.3").unwrap()).unwrap();
-    verse(&mut w, "bible.x", "Mal.3.18", &[("וְשַׁבְתֶּם", "H7725")]);
-    verse(&mut w, "bible.x", "Mal.3.19", &[("הַיּוֹם", "H3117"), ("בָּא", "H935")]);
+    let p = verse(&mut w, "bible.x", "Mal.3.18", &[("וְשַׁבְתֶּם", "H7725")]);
+    w.add_token_value("morph.oshb", p[0], 0, "HC/Vqq2mp").unwrap();
+    let p = verse(&mut w, "bible.x", "Mal.3.19", &[("הַיּוֹם", "H3117"), ("בָּא", "H935")]);
+    w.add_token_value("morph.oshb", p[1], 0, "HVqp3ms").unwrap();
     w.add_ref_map("bible.x", "Mal.3.19", "bible.kjv", "Mal.4.1", "full").unwrap();
     w.finish().unwrap();
 }
@@ -227,6 +229,31 @@ fn search_words_and_strongs() {
     assert_eq!(r.counts.iter().map(|c| c.1).sum::<usize>(), 2);
     let r = lib.search_in(&Query::parse("H935").unwrap(), &SearchOptions { entries: Some(vec![1]), ..Default::default() }, 100).unwrap();
     assert_eq!(r.counts, [("TRANS".to_string(), 1)], "only the chosen entries");
+
+    // near spellings and words near one another
+    assert_eq!(refs(Query::parse("creatd~").unwrap(), all.clone()), ["Gen.1.1"]);
+    assert_eq!(refs(Query::parse(r#""created beginning"~2"#).unwrap(), all.clone()), ["Gen.1.1"]);
+    assert!(refs(Query::parse(r#""created beginning"~1"#).unwrap(), all.clone()).is_empty());
+    let r = lib.search(&Query::parse("creatd~ sayd~").unwrap().with_mode(Mode::Any), 100).unwrap();
+    assert_eq!(r.hits.iter().map(|h| (h.own_ref.as_str(), h.hits.len())).collect::<Vec<_>>(), [("Gen.1.1", 1), ("Gen.1.3", 1)], "the words found are marked");
+}
+
+#[test]
+fn search_by_form_and_strongs() {
+    let (_d, lib) = library("tagged");
+    let found = |q: &str| lib.search(&Query::parse(q).unwrap(), 100).unwrap().hits.iter().map(|h| format!("{} {}", lib.entries[h.entry].abbrev, h.own_ref)).collect::<Vec<_>>();
+    assert_eq!(found("@Vqp*"), ["ORIG Gen.1.1", "ORIG Mal.3.19"], "a part of a code with prefixes");
+    assert_eq!(found("@HC/Vqq2mp"), ["ORIG Mal.3.18"]);
+    assert_eq!(found("@qal+perfect"), ["ORIG Gen.1.1", "ORIG Mal.3.18", "ORIG Mal.3.19"], "words of the description");
+    assert_eq!(found("@sequential"), ["ORIG Mal.3.18"]);
+    assert_eq!(found("H935@qal+perfect"), ["ORIG Mal.3.19"], "the number and the form on one word");
+    assert!(found("H430@qal").is_empty());
+    assert!(found("@aorist").is_empty());
+    assert_eq!(found("H430 H1254"), ["ORIG Gen.1.1", "TRANS Gen.1.1"]);
+    assert_eq!(found("H430 H559"), ["TRANS Gen.1.3"]);
+    let r = lib.search(&Query::parse("H1254@Vqp3ms").unwrap(), 100).unwrap();
+    let words = &r.hits[0].words;
+    assert_eq!(r.hits[0].hits.iter().map(|p| words.iter().find(|w| w.key.pos == *p).unwrap().text.as_str()).collect::<Vec<_>>(), ["בָּרָא"]);
 }
 
 #[test]

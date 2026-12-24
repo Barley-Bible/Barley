@@ -49,7 +49,7 @@ pub use passage::{Cell, Chapter, Row, VerseText, Word, WordKey};
 pub use plans::{Passage, Plan, Progress, Started, Status};
 pub use reading::Reading;
 pub use settings::{Font, PANE_SIZES, Settings, Theme};
-pub use search::{Mode, NoteHit, Query, SearchHit, SearchOptions, SearchResults, SearchScope, TextEntry, TextGroup, TextHit, TextKind, mark_words, note_hits, terms_found};
+pub use search::{Mode, MorphPattern, NoteHit, Query, TagTerm, SearchHit, SearchOptions, SearchResults, SearchScope, TextEntry, TextGroup, TextHit, TextKind, form_pattern, mark_words, note_hits, terms_found};
 pub use sheaf_core::SearchTerm;
 pub use store::{InstalledResource, KeyInfo, Offer, OfferState, PersonalFile, PersonalState, Source, SourceKind, Store};
 pub use study::WordStudy;

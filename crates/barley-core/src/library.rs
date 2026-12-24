@@ -125,6 +125,45 @@ impl Entry {
         Ok(out)
     }
 
+    /// Positions of every token whose value in a token layer passes
+    /// `keep`, each distinct value tested once. Bulk SQL, in order.
+    pub fn positions_where(&self, layer: &str, mut keep: impl FnMut(&str) -> bool) -> Result<Vec<i64>> {
+        let Some(l) = self.layer(layer) else { return Ok(vec![]) };
+        let conn = self.res.sql();
+        let mut rows: Vec<(i64, String)> = Vec::new();
+        if let Some(col) = &l.col {
+            // `col` was checked against l_[a-z0-9_]+ when the layer was read
+            let mut st = conn.prepare_cached(&format!("SELECT pos, {col} FROM sheaf_token WHERE {col} IS NOT NULL"))?;
+            for r in st.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))? {
+                rows.push(r?);
+            }
+        }
+        if matches!(l.kind, LayerKind::TokenCol | LayerKind::TokenAttr) {
+            let mut st = conn.prepare_cached("SELECT pos, value FROM sheaf_token_attr WHERE lid = ?1")?;
+            for r in st.query_map([l.lid], |r| Ok((r.get(0)?, r.get(1)?)))? {
+                rows.push(r?);
+            }
+        }
+        let mut tested: HashMap<String, bool> = HashMap::new();
+        let mut out: Vec<i64> = Vec::new();
+        for (pos, v) in rows {
+            let ok = match tested.get(&v) {
+                Some(ok) => *ok,
+                None => {
+                    let ok = keep(&v);
+                    tested.insert(v, ok);
+                    ok
+                }
+            };
+            if ok {
+                out.push(pos);
+            }
+        }
+        out.sort_unstable();
+        out.dedup();
+        Ok(out)
+    }
+
     /// The longest span (last - first) of a span layer, so overlap queries
     /// can use the (lid, first_pos) index.
     pub fn span_reach(&self, lid: i64) -> Result<i64> {

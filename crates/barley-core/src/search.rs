@@ -4,7 +4,7 @@
 use std::collections::BTreeMap;
 
 use sheaf_core::text::{run_words, search_norm};
-use sheaf_core::{SearchTerm, VerseQuery};
+use sheaf_core::{Near, SearchTerm, VerseQuery};
 
 use crate::book::BookHit;
 use crate::commentary::CommentaryHit;
@@ -44,20 +44,150 @@ pub enum Query {
     /// `H430`, `G26`, `h0430` (zero padding and case are normalised).
     Strongs(String),
     /// Words as typed: `faith hope`, `"in the beginning"`, `love -hate`,
-    /// `believ*`, combined as `mode` says.
+    /// `believ*`, `recieve~` (spelt nearly so), `"God light"~10` (within
+    /// ten words), combined as `mode` says.
     Words { text: String, mode: Mode },
+    /// Hebrew and Greek words by their tags, all in one verse: `G25@V-AAM*`
+    /// (a Strong's number in one form), `@aorist+imperative`, `H430 H1254`.
+    Tagged { text: String, terms: Vec<TagTerm> },
 }
 
-/// Split typed words into quoted phrases and single words.
-fn tokens(text: &str) -> (Vec<String>, Vec<String>) {
-    let mut phrases = vec![];
+/// One word looked for by its tags: a Strong's number, a form, or both on
+/// the same word.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TagTerm {
+    pub strongs: Option<String>,
+    pub morph: Option<MorphPattern>,
+}
+
+/// A form to look for in a `morph.*` layer.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum MorphPattern {
+    /// A code, `*` for any letters and `?` for one: `V-AAM-2P`, `V-?AM*`,
+    /// `HVqp3ms`. In Hebrew it may stand for one part of a code with
+    /// prefixes (`Vqp*` finds `HC/Vqp3ms`).
+    Code(String),
+    /// Words of the form's description, all of them (`aorist+imperative`,
+    /// `qal+perfect+3rd`; `imperat*` for the start of a word).
+    Words(Vec<String>),
+}
+
+impl MorphPattern {
+    fn parse(s: &str) -> Option<MorphPattern> {
+        if s.starts_with(|c: char| c.is_ascii_lowercase()) {
+            let words: Vec<String> = s.split(['+', ',']).map(|w| w.trim().to_lowercase()).filter(|w| !w.is_empty()).collect();
+            (!words.is_empty()).then_some(MorphPattern::Words(words))
+        } else {
+            (!s.is_empty() && s.chars().all(|c| c.is_ascii_alphanumeric() || "-/*?".contains(c))).then(|| MorphPattern::Code(s.to_string()))
+        }
+    }
+
+    /// Does a code of this layer (`morph.oshb`, `morph.tagnt`) match?
+    pub fn matches(&self, layer: &str, code: &str) -> bool {
+        match self {
+            MorphPattern::Code(p) => {
+                glob(p, code)
+                    || (layer == "morph.oshb" && code.len() > 1 && {
+                        let (lang, rest) = code.split_at(1);
+                        rest.split('/').any(|seg| glob(p, seg) || glob(p, &format!("{lang}{seg}")))
+                    })
+            }
+            MorphPattern::Words(words) => {
+                let Some(d) = crate::morph::describe(layer, code) else { return false };
+                let d = d.to_lowercase();
+                let said: Vec<&str> = d.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect();
+                words.iter().all(|w| match w.strip_suffix('*') {
+                    Some(start) => said.iter().any(|s| s.starts_with(start)),
+                    None => said.contains(&w.as_str()),
+                })
+            }
+        }
+    }
+}
+
+/// The pattern finding words in the same form as one with this code: the
+/// code itself, or for Hebrew the language and the main part without its
+/// prefixes and suffix (`HC/Vqw3ms` → `HVqw3ms`, which still finds it).
+pub fn form_pattern(layer: &str, code: &str) -> String {
+    if layer == "morph.oshb" && code.len() > 1 && code.contains('/') {
+        let (lang, rest) = code.split_at(1);
+        if let Some(main) = rest.split('/').filter(|s| !s.starts_with('S')).next_back() {
+            return format!("{lang}{main}");
+        }
+    }
+    code.to_string()
+}
+
+/// `*` any letters, `?` one letter; the whole text.
+fn glob(p: &str, s: &str) -> bool {
+    let (p, s): (Vec<char>, Vec<char>) = (p.chars().collect(), s.chars().collect());
+    // the last `*` seen and where the text stood then
+    let (mut i, mut j, mut star) = (0, 0, None);
+    while j < s.len() {
+        if i < p.len() && (p[i] == '?' || p[i] == s[j]) {
+            i += 1;
+            j += 1;
+        } else if i < p.len() && p[i] == '*' {
+            star = Some((i, j));
+            i += 1;
+        } else if let Some((si, sj)) = star {
+            i = si + 1;
+            j = sj + 1;
+            star = Some((si, sj + 1));
+        } else {
+            return false;
+        }
+    }
+    p[i..].iter().all(|c| *c == '*')
+}
+
+/// `H430`, `g0026` as `H430`, `G26`; None if it isn't a Strong's number.
+fn strongs(s: &str) -> Option<String> {
+    let mut c = s.chars();
+    let p @ ('H' | 'G' | 'h' | 'g') = c.next()? else { return None };
+    let digits = c.as_str();
+    if digits.is_empty() || digits.len() > 5 || !digits.chars().all(|d| d.is_ascii_digit()) {
+        return None;
+    }
+    let n: u32 = digits.parse().ok()?;
+    (n > 0).then(|| format!("{}{n}", p.to_ascii_uppercase()))
+}
+
+/// `H430`, `G25@V-AAM*` or `@aorist+imperative`.
+fn tag_term(s: &str) -> Option<TagTerm> {
+    let (number, form) = match s.split_once('@') {
+        Some((n, f)) => (n, Some(f)),
+        None => (s, None),
+    };
+    let strongs = if number.is_empty() { None } else { Some(strongs(number)?) };
+    let morph = match form {
+        Some(f) => Some(MorphPattern::parse(f)?),
+        None => None,
+    };
+    (strongs.is_some() || morph.is_some()).then_some(TagTerm { strongs, morph })
+}
+
+/// Split typed words into quoted phrases (with the `~N` after one, if
+/// any: its words within N words of one another) and single words.
+fn tokens(text: &str) -> (Vec<(String, Option<usize>)>, Vec<String>) {
+    let mut phrases: Vec<(String, Option<usize>)> = vec![];
     let mut words = vec![];
     for (i, part) in text.split('"').enumerate() {
         if i % 2 == 1 {
-            phrases.push(part.to_string());
-        } else {
-            words.extend(part.split_whitespace().map(str::to_string));
+            phrases.push((part.to_string(), None));
+            continue;
         }
+        let mut part = part;
+        if i > 0
+            && let Some(rest) = part.strip_prefix('~')
+        {
+            let digits = rest.find(|c: char| !c.is_ascii_digit()).unwrap_or(rest.len());
+            if let (Ok(n), Some(last)) = (rest[..digits].parse::<usize>(), phrases.last_mut()) {
+                last.1 = Some(n);
+                part = &rest[digits..];
+            }
+        }
+        words.extend(part.split_whitespace().map(str::to_string));
     }
     (phrases, words)
 }
@@ -73,15 +203,12 @@ impl Query {
         if s.is_empty() {
             return None;
         }
-        let mut c = s.chars();
-        if let Some(p @ ('H' | 'G' | 'h' | 'g')) = c.next() {
-            let digits = c.as_str();
-            if !digits.is_empty() && digits.len() <= 5 && digits.chars().all(|d| d.is_ascii_digit()) {
-                let n: u32 = digits.parse().ok()?;
-                if n > 0 {
-                    return Some(Query::Strongs(format!("{}{n}", p.to_ascii_uppercase())));
-                }
-            }
+        if let Some(n) = strongs(s) {
+            return Some(Query::Strongs(n));
+        }
+        let tagged: Option<Vec<TagTerm>> = s.split_whitespace().map(tag_term).collect();
+        if let Some(terms) = tagged {
+            return Some(Query::Tagged { text: s.split_whitespace().collect::<Vec<_>>().join(" "), terms });
         }
         Some(Query::Words { text: s.to_string(), mode })
     }
@@ -89,14 +216,20 @@ impl Query {
     pub fn label(&self) -> String {
         match self {
             Query::Strongs(s) => format!("Strong's {s}"),
-            Query::Words { text, .. } => text.clone(),
+            Query::Words { text, .. } | Query::Tagged { text, .. } => text.clone(),
         }
+    }
+
+    /// Does it look for Hebrew and Greek tags (a Strong's number or a
+    /// form) rather than words?
+    pub fn is_tagged(&self) -> bool {
+        !matches!(self, Query::Words { .. })
     }
 
     pub fn mode(&self) -> Mode {
         match self {
             Query::Words { mode, .. } => *mode,
-            Query::Strongs(_) => Mode::All,
+            Query::Strongs(_) | Query::Tagged { .. } => Mode::All,
         }
     }
 
@@ -108,7 +241,7 @@ impl Query {
         }
     }
 
-    /// What to look for in verses; None for a Strong's number.
+    /// What to look for in verses; None for a Strong's number or tags.
     pub fn verse_query(&self) -> Option<VerseQuery> {
         let Query::Words { text, mode } = self else { return None };
         let (phrases, words) = tokens(text);
@@ -129,10 +262,12 @@ impl Query {
                 }
             }
         }
-        for p in phrases {
-            let t: Vec<SearchTerm> = p.split_whitespace().filter_map(SearchTerm::parse).collect();
-            if !t.is_empty() {
-                q.phrases.push(t);
+        for (p, within) in phrases {
+            let terms: Vec<SearchTerm> = p.split_whitespace().filter_map(SearchTerm::parse).collect();
+            match within {
+                _ if terms.is_empty() => {}
+                Some(within) => q.near.push(Near { terms, within }),
+                None => q.phrases.push(terms),
             }
         }
         Some(q)
@@ -140,7 +275,7 @@ impl Query {
 
     /// The words looked for (not those left out), to mark in results.
     pub fn terms(&self) -> Vec<SearchTerm> {
-        self.verse_query().map(|q| q.all.into_iter().chain(q.any).chain(q.phrases.into_iter().flatten()).collect()).unwrap_or_default()
+        self.verse_query().map(|q| q.all.into_iter().chain(q.any).chain(q.phrases.into_iter().flatten()).chain(q.near.into_iter().flat_map(|n| n.terms)).collect()).unwrap_or_default()
     }
 }
 
@@ -329,6 +464,7 @@ impl Library {
                     }
                     verses.extend(by_verse.into_values());
                 }
+                Query::Tagged { terms, .. } => verses = tagged_verses(e, terms)?,
                 Query::Words { .. } => {
                     let vq = q.verse_query().unwrap_or_default();
                     for r in e.res.search_verses(&vq)? {
@@ -359,6 +495,50 @@ impl Library {
         }
         Ok(SearchResults { query: q.clone(), hits, counts, truncated })
     }
+}
+
+/// The verses of an entry holding a word for each term (own refs, in
+/// order), with the positions of those words.
+fn tagged_verses(e: &crate::library::Entry, terms: &[TagTerm]) -> Result<Vec<(String, Vec<i64>)>> {
+    let morph = e.layers.iter().find(|l| l.id.starts_with("morph.")).map(|l| l.id.clone());
+    let mut found: Option<BTreeMap<i64, (String, Vec<i64>)>> = None;
+    for t in terms {
+        let mut positions: Option<Vec<i64>> = None;
+        if let Some(s) = &t.strongs {
+            positions = Some(e.positions_with("strongs", s, None)?.into_iter().map(|(p, _)| p).collect());
+        }
+        if let Some(m) = &t.morph {
+            let with_form = match &morph {
+                Some(layer) => e.positions_where(layer, |code| m.matches(layer, code))?,
+                None => vec![],
+            };
+            positions = Some(match positions {
+                Some(p) => p.into_iter().filter(|p| with_form.binary_search(p).is_ok()).collect(),
+                None => with_form,
+            });
+        }
+        let mut by_verse: BTreeMap<i64, (String, Vec<i64>)> = BTreeMap::new();
+        for p in positions.unwrap_or_default() {
+            if let Some((f, _, r)) = e.verse_at(p)? {
+                by_verse.entry(*f).or_insert_with(|| (r.clone(), vec![])).1.push(p);
+            }
+        }
+        found = Some(match found {
+            None => by_verse,
+            Some(mut f) => {
+                f.retain(|k, _| by_verse.contains_key(k));
+                for (k, (_, more)) in by_verse {
+                    if let Some(v) = f.get_mut(&k) {
+                        v.1.extend(more);
+                        v.1.sort_unstable();
+                        v.1.dedup();
+                    }
+                }
+                f
+            }
+        });
+    }
+    Ok(found.unwrap_or_default().into_values().collect())
 }
 
 /// Where a verse of an entry is, in the navigation scheme.
@@ -499,5 +679,38 @@ mod tests {
         let q = Query::parse("faith hope").unwrap().with_mode(Mode::Phrase).verse_query().unwrap();
         assert_eq!(q.phrases.len(), 1);
         assert!(Query::parse("H430").unwrap().verse_query().is_none());
+        let q = Query::parse(r#""God light"~10 recieve~ "let there""#).unwrap().verse_query().unwrap();
+        assert_eq!(q.near.iter().map(|n| (words(&n.terms), n.within)).collect::<Vec<_>>(), vec![(vec!["god".to_string(), "light".into()], 10)]);
+        assert_eq!((words(&q.all), q.all[0].fuzzy, q.phrases.len()), (vec!["recieve".to_string()], true, 1));
+        let q = Query::parse(r#""God light"~ x"#).unwrap().verse_query().unwrap();
+        assert_eq!((q.near.len(), q.phrases.len()), (0, 1), "a ~ with no number leaves a phrase");
+    }
+
+    #[test]
+    fn tagged_queries() {
+        let t = |s: &str| match Query::parse(s) {
+            Some(Query::Tagged { terms, .. }) => terms,
+            q => panic!("{s}: {q:?}"),
+        };
+        let code = |c: &str| Some(MorphPattern::Code(c.into()));
+        assert_eq!(t("g0025@V-AAM*"), [TagTerm { strongs: Some("G25".into()), morph: code("V-AAM*") }]);
+        assert_eq!(t("@aorist+imperative"), [TagTerm { strongs: None, morph: Some(MorphPattern::Words(vec!["aorist".into(), "imperative".into()])) }]);
+        assert_eq!(t("H430  H1254").len(), 2);
+        assert_eq!(Query::parse("H430  H1254").unwrap().label(), "H430 H1254");
+        assert!(Query::parse("H430 God").unwrap().verse_query().is_some(), "a word makes it a word search");
+        assert!(matches!(Query::parse("@"), Some(Query::Words { .. })));
+        assert!(Query::parse("G25@V-AAM").unwrap().is_tagged() && Query::parse("H430").unwrap().is_tagged() && !Query::parse("love").unwrap().is_tagged());
+        let m = |p: &str, layer: &str, c: &str| MorphPattern::parse(p).unwrap().matches(layer, c);
+        assert!(m("V-AAM-2P", "morph.tagnt", "V-AAM-2P") && !m("V-AAM", "morph.tagnt", "V-AAM-2P"));
+        assert!(m("V-?AM*", "morph.tagnt", "V-AAM-2S") && m("V-?AM*", "morph.tagnt", "V-PAM-3P") && !m("V-?AM*", "morph.tagnt", "V-AAI-3S"));
+        assert!(m("Vqp*", "morph.oshb", "HC/Vqp3ms") && m("HVqp*", "morph.oshb", "HC/Vqp3ms") && !m("Vqp*", "morph.tagnt", "HC/Vqp3ms"));
+        assert!(m("aorist+imperative", "morph.tagnt", "V-AAM-2P") && !m("aorist+imperative", "morph.tagnt", "V-AAI-3S"));
+        assert!(m("qal+perfect", "morph.oshb", "HC/Vqp3ms") && !m("qal+perfect", "morph.oshb", "HVqi3ms"), "imperfect is not perfect");
+        assert!(m("imperat*", "morph.tagnt", "V-PAM-2S") && !m("aorist", "morph.unknown", "V-AAM-2S"));
+        assert_eq!(form_pattern("morph.oshb", "HC/Td/Ncmpa"), "HNcmpa");
+        assert_eq!(form_pattern("morph.oshb", "HNcmsc/Sp3ms"), "HNcmsc");
+        assert_eq!(form_pattern("morph.tagnt", "V-AAM-2P"), "V-AAM-2P");
+        assert!(MorphPattern::parse(&form_pattern("morph.oshb", "HC/Vqw3ms")).unwrap().matches("morph.oshb", "HC/Vqw3ms"));
+        assert!(glob("a*b*c", "aXXbYc") && !glob("a*b", "ab c") && glob("*", "") && !glob("?", ""));
     }
 }

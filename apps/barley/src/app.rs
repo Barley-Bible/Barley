@@ -8125,9 +8125,16 @@ fn study_view(ui: Ui) -> Element {
                     }
                 }
             }
-            if let Some((_, code, desc)) = &st.morph {
+            if let Some((layer, code, desc)) = &st.morph {
                 div { class: "p-row", span { class: "p-k", "Grammar" } span { class: "p-v", "{desc.clone().unwrap_or_default()}" } }
-                div { class: "p-code", "{code}" }
+                div { class: "p-code",
+                    "{code} · "
+                    button { class: "link", id: "search-form", onclick: { let q = format!("@{}", barley_core::form_pattern(layer, code)); move |_| ui.search(&q) }, "find this form" }
+                    if let Some(s) = st.strongs.first() {
+                        " · "
+                        button { class: "link", id: "search-word-form", onclick: { let q = format!("{s}@{}", barley_core::form_pattern(layer, code)); move |_| ui.search(&q) }, "this word in this form" }
+                    }
+                }
             }
             if !st.aligned.is_empty() {
                 div { class: "p-row",
@@ -8383,7 +8390,7 @@ fn search_options_view(ui: Ui) -> Element {
         let s = ui.search_text.peek().clone();
         ui.search(&s);
     };
-    let words = !matches!(Query::parse(&current), Some(Query::Strongs(_)));
+    let words = !Query::parse(&current).is_some_and(|q| q.is_tagged());
     rsx! {
         div { class: "search-options", id: "search-options",
             if words {
@@ -8427,7 +8434,9 @@ fn search_options_view(ui: Ui) -> Element {
                 }
             }
             if words {
-                p { class: "muted small", "Tip: \"exact words\" in quotes, -word to leave a word out, lov* for love, loved, loving…" }
+                p { class: "muted small", "Tip: \"exact words\" in quotes, -word to leave a word out, lov* for love, loved, loving…, recieve~ for words spelt nearly so, \"God light\"~10 for words within ten of each other. Hebrew and Greek: H430, @aorist+imperative, G25@V-AAM*." }
+            } else {
+                p { class: "muted small", "Tip: H430 H1254 for both in a verse; a form as words, @aorist+imperative or @qal+perfect, or as a code, @V-AAM-2P, with * and ?; G25@V-AAM* for one word in one form." }
             }
             if !recent.is_empty() {
                 div { class: "group wrap",
@@ -8453,7 +8462,7 @@ fn texts_view(ui: Ui, q: &Query) -> Element {
     let words = q.label();
     let exact = match q {
         Query::Words { .. } => ui.lib().look_up(&words).unwrap_or_default().len(),
-        Query::Strongs(_) => 0,
+        Query::Strongs(_) | Query::Tagged { .. } => 0,
     };
     if groups.is_empty() && exact == 0 {
         return rsx! {};

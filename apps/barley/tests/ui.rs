@@ -190,6 +190,31 @@ fn tapping_a_word_opens_its_study_and_lights_its_alignment() {
 }
 
 #[test]
+fn search_a_words_form_from_word_study() {
+    let d = library("form");
+    let mut h = app(&d, Start { place: Some("Gen 1".into()), interlinear: true, ..Default::default() });
+    let bara = h.base().get_client_bounding_rect(h.query_all("#v1 .card")[1]).unwrap();
+    h.click_at((bara.x + bara.width / 2.0) as f32, (bara.y + bara.height / 2.0) as f32);
+    assert_eq!(h.text_content("#study-word"), "בָּרָא");
+    h.click("#search-form");
+    let head = |h: &Harness<DioxusDocument>| h.text_content("#results-head");
+    assert!(head(&h).contains("1 verses for “@HVqp3ms”"), "{}", head(&h));
+    assert!(h.text_content("#search-options").contains("@aorist+imperative"), "the tip for forms");
+    assert!(h.query("#mode-Any").is_none(), "no word modes for a form");
+    search_for(&mut h, "@qal+perfect");
+    assert!(head(&h).contains("1 verses"), "{}", head(&h));
+    search_for(&mut h, "H430@qal");
+    assert!(head(&h).contains("0 verses"), "{}", head(&h));
+    search_for(&mut h, "H430 H1254");
+    assert!(head(&h).contains("2 verses"), "the original's and the translation's Genesis 1:1: {}", head(&h));
+    search_for(&mut h, "creatd~");
+    assert!(head(&h).contains("1 verses") && h.text_content(".hit").contains("created"), "{}", head(&h));
+    assert!(h.text_content("#search-options").contains("recieve~"), "the tip for words");
+    search_for(&mut h, "\"created beginning\"~2");
+    assert!(head(&h).contains("1 verses"), "{}", head(&h));
+}
+
+#[test]
 fn search_then_open_a_result() {
     let d = library("search");
     let mut h = app(&d, Start { place: Some("Mal 3".into()), ..Default::default() });

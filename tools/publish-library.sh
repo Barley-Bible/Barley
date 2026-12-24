@@ -95,17 +95,13 @@ fi
 # check it as a device that trusts only the root
 "$SHEAF" repo verify "$site" --trust "$keys/root.pub"
 
-# for people who open the address in a browser
+# for people who open the address in a browser: what it holds, each with a
+# download link (tools/library-page.py), and the root key to check packs with
 url="https://$(echo "${repo%%/*}" | tr '[:upper:]' '[:lower:]').github.io/${repo#*/}/"
-cat > "$site/index.html" <<EOF
-<!doctype html>
-<meta charset="utf-8">
-<title>Barley library</title>
-<h1>Barley library</h1>
-<p>This is a signed <a href="https://github.com/sheafpack/Sheaf">Sheaf</a> repository of Bible resources for the Barley app.
-To use it, open <b>Library</b> in Barley and add <code>$url</code> under <b>Online repositories</b>.</p>
-<p>Every file is signed. Copies of this folder (mirrors, USB sticks) are checked the same way, so any copy is as good as this one.</p>
-EOF
+cp "$keys/root.pub" "$site/root.pub"
+fingerprint=$("$SHEAF" fingerprint "$keys/root.pub" | grep -oE '([0-9a-f]{4} ){7}[0-9a-f]{4}' | head -1)
+[ -n "$fingerprint" ] || { echo "couldn't read the root key's fingerprint" >&2; exit 1; }
+python3 -I "$here/tools/library-page.py" "$site" "$url" "$fingerprint"
 touch "$site/.nojekyll"
 echo "site ready: $site"
 

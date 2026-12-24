@@ -15,7 +15,9 @@
 //!   `reminders.tsv` beside the library's other files.
 //! - **Windows:** not yet.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
+#[cfg(target_os = "linux")]
+use std::path::PathBuf;
 
 use barley_core::reminder::{Reminder, time_label};
 

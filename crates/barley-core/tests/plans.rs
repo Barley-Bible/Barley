@@ -35,6 +35,19 @@ fn built_in_plans_cover_their_books_once_in_order() {
     assert!(pp.days.iter().enumerate().all(|(i, d)| d[1].first == i as u32 + 1 && d[1].last == i as u32 + 1), "a chapter of Proverbs a day");
     assert_eq!(plans::plan("nt-90").unwrap().chapter_count(), 260);
     assert_eq!(plans::plan("gospels-30").unwrap().chapter_count(), 89);
+
+    // in the order of events: Job after Genesis 11, every chapter once
+    let chrono = plans::plan("chronological-year").unwrap();
+    assert_eq!((chrono.days.len(), chrono.chapter_count()), (365, 1189));
+    let order: Vec<String> = chrono.days.iter().flatten().map(|p| p.label()).collect();
+    let at = |l: &str| order.iter().position(|o| o.starts_with(l)).unwrap_or_else(|| panic!("{l} in {order:?}"));
+    assert!(order[0].starts_with("Genesis 1") && at("Job") < at("Genesis 12") && at("Psalms 51") > at("2 Samuel 11"), "{:?}", &order[..12]);
+    assert!(order.last().unwrap().starts_with("Revelation"));
+    if std::env::var("SHOW_PLAN").is_ok() {
+        for (i, d) in chrono.days.iter().enumerate() {
+            println!("{:3} {}", i + 1, d.iter().map(|p| p.label()).collect::<Vec<_>>().join(", "));
+        }
+    }
 }
 
 #[test]

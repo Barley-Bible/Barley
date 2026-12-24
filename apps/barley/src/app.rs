@@ -963,6 +963,22 @@ impl Ui {
         self.scroll_to_find();
     }
 
+    /// Open a book at a section (a devotional's reading for today), from
+    /// another screen.
+    fn open_section(mut self, bi: usize, key: &str) {
+        self.view.set(View::Reader);
+        if !self.show_book_tab(bi) {
+            return;
+        }
+        if let Some(id) = self.lib().books.get(bi).map(|e| e.id.clone())
+            && self.ui_for(&id) != self
+        {
+            return self.ui_for(&id).book_set(bi, key);
+        }
+        self.book_find.set(None);
+        self.book_set(bi, key);
+    }
+
     /// Show a book's tab, opening it if need be; false if there's no room.
     fn show_book_tab(mut self, bi: usize) -> bool {
         let Some((id, title)) = self.lib().books.get(bi).map(|e| (e.id.clone(), e.title.clone())) else { return false };
@@ -8637,9 +8653,37 @@ fn plans_view(ui: Ui) -> Element {
     };
     let (ot, nt) = (testament(0..39), testament(39..66));
     drop(progress);
+    // today's readings in the devotionals (books read by the calendar), by book
+    let (year, month, mday) = barley_core::plans::date(today);
+    // (book, its title, [(section key, label)])
+    type Readings = Vec<(usize, String, Vec<(String, String)>)>;
+    let mut devotionals: Readings = Vec::new();
+    for (s, part) in ui.lib().devotionals_on(year, month, mday).unwrap_or_default() {
+        // "Morning" says enough under today's date; else the section's title
+        let label = part.map(|p| format!("{}{}", p[..1].to_uppercase(), &p[1..])).unwrap_or_else(|| s.title.clone());
+        match devotionals.last_mut() {
+            Some(d) if d.0 == s.book => d.2.push((s.key, label)),
+            _ => devotionals.push((s.book, ui.lib().books.get(s.book).map(|e| e.title.clone()).unwrap_or_default(), vec![(s.key, label)])),
+        }
+    }
     rsx! {
         div { class: "shelf", id: "plans",
             h2 { "Reading plans" }
+            if !devotionals.is_empty() {
+                div { class: "plan", id: "today",
+                    h3 { "Today, {barley_core::plans::date_label(today)}" }
+                    for (i, (bi, book, readings)) in devotionals.into_iter().enumerate() {
+                        div { class: "devotional",
+                            p { class: "plan-meta", "{book}" }
+                            div { class: "group wrap",
+                                for (j, (key, label)) in readings.into_iter().enumerate() {
+                                    button { id: "devotional-{i}-{j}", onclick: move |_| ui.open_section(bi, &key), "{label}" }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
             for (pl, s, st, day) in following {
                 div { class: "plan", id: "plan-{pl.id}",
                     h3 { "{pl.name}" }

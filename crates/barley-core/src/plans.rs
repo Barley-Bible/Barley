@@ -92,6 +92,12 @@ pub fn plans() -> &'static [Plan] {
             Plan { id: "ot-year", name: "The Old Testament in a year", about: "Genesis to Malachi, about two or three chapters a day.", days: split(ot, 365) },
             Plan { id: "gospels-30", name: "The Gospels in 30 days", about: "Matthew, Mark, Luke and John, about three chapters a day.", days: split(&named(&["Matt", "Mark", "Luke", "John"]), 30) },
             Plan {
+                id: "chronological-year",
+                name: "The Bible in a year, in the order of events",
+                about: "As most scholars place them: Job after Genesis 11, psalms beside David's life, the prophets beside the kings they spoke to, the letters within Acts.",
+                days: split_chapters(chronological(), 365),
+            },
+            Plan {
                 id: "psalms-proverbs-31",
                 name: "Psalms and Proverbs in a month",
                 about: "Each day about five psalms and one chapter of Proverbs.",
@@ -108,8 +114,60 @@ pub fn plan(id: &str) -> Option<&'static Plan> {
 /// Split the books' chapters into `days` days of whole chapters in order,
 /// balanced by verse count; every day gets at least one chapter.
 fn split(books: &[&'static Book], days: usize) -> Vec<Vec<Passage>> {
+    split_chapters(books.iter().flat_map(|&b| (1..=KJV.chapters(b).unwrap_or_default().len() as u32).map(move |c| (b, c))).collect(), days)
+}
+
+/// The whole Bible in the order its events happened, as most scholars
+/// place them (our own arrangement, not a published plan's): passages as
+/// `Book first-last`, each chapter once.
+const CHRONOLOGICAL: &[&str] = &[
+    "Gen 1-11", "Job 1-42", "Gen 12-50", "Exod 1-40", "Lev 1-27", "Num 1-36", "Deut 1-34", "Ps 90-90", "Josh 1-24", "Judg 1-21", "Ruth 1-4",
+    // Saul and David, with the psalms of David's flight
+    "1Sam 1-20", "Ps 59-59", "1Sam 21-21", "Ps 34-34", "Ps 56-56", "1Sam 22-22", "Ps 52-52", "1Sam 23-23", "Ps 54-54", "1Sam 24-24", "Ps 57-57", "Ps 142-142",
+    "1Sam 25-31", "1Chr 1-10", "2Sam 1-4", "1Chr 11-12",
+    // David king: the ark brought up, his sin, Absalom, his last days
+    "2Sam 5-7", "1Chr 13-17", "Ps 96-96", "Ps 105-106", "2Sam 8-10", "1Chr 18-19", "2Sam 11-12", "Ps 51-51", "Ps 32-32", "1Chr 20-20",
+    "2Sam 13-15", "Ps 3-3", "Ps 63-63", "2Sam 16-22", "Ps 18-18", "2Sam 23-24", "1Chr 21-22",
+    "Ps 1-2", "Ps 4-17", "Ps 19-31", "Ps 33-33", "Ps 35-50", "Ps 53-53", "Ps 55-55", "Ps 58-58", "Ps 60-62", "Ps 64-71",
+    "Ps 101-101", "Ps 103-103", "Ps 108-110", "Ps 122-122", "Ps 124-124", "Ps 131-131", "Ps 133-133", "Ps 138-141", "Ps 143-145",
+    "1Chr 23-29",
+    // Solomon
+    "1Kgs 1-4", "2Chr 1-1", "Ps 72-72", "Prov 1-31", "Song 1-8", "1Kgs 5-8", "2Chr 2-7", "Ps 127-127", "1Kgs 9-11", "2Chr 8-9", "Eccl 1-12", "Ps 73-89",
+    // the divided kingdom and the prophets of its kings
+    "1Kgs 12-14", "2Chr 10-12", "1Kgs 15-15", "2Chr 13-16", "1Kgs 16-22", "2Chr 17-20",
+    "2Kgs 1-8", "2Chr 21-21", "Obad 1-1", "2Kgs 9-11", "2Chr 22-23", "Joel 1-3", "2Kgs 12-13", "2Chr 24-24", "2Kgs 14-14", "2Chr 25-25", "Jonah 1-4",
+    "Amos 1-9", "2Kgs 15-15", "2Chr 26-27", "Hos 1-14", "Isa 1-12", "Mic 1-7", "2Kgs 16-17", "2Chr 28-28", "Isa 13-35",
+    "2Kgs 18-20", "2Chr 29-32", "Isa 36-66", "2Kgs 21-21", "2Chr 33-33", "Nah 1-3", "2Kgs 22-23", "2Chr 34-35", "Zeph 1-3",
+    // the fall of Jerusalem and the exile
+    "Jer 1-20", "Hab 1-3", "Jer 21-39", "2Kgs 24-25", "2Chr 36-36", "Jer 40-52", "Lam 1-5", "Ps 137-137", "Dan 1-4", "Ezek 1-48", "Dan 5-12",
+    // the return
+    "Ezra 1-6", "Ps 126-126", "Hag 1-2", "Zech 1-14", "Esth 1-10", "Ezra 7-10", "Neh 1-13",
+    "Ps 91-95", "Ps 97-100", "Ps 102-102", "Ps 104-104", "Ps 107-107", "Ps 111-121", "Ps 123-123", "Ps 125-125", "Ps 128-130", "Ps 132-132", "Ps 134-136", "Ps 146-150",
+    "Mal 1-4",
+    // the Gospels, then Acts with the letters where they were written
+    "Matt 1-28", "Mark 1-16", "Luke 1-24", "John 1-21",
+    "Acts 1-14", "Jas 1-5", "Acts 15-15", "Gal 1-6", "Acts 16-17", "1Thess 1-5", "2Thess 1-3", "Acts 18-19", "1Cor 1-16", "Acts 20-20", "2Cor 1-13", "Rom 1-16",
+    "Acts 21-28", "Eph 1-6", "Phil 1-4", "Col 1-4", "Phlm 1-1", "1Tim 1-6", "Titus 1-3", "1Pet 1-5", "2Tim 1-4", "2Pet 1-3", "Heb 1-13", "Jude 1-1",
+    "1John 1-5", "2John 1-1", "3John 1-1", "Rev 1-22",
+];
+
+fn chronological() -> Vec<(&'static Book, u32)> {
+    CHRONOLOGICAL
+        .iter()
+        .flat_map(|p| {
+            let (b, range) = p.split_once(' ').expect("book and chapters");
+            let (f, l) = range.split_once('-').expect("first-last");
+            let book = sheaf_refs::book(b).expect("a known book");
+            (f.parse::<u32>().expect("a number")..=l.parse::<u32>().expect("a number")).map(move |c| (book, c))
+        })
+        .collect()
+}
+
+/// Split chapters, in this order, into `days` days, balanced by verse
+/// count; every day gets at least one chapter.
+fn split_chapters(list: Vec<(&'static Book, u32)>, days: usize) -> Vec<Vec<Passage>> {
     let chapters: Vec<(&'static Book, u32, u64)> =
-        books.iter().flat_map(|&b| KJV.chapters(b).unwrap_or_default().iter().enumerate().map(move |(i, &v)| (b, i as u32 + 1, v as u64))).collect();
+        list.into_iter().map(|(b, c)| (b, c, KJV.chapters(b).unwrap_or_default().get(c as usize - 1).copied().unwrap_or(0) as u64)).collect();
     assert!(chapters.len() >= days, "a plan needs a chapter a day");
     let total: u64 = chapters.iter().map(|c| c.2).sum();
     let mut out = Vec::with_capacity(days);
@@ -437,6 +495,17 @@ impl Progress {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_chronological_order_has_every_chapter_once() {
+        let list = chronological();
+        let mut seen = std::collections::HashSet::new();
+        for (b, c) in &list {
+            assert!(*c >= 1 && *c as usize <= KJV.chapters(b).unwrap().len(), "{} {c}", b.name);
+            assert!(seen.insert((b.osis, *c)), "{} {c} twice", b.name);
+        }
+        assert_eq!(list.len(), 1189);
+    }
 
     #[test]
     fn dates() {

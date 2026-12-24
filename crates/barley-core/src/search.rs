@@ -111,7 +111,7 @@ impl MorphPattern {
 pub fn form_pattern(layer: &str, code: &str) -> String {
     if layer == "morph.oshb" && code.len() > 1 && code.contains('/') {
         let (lang, rest) = code.split_at(1);
-        if let Some(main) = rest.split('/').filter(|s| !s.starts_with('S')).next_back() {
+        if let Some(main) = rest.split('/').rfind(|s| !s.starts_with('S')) {
             return format!("{lang}{main}");
         }
     }

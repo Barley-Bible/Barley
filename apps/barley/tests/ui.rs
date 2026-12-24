@@ -2197,10 +2197,10 @@ fn library_with_a_book(tag: &str) -> PathBuf {
         ..Run::default()
     };
     let sections = vec![
-        Section { title: "Part I".into(), depth: 0, runs: vec![] },
-        Section { title: "Hope".into(), depth: 1, runs: vec![run("Hope comes by hearing.", &["Gen.1.2"], &["See Mal. iii. 18 and Romans 10:17."])] },
-        Section { title: "Faith".into(), depth: 1, runs: vec![run("Faith is the substance;", &[], &[]), run("on love, see the last sermon.", &["section:3"], &[])] },
-        Section { title: "Love".into(), depth: 0, runs: vec![run("The greatest of these.", &[], &[])] },
+        Section { title: "Part I".into(), depth: 0, runs: vec![], ..Default::default() },
+        Section { title: "Hope".into(), depth: 1, runs: vec![run("Hope comes by hearing.", &["Gen.1.2"], &["See Mal. iii. 18 and Romans 10:17."])], ..Default::default() },
+        Section { title: "Faith".into(), depth: 1, runs: vec![run("Faith is the substance;", &[], &[]), run("on love, see the last sermon.", &["section:3"], &[])], ..Default::default() },
+        Section { title: "Love".into(), depth: 0, runs: vec![run("The greatest of these.", &[], &[])], ..Default::default() },
     ];
     let meta: Vec<(String, String)> = [
         ("resource.id", "test.sermons"), ("resource.version", "1"), ("resource.title", "Sermons on Hope"), ("resource.abbreviation", "SERM"), ("resource.language", "en"),
@@ -2292,9 +2292,9 @@ fn add_long_book(d: &Path) {
         })
         .collect();
     let sections = vec![
-        Section { title: "Opening".into(), depth: 0, runs: vec![par("A short beginning.".into())] },
-        Section { title: "The Long Chapter".into(), depth: 0, runs: long },
-        Section { title: "Later".into(), depth: 0, runs: vec![par("Nothing here.".into()), par("Grace and mercy at last.".into())] },
+        Section { title: "Opening".into(), depth: 0, runs: vec![par("A short beginning.".into())], ..Default::default() },
+        Section { title: "The Long Chapter".into(), depth: 0, runs: long, ..Default::default() },
+        Section { title: "Later".into(), depth: 0, runs: vec![par("Nothing here.".into()), par("Grace and mercy at last.".into())], ..Default::default() },
     ];
     let meta: Vec<(String, String)> = [
         ("resource.id", "test.treatise"), ("resource.version", "1"), ("resource.title", "A Treatise"), ("resource.abbreviation", "TREA"), ("resource.language", "en"),
@@ -2836,7 +2836,7 @@ fn books_cited_elsewhere_open_at_the_paragraph() {
             _ => par(&format!("Paragraph {i}, filler words only.")),
         })
         .collect();
-    let sections = vec![Section { title: "On Creation".into(), depth: 0, runs }];
+    let sections = vec![Section { title: "On Creation".into(), depth: 0, runs, ..Default::default() }];
     let meta: Vec<(String, String)> = [
         ("resource.id", "test.creation"), ("resource.version", "1"), ("resource.title", "On Creation"), ("resource.abbreviation", "CREA"), ("resource.language", "en"),
         ("license.spdx", "LicenseRef-public-domain"), ("license.permitted_uses", "display"), ("provenance.source", "t"), ("provenance.converter", "t"),
@@ -3658,4 +3658,37 @@ fn the_study_assistant_can_use_a_model_on_a_server() {
     h.pump();
     assert!(h.query("#server-key").is_some());
     assert!(!h.text_content("#settings").contains("sk-secret-123"));
+}
+
+#[test]
+fn todays_devotional_from_reading_plans() {
+    use sheaf_import_commentary::{Run, Section, write_book};
+    let lib = library("devotional");
+    // yesterday, today and tomorrow in UTC: the app's local day is one of them
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs() as i64;
+    let utc_day = barley_core::plans::day_number(now, 0);
+    let sections: Vec<Section> = (-1..=1)
+        .map(|i| {
+            let (_, m, d) = barley_core::plans::date(utc_day + i);
+            let title = format!("Reading {m}/{d}");
+            Section { runs: vec![Run { text: format!("The text for {title}."), ..Run::default() }], title, day: Some(format!("--{m:02}-{d:02}")), day_part: Some("morning".into()), ..Default::default() }
+        })
+        .collect();
+    let meta: Vec<(String, String)> = [
+        ("resource.id", "test.daily"), ("resource.version", "1"), ("resource.title", "Daily Readings"), ("resource.abbreviation", "DAILY"), ("resource.language", "en"),
+        ("license.spdx", "LicenseRef-public-domain"), ("license.permitted_uses", "display"), ("provenance.source", "t"), ("provenance.converter", "t"),
+    ]
+    .map(|(a, b)| (a.to_string(), b.to_string()))
+    .to_vec();
+    write_book(&sections, &meta, "daily", &lib.join("daily.sheaf")).unwrap();
+    let mut h = app(&lib, Start { place: Some("Gen 1".into()), ..Default::default() });
+    screen(&mut h, "plans");
+    assert!(h.text_content("#today").contains("Daily Readings"), "{}", h.text_content("#today"));
+    assert!(h.query("#devotional-0-1").is_none() && h.query("#devotional-1-0").is_none(), "only today's");
+    assert_eq!(h.text_content("#devotional-0-0"), "Morning", "under today's date, its part of the day");
+    h.click("#devotional-0-0");
+    h.pump();
+    let text = h.text_content("#book-text");
+    let shown: Vec<String> = (-1..=1).map(|i| { let (_, m, d) = barley_core::plans::date(utc_day + i); format!("The text for Reading {m}/{d}.") }).filter(|t| text.contains(t.as_str())).collect();
+    assert_eq!(shown.len(), 1, "one day's reading: {text}");
 }

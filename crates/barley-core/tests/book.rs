@@ -31,10 +31,10 @@ fn contents_sections_links_and_notes() {
     w.finish().unwrap();
 
     let sections = vec![
-        Section { title: "Part I".into(), depth: 0, runs: vec![] },
-        Section { title: "Hope".into(), depth: 1, runs: vec![run("Hope comes by hearing", &["Rom.10.17"], &["See Romans 10:17 and Heb. xi. 1; also Gen 1:1."]), run("see faith", &["section:2"], &[])] },
-        Section { title: "Faith".into(), depth: 1, runs: vec![run("Faith is the substance.", &[], &[])] },
-        Section { title: "Love".into(), depth: 0, runs: vec![run("The greatest.", &[], &[])] },
+        Section { title: "Part I".into(), depth: 0, runs: vec![], ..Default::default() },
+        Section { title: "Hope".into(), depth: 1, runs: vec![run("Hope comes by hearing", &["Rom.10.17"], &["See Romans 10:17 and Heb. xi. 1; also Gen 1:1."]), run("see faith", &["section:2"], &[])], ..Default::default() },
+        Section { title: "Faith".into(), depth: 1, runs: vec![run("Faith is the substance.", &[], &[])], ..Default::default() },
+        Section { title: "Love".into(), depth: 0, runs: vec![run("The greatest.", &[], &[])], ..Default::default() },
     ];
     let meta: Vec<(String, String)> = [
         ("resource.id", "test.book"), ("resource.version", "1"), ("resource.title", "Sermons"), ("resource.language", "en"),
@@ -107,4 +107,41 @@ fn contents_sections_links_and_notes() {
         assert_eq!(hits[1].snippet.iter().filter(|x| x.1).map(|x| x.0.trim()).collect::<Vec<_>>(), ["Faith"]);
         assert_eq!(lib.search_book(0, &Query::parse("hearing substance").unwrap()).unwrap(), None, "all the words, in one section");
     }
+}
+
+#[test]
+fn devotionals_by_the_day() {
+    let d = std::env::temp_dir().join(format!("barley-devotional-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).unwrap();
+    let day = |title: &str, date: &str, part: Option<&str>| Section {
+        title: title.into(),
+        runs: vec![run(title, &[], &[])],
+        day: Some(date.into()),
+        day_part: part.map(String::from),
+        ..Default::default()
+    };
+    let sections = vec![
+        Section { title: "Preface".into(), runs: vec![run("Read one a day.", &[], &[])], ..Default::default() },
+        day("January 1, Morning", "--01-01", Some("morning")),
+        day("January 1, Evening", "--01-01", Some("evening")),
+        day("February 28", "--02-28", None),
+        day("February 29", "--02-29", None),
+    ];
+    let meta: Vec<(String, String)> = [
+        ("resource.id", "test.daily"), ("resource.version", "1"), ("resource.title", "Daily"), ("resource.language", "en"),
+        ("license.spdx", "LicenseRef-public-domain"), ("license.permitted_uses", "display"), ("provenance.source", "t"), ("provenance.converter", "t"),
+    ]
+    .map(|(a, b)| (a.to_string(), b.to_string()))
+    .to_vec();
+    write_book(&sections, &meta, "daily", &d.join("daily.sheaf")).unwrap();
+    let (lib, _) = Library::open_dir(&d).unwrap();
+    assert!(lib.is_devotional(0) && !lib.is_devotional(1));
+    let on = |y, m, day| lib.devotionals_on(y, m, day).unwrap().into_iter().map(|(s, p)| (s.title, p)).collect::<Vec<_>>();
+    assert_eq!(on(2027, 1, 1), [("January 1, Morning".to_string(), Some("morning".to_string())), ("January 1, Evening".into(), Some("evening".into()))]);
+    assert!(on(2027, 1, 2).is_empty());
+    assert_eq!(on(2027, 2, 28).len(), 2, "without a 29th, the 28th has both");
+    assert_eq!(on(2028, 2, 28).len(), 1);
+    assert_eq!(on(2028, 2, 29)[0].0, "February 29");
+    std::fs::remove_dir_all(&d).unwrap();
 }

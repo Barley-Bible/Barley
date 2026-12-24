@@ -72,6 +72,52 @@ impl Library {
             .collect())
     }
 
+    /// Is this book read by the calendar (a devotional, SPEC.md §14)?
+    pub fn is_devotional(&self, i: usize) -> bool {
+        self.books.get(i).is_some_and(|e| e.has_layer("day"))
+    }
+
+    /// The sections of every devotional for a day (`month`, `day`), in
+    /// library order and then the book's order, with each one's part of the
+    /// day if the book names it. In a year without 29 February, the 28th
+    /// also has the 29th's.
+    pub fn devotionals_on(&self, year: i64, month: u32, day: u32) -> Result<Vec<(BookSection, Option<String>)>> {
+        let leap = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
+        let mut days = vec![format!("--{month:02}-{day:02}")];
+        if !leap && (month, day) == (2, 28) {
+            days.push("--02-29".into());
+        }
+        let mut out = Vec::new();
+        for (i, e) in self.books.iter().enumerate() {
+            let Some(l) = e.layer("day") else { continue };
+            let mut starts: Vec<i64> = Vec::new();
+            let mut st = e.res.sql().prepare_cached("SELECT first_pos FROM sheaf_span_attr WHERE lid = ?1 AND value = ?2")?;
+            for d in &days {
+                for r in st.query_map(params![l.lid, d], |r| r.get::<_, i64>(0))? {
+                    starts.push(r?);
+                }
+            }
+            if starts.is_empty() {
+                continue;
+            }
+            let mut parts: HashMap<i64, String> = HashMap::new();
+            if let Some(p) = e.layer("day.part") {
+                let mut st = e.res.sql().prepare_cached("SELECT first_pos, value FROM sheaf_span_attr WHERE lid = ?1")?;
+                for r in st.query_map(params![p.lid], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?)))? {
+                    let (f, v) = r?;
+                    parts.insert(f, v);
+                }
+            }
+            for s in self.book_contents(i)? {
+                if starts.contains(&s.first) {
+                    let part = parts.get(&s.first).cloned();
+                    out.push((s, part));
+                }
+            }
+        }
+        Ok(out)
+    }
+
     /// The section with this key.
     pub fn book_section(&self, i: usize, key: &str) -> Result<Option<BookSection>> {
         Ok(self.book_contents(i)?.into_iter().find(|s| s.key == key))

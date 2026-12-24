@@ -99,6 +99,9 @@ button.nav { font-size: 20px; padding: 0 12px; }
 .passage .unlink { border: none; background: transparent; padding: 0 4px; color: #8a7f6a; }
 .passage-add { margin-top: 8px; }
 .res-item.about-item { display: block; width: 100%; padding: 10px 0; border-bottom: 1px solid #efe7d6; }
+.cmp-item { padding: 8px 0; border-bottom: 1px solid #efe7d6; }
+.cmp-name { font-family: sans-serif, "Ezra SIL", "Gentium"; font-size: 12px; color: #4b6b3a; font-weight: bold; }
+.cmp-text { margin-top: 2px; }
 .link-item { display: block; width: 100%; text-align: left; border: none; border-bottom: 1px solid #efe7d6; border-radius: 0; background: transparent; padding: 10px 0; font-size: 15px; }
 .link-item.on { color: #4b6b3a; }
 .passage-add { align-items: center; }

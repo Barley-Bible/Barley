@@ -542,7 +542,7 @@ This replaces the AndBible-only parity list of 2026-12-04, whose work order (bel
   - **iPhone and Mac:** all three. **Interface languages:** AndBible. **Cloud-drive sync** (WebDAV, Nextcloud): AndBible.
   - **Textual apparatus, sermon tools, recorded narration:** Logos.
 - **Next targets (the user's choice, 2026-12-24):**
-  1. A **compare view** and a **Passage Guide**.
+  1. A **compare view** and a **Passage Guide**. *Done 2026-12-24:* Compare and Guide on picked verses (side panel): every Bible's text; commentaries; Hebrew and Greek words, rarest first, with gloss and counts; names with dictionary articles; what cites the verses; the user's notes (`barley-core::guide`). Not yet: cross-references listed with their verse text (TSK opens as a commentary), a guide to a whole chapter from the menu.
   2. *(Later)* Many more Bibles and languages (eBible.org, with the verse check) and a language filter in the Library.
   3. **Search:** morphology (from the STEPBible tags already in our Hebrew and Greek), proximity and fuzzy matching.
   4. **Daily use:** Morning and Evening as a dated devotional, a chronological reading plan, reading reminders.

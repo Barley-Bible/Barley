@@ -2005,6 +2005,59 @@ fn library_with_books(tag: &str) -> PathBuf {
     d
 }
 
+/// Compare (the picked verses in every Bible) and the Passage Guide.
+#[test]
+fn compare_and_the_passage_guide() {
+    let lib = library_with_books("guide");
+    let mut h = app(&lib, Start { place: Some("Gen 1".into()), ..Default::default() });
+    verse_rows(&mut h);
+    h.click("#vn1");
+    h.click("#compare");
+    h.pump();
+    assert_eq!(h.text_content("#guide-title"), "Compare · Genesis 1:1");
+    assert!(h.text_content("#cmp-ORIG").contains("בְּרֵאשִׁית"), "{}", h.text_content("#cmp-ORIG"));
+    assert!(h.text_content("#cmp-TRANS").contains("In the beginning God created"));
+    assert!(h.query("#guide-word-0").is_none() && h.query("#pickbar").is_none(), "only the comparison; the pick is done");
+    // hidden Bibles are compared too
+    h.click("#col-ORIG");
+    h.pump();
+    assert!(h.query("#cmp-ORIG").is_some());
+
+    // the whole guide
+    h.click("#guide-more");
+    h.pump();
+    assert_eq!(h.text_content("#guide-title"), "Passage Guide · Genesis 1:1");
+    assert!(h.text_content("#guide-comm-0").contains("Genesis 1:1-2"), "{}", h.text_content("#guide-comm-0"));
+    assert_eq!(h.query_all("[id^=guide-word-]").len(), 3, "the Hebrew words with Strong's numbers");
+    assert!(h.text_content("#guide-word-0").contains("only here in ORIG"), "{}", h.text_content("#guide-word-0"));
+    assert!(h.query("#guide-notes-none").is_some());
+    // its commentaries open in the commentary panel
+    h.click("#guide-comm");
+    h.pump();
+    assert!(h.query("#guide-title").is_none());
+    assert!(h.text_content("#comm-about").contains("Genesis 1:1"), "{}", h.text_content("#comm-about"));
+    escape(&mut h);
+    h.pump();
+
+    // a word opens word study in its place; Back (Escape) closes the guide
+    h.click("#col-ORIG");
+    verse_rows(&mut h);
+    h.click("#vn1");
+    h.click("#guide");
+    h.pump();
+    h.click("#guide-word-0");
+    h.pump();
+    assert!(h.query("#guide-title").is_none() && h.query("#panel").is_some(), "word study instead");
+    escape(&mut h);
+    h.click("#vn1");
+    h.click("#guide");
+    h.pump();
+    assert!(h.query("#guide-title").is_some());
+    escape(&mut h);
+    h.pump();
+    assert!(h.query("#guide-title").is_none());
+}
+
 #[test]
 fn commentaries_and_dictionaries_open_as_tabs() {
     let lib = library_with_books("books");

@@ -240,6 +240,8 @@ struct Ui {
     note_draft: Signal<Option<NoteDraft>>,
     /// The passage whose notes are shown in the side panel ("Your notes").
     about: Signal<Option<Anchor>>,
+    /// The comparison, or the Passage Guide, in the side panel.
+    guide: Signal<Option<GuidePanel>>,
     /// The workspace last opened or saved (D35; empty: none), and the
     /// workspaces saved.
     workspace: Signal<String>,
@@ -359,6 +361,17 @@ struct Comments {
     entries: Vec<(TextEntry, Shared<Vec<barley_core::Run>>)>,
     /// Other entries citing the passage, per resource, loaded when opened.
     cited: Vec<(CiteGroup, Option<Vec<Citation>>)>,
+}
+
+/// The side panel's comparison of Bibles (`full`: the whole Passage Guide).
+#[derive(Clone)]
+struct GuidePanel {
+    passage: Anchor,
+    /// Its chapter and verses.
+    place: Place,
+    verses: (u32, u32),
+    full: bool,
+    guide: Result<Rc<barley_core::Guide>, String>,
 }
 
 #[derive(Clone, PartialEq)]
@@ -2307,6 +2320,8 @@ impl Ui {
             self.commentary.set(None);
         } else if self.about.peek().is_some() {
             self.about.set(None);
+        } else if self.guide.peek().is_some() {
+            self.guide.set(None);
         } else if self.study.peek().is_some() {
             self.close_study();
         } else if self.plan_ask.peek().is_some() {
@@ -2506,6 +2521,7 @@ impl Ui {
         }
         self.commentary.set(None);
         self.about.set(None);
+        self.guide.set(None);
         self.selected.set(Some(k));
         self.study.set(Some(self.lib().study(k).map(Rc::new).map_err(|e| e.to_string())));
     }
@@ -2533,6 +2549,7 @@ impl Ui {
     /// Show entries in the side panel, the first one open.
     fn open_entries(mut self, about: String, entries: Vec<TextEntry>) {
         self.about.set(None);
+        self.guide.set(None);
         let lib = self.lib();
         let entries = entries
             .into_iter()
@@ -4476,9 +4493,57 @@ impl Ui {
         let p = *self.place.peek();
         self.close_study();
         self.commentary.set(None);
+        self.guide.set(None);
         self.link_filter.set(String::new());
         self.about.set(Some(Anchor::verses(p.book, p.chapter, a, b)));
         self.picked.set(None);
+    }
+
+    /// The picked verses in every Bible installed, or (`full`) the whole
+    /// Passage Guide to them, in the side panel.
+    fn open_guide(mut self, full: bool) {
+        let Some((a, b)) = *self.picked.peek() else { return };
+        let p = *self.place.peek();
+        self.show_guide(p, (a, b), full);
+        self.picked.set(None);
+    }
+
+    fn show_guide(mut self, p: Place, (a, b): (u32, u32), full: bool) {
+        let passage = Anchor::verses(p.book, p.chapter, a, b);
+        let lib = self.lib();
+        let loaded = self.chapter.peek().as_ref().ok().filter(|ch| (ch.book.osis, ch.chapter) == (p.book.osis, p.chapter)).cloned();
+        let guide = match loaded {
+            Some(ch) => Ok(ch),
+            None => lib.chapter(p.book, p.chapter).map(Rc::new).map_err(|e| e.to_string()),
+        }
+        .and_then(|ch| if full { lib.passage_guide(&ch, a, b).map_err(|e| e.to_string()) } else { Ok(barley_core::Guide { compare: lib.compare(&ch, a, b), ..Default::default() }) });
+        self.close_study();
+        self.commentary.set(None);
+        self.guide.set(Some(GuidePanel { passage, place: p, verses: (a, b), full, guide: guide.map(Rc::new) }));
+    }
+
+    /// From the Passage Guide: "Your notes" on its verses.
+    fn guide_notes(mut self, g: &GuidePanel) {
+        self.guide.set(None);
+        self.link_filter.set(String::new());
+        self.about.set(Some(g.passage.clone()));
+    }
+
+    /// From the Passage Guide: the commentaries' entries on its verses, and
+    /// what cites them, in the commentary panel.
+    fn guide_commentary(mut self, g: &GuidePanel) {
+        let (p, (a, b)) = (g.place, g.verses);
+        let lib = self.lib();
+        match lib.commentary_on(p.book, p.chapter, a, b) {
+            Ok(hits) => {
+                self.open_entries(g.passage.label(), hits.into_iter().map(TextEntry::Commentary).collect());
+                let cited = lib.cited_in(p.book, p.chapter, a, b).unwrap_or_default();
+                if let Some(c) = &mut *self.commentary.write() {
+                    c.cited = cited.into_iter().map(|g| (g, None)).collect();
+                }
+            }
+            Err(e) => self.message.set(Some(e.to_string())),
+        }
     }
 
     /// Link the passage of "Your notes" to a note, or, if the note is
@@ -4818,6 +4883,7 @@ fn Reader(lib: LibHandle, library_dir: PathBuf, problems: Vec<String>, start: St
         moving: use_signal(|| None),
         note_draft: use_signal(|| None),
         about: use_signal(|| None),
+        guide: use_signal(|| None),
         workspace: use_signal(|| init.8.workspace.clone()),
         workspaces: use_signal(|| init.8.workspaces.clone()),
         ws_edit: use_signal(|| None),
@@ -5097,7 +5163,8 @@ fn Reader(lib: LibHandle, library_dir: PathBuf, problems: Vec<String>, start: St
     let has_comm = !libr.commentaries.is_empty() || !libr.dictionaries.is_empty() || !libr.books.is_empty();
     let comm_label = if libr.commentaries.is_empty() { "Cited elsewhere" } else { "Commentary" };
     let about = ui.about.read().is_some();
-    let has_panel = ui.study.read().is_some() || editing || comments || about;
+    let guide = ui.guide.read().is_some();
+    let has_panel = ui.study.read().is_some() || editing || comments || about || guide;
     // the verses picked: in the main reading, or in a work pane's own
     let pk = ui.picker();
     let mut pk_m = pk;
@@ -5537,7 +5604,7 @@ fn Reader(lib: LibHandle, library_dir: PathBuf, problems: Vec<String>, start: St
                         WorkPane { ui, k }
                     }
                 }
-                if (editing && view != View::Library) || ((comments || about || has_panel) && view == View::Reader) {
+                if (editing && view != View::Library) || ((comments || about || guide || has_panel) && view == View::Reader) {
                     {divider(ui, Drag::Panel)}
                 }
                 if editing && view != View::Library {
@@ -5546,6 +5613,8 @@ fn Reader(lib: LibHandle, library_dir: PathBuf, problems: Vec<String>, start: St
                     {commentary_view(ui)}
                 } else if about && view == View::Reader {
                     {about_view(ui)}
+                } else if guide && view == View::Reader {
+                    {guide_view(ui)}
                 } else if has_panel && view == View::Reader {
                     {study_view(ui)}
                 }
@@ -5609,6 +5678,8 @@ fn Reader(lib: LibHandle, library_dir: PathBuf, problems: Vec<String>, start: St
                     if has_comm {
                         button { id: "commentary", onclick: move |_| pk.open_commentary(), "{comm_label}" }
                     }
+                    button { id: "compare", onclick: move |_| pk.open_guide(false), "Compare" }
+                    button { id: "guide", onclick: move |_| pk.open_guide(true), "Guide" }
                     button { id: "note-add", onclick: move |_| pk.new_note(), "Add note" }
                     button { id: "notes-about", onclick: move |_| pk.open_about(), "Notes…" }
                     button { id: "bookmark", onclick: move |_| pk.toggle_bookmark(), if bookmarked { "Remove bookmark" } else { "Bookmark" } }
@@ -5759,6 +5830,139 @@ fn about_view(ui: Ui) -> Element {
                         None => title.clone(),
                     }
                 }
+            }
+        }
+    }
+}
+
+/// The picked verses in every Bible, or the whole Passage Guide: also their
+/// commentaries, Hebrew and Greek words, names with dictionary articles,
+/// what cites them and the user's notes on them.
+fn guide_view(ui: Ui) -> Element {
+    let Some(gp) = ui.guide.read().clone() else { return rsx! {} };
+    let mut ui_m = ui;
+    let lib = ui.lib();
+    let label = gp.passage.label();
+    let head = if gp.full { format!("Passage Guide · {label}") } else { format!("Compare · {label}") };
+    let g = match &gp.guide {
+        Ok(g) => g.clone(),
+        Err(e) => {
+            let e = e.clone();
+            return rsx! {
+                div { class: "panel", id: "panel", style: ui.panel_style(),
+                    div { class: "p-head",
+                        span { class: "note-title", id: "guide-title", "{head}" }
+                        button { class: "close", id: "close", onclick: move |_| ui_m.guide.set(None), "×" }
+                    }
+                    div { class: "message", id: "guide-error", "{e}" }
+                }
+            };
+        }
+    };
+    let notes: Vec<(String, String)> = if gp.full {
+        ui.notes.read().as_ref().ok().map(|n| n.about(&gp.passage).into_iter().map(|(x, _)| (x.id.clone(), x.display_title())).collect()).unwrap_or_default()
+    } else {
+        vec![]
+    };
+    let compare: Vec<(String, String, &'static str, &'static str, String, String)> = g
+        .compare
+        .iter()
+        .map(|c| {
+            let e = &lib.entries[c.entry];
+            (e.abbrev.clone(), e.title.clone(), lang_class(&lib, c.entry), if e.rtl { "rtl" } else { "ltr" }, e.language.clone(), c.text.clone())
+        })
+        .collect();
+    let comm: Vec<String> = g.commentaries.iter().map(|c| format!("{} · {}", c.title, c.label)).collect();
+    let words: Vec<(WordKey, String, String, String)> = g
+        .words
+        .iter()
+        .map(|w| {
+            let lemma = match (&w.lemma, &w.translit) {
+                (Some(l), Some(t)) => format!("{} {t}", barley_core::bidi::isolate(l)),
+                (Some(l), None) => barley_core::bidi::isolate(l),
+                _ => w.strongs.clone(),
+            };
+            let times = if w.count == 1 { format!("only here in {}", lib.entries[w.key.entry].abbrev) } else { format!("{} here, {} in {}", w.here, w.count, lib.entries[w.key.entry].abbrev) };
+            (w.key, lemma, w.gloss.clone().unwrap_or_default(), format!("{} · {times}", w.strongs))
+        })
+        .collect();
+    let names: Vec<(String, String, Vec<TextEntry>)> = g
+        .names
+        .iter()
+        .map(|n| {
+            let mut titles: Vec<String> = n.articles.iter().map(|a| a.title.clone()).collect();
+            titles.dedup();
+            (n.name.clone(), titles.join(", "), n.articles.iter().cloned().map(TextEntry::Dictionary).collect())
+        })
+        .collect();
+    let cited: Vec<String> = g.cited.iter().map(|c| format!("{} ({})", c.title, c.entries.len())).collect();
+    let (gp_more, gp_comm, gp_cited, gp_notes) = (gp.clone(), gp.clone(), gp.clone(), gp.clone());
+    rsx! {
+        div { class: "panel tall", id: "panel", style: ui.panel_style(),
+            div { class: "p-head",
+                span { class: "note-title", id: "guide-title", "{head}" }
+                button { class: "close", id: "close", onclick: move |_| ui_m.guide.set(None), "×" }
+            }
+            if gp.full {
+                div { class: "p-sec", "In every Bible" }
+            }
+            if compare.is_empty() {
+                p { class: "muted", id: "compare-none", "No Bible in your library has text here." }
+            }
+            for (abbrev, title, class, dir, lang, text) in compare {
+                div { class: "cmp-item", id: "cmp-{abbrev}",
+                    div { class: "cmp-name", title: "{title}", "{abbrev}" }
+                    div { class: "cmp-text {class}", dir: "{dir}", lang: "{lang}", "{text}" }
+                }
+            }
+            if !gp.full {
+                button { class: "link", id: "guide-more", onclick: move |_| ui.show_guide(gp_more.place, gp_more.verses, true), "The whole Passage Guide…" }
+            } else {
+                div { class: "p-sec", "Commentaries" }
+                if comm.is_empty() {
+                    p { class: "muted small", id: "guide-comm-none", if lib.commentaries.is_empty() { "No commentary is installed." } else { "No installed commentary has an entry on these verses." } }
+                } else {
+                    button { class: "link", id: "guide-comm", onclick: move |_| ui.guide_commentary(&gp_comm), "Read them ({comm.len()})" }
+                    for (i, c) in comm.iter().enumerate() {
+                        div { class: "muted small", id: "guide-comm-{i}", "{c}" }
+                    }
+                }
+                div { class: "p-sec", "Hebrew and Greek words" }
+                if words.is_empty() {
+                    p { class: "muted small", id: "guide-words-none", "No Hebrew or Greek text with Strong's numbers has these verses." }
+                }
+                for (i, (k, lemma, gloss, meta)) in words.into_iter().enumerate() {
+                    div { class: "res-item about-item", id: "guide-word-{i}", onclick: move |_| ui.select(k),
+                        div { class: "res-title", "{lemma}" if !gloss.is_empty() { span { class: "muted", " · {gloss}" } } }
+                        div { class: "muted small", "{meta}" }
+                    }
+                }
+                if !names.is_empty() {
+                    div { class: "p-sec", "Names and words in the dictionaries" }
+                }
+                for (i, (name, titles, entries)) in names.into_iter().enumerate() {
+                    div { class: "res-item about-item", id: "guide-name-{i}", onclick: { let name = name.clone(); move |_| ui.open_entries(name.clone(), entries.clone()) },
+                        div { class: "res-title", "{name}" }
+                        div { class: "muted small", "{titles}" }
+                    }
+                }
+                if !cited.is_empty() {
+                    div { class: "p-sec", "Cited elsewhere" }
+                    button { class: "link", id: "guide-cited", onclick: move |_| ui.guide_commentary(&gp_cited), "Open the places" }
+                    for (i, c) in cited.iter().enumerate() {
+                        div { class: "muted small", id: "guide-cited-{i}", "{c}" }
+                    }
+                }
+                div { class: "p-sec", "Your notes" }
+                if notes.is_empty() {
+                    p { class: "muted small", id: "guide-notes-none", "No note links to these verses or names them." }
+                }
+                for (id, title) in notes {
+                    div { class: "res-item about-item", id: "guide-note-{id}", onclick: { let id = id.clone(); move |_| ui.open_note_tab(&id, false) },
+                        div { class: "res-title", "{title}" }
+                    }
+                }
+                button { class: "link", id: "guide-notes", onclick: move |_| ui.guide_notes(&gp_notes), "Link a note…" }
             }
         }
     }

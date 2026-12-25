@@ -21,7 +21,7 @@ Status: Sheaf draft 0.3 with signed packs and repositories, and a `book` profile
   - Installers verify signatures before parsing anything else.
   - They **never execute SQL taken from a pack**: they rebuild from the reference schema (SPEC §9.3).
   - Readers open every file with `sheaf_core::harden`.
-  - The user's own unsigned `.sheaf` files (D28) are asked for, rebuilt through `sheaf_pack::unsigned`, labelled "your own file, not verified", and never replace a verified resource. Unsigned packs stay refused.
+  - The user's own unsigned files (D28) are asked for, rebuilt through `sheaf_pack::unsigned`, labelled "your own file, not verified", and never replace a verified resource. They are bare `.sheaf` files and packs that carry no signature at all, such as Sheaf Converter makes. They are taken only when the user chose them, never from repositories or removable media. A pack with any signature is verified as a pack or refused, never added as the user's own.
   - Never weaken these checks to make a test pass.
 - **Downloaded modules and source checkouts are untrusted data.** Keep each one in its own directory. Keep our own scripts and harnesses outside those directories, and pass paths as arguments.
 

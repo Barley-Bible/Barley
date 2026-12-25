@@ -745,6 +745,32 @@ fn add_my_own_file_after_a_warning() {
     assert!(h.text_content(".main").contains("created"), "it opens for reading");
 }
 
+/// A pack nobody signed, as Sheaf Converter makes, is added the same way.
+#[test]
+fn add_my_own_pack_after_a_warning() {
+    let src = library("ownpack-src");
+    let d = dir("ownpack");
+    let pack = d.join("trans.sheafpack");
+    sheaf_pack::pack(&src.join("trans.sheaf"), &pack, 3, 1, &[]).unwrap();
+    let data = d.join("data");
+    std::fs::create_dir_all(data.join("library")).unwrap();
+    let mut h = app(&data.join("library"), Start::default());
+    type_into(&mut h, "#source-path", &pack.display().to_string());
+    let shelf = h.text_content("#shelf");
+    assert!(shelf.contains("trans.sheafpack") && shelf.contains("not signed by anyone"), "{shelf}");
+    assert!(!shelf.contains(&pack.display().to_string()), "not offered as a pack to install: {shelf}");
+    h.click(r#"[id="add-personal-test.trans"]"#);
+    h.pump();
+    assert!(h.text_content("#shelf").contains("Nobody has signed this file"));
+    h.click(r#"[id="confirm-personal-test.trans"]"#);
+    settle(&mut h, |h| h.query(r#"[id="installed-test.trans"]"#).is_some());
+    let item = h.text_content(r#"[id="installed-test.trans"]"#);
+    assert!(item.contains("your own file, not verified"), "{item}");
+    screen(&mut h, "library");
+    h.pump();
+    assert!(h.text_content(".main").contains("created"), "it opens for reading");
+}
+
 #[test]
 fn add_and_remove_a_publisher_key() {
     use sheaf_pack::SecretKey;

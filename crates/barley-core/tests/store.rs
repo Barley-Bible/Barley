@@ -406,17 +406,52 @@ fn a_personal_file_never_replaces_a_verified_resource() {
     assert!(fx.store.personal_files(&[p])[0].1.is_err());
 }
 
+/// A pack with no signature at all is the user's own file, like a bare
+/// `.sheaf` (D28): added only when chosen, never verified, never installed
+/// as a pack. A pack signed by a key nobody trusts stays refused.
 #[test]
-fn an_unsigned_pack_is_still_refused() {
+fn an_unsigned_pack_is_the_users_own_file() {
     let fx = Fx::new("unsigned-pack");
     fx.trust_all();
     let s = fx.d.join("u.sheaf");
     sample(&s, "test.u", "1", "In the beginning");
-    let p = fx.d.join("u.sheafpack");
+    let folder = fx.d.join("chosen");
+    std::fs::create_dir_all(&folder).unwrap();
+    let p = folder.join("u.sheafpack");
     sheaf_pack::pack(&s, &p, 3, 1, &[]).unwrap();
+    // never an offer to install
     let src = fx.store.scan(&p).unwrap();
     assert!(!src.offers[0].can_install());
     assert!(fx.store.install(&src.offers[0]).is_err());
+    for chosen in [&p, &folder] {
+        assert!(fx.store.find_sources(std::slice::from_ref(chosen)).is_empty(), "not listed as packs: {}", chosen.display());
+        let found = fx.store.personal_files(std::slice::from_ref(chosen));
+        assert_eq!(found.len(), 1, "{}", chosen.display());
+        let f = found[0].1.as_ref().unwrap();
+        assert_eq!((f.resource_id.as_str(), &f.state, f.bytes), ("test.u", &PersonalState::New, std::fs::metadata(&p).unwrap().len()));
+    }
+    assert!(fx.store.personal_files(&[]).is_empty(), "nothing is looked for unless the user chose it");
+    let f = fx.store.personal_files(std::slice::from_ref(&p))[0].1.as_ref().unwrap().clone();
+    fx.store.add_personal(&f).unwrap();
+    let inst = fx.store.installed().unwrap();
+    assert_eq!(inst.len(), 1);
+    assert!(!inst[0].verified() && inst[0].signers.is_empty());
+    assert_eq!(Library::open_dir(&fx.store.library_dir()).unwrap().0.entries.len(), 1);
+    // received on Android: found in the inbox
+    let inbox = fx.store.inbox_dir().join("received");
+    std::fs::create_dir_all(&inbox).unwrap();
+    std::fs::copy(&p, inbox.join("u.sheafpack")).unwrap();
+    assert_eq!(fx.store.personal_files(&[]).len(), 1);
+
+    // signed by a key nobody trusts: a pack to verify, never the user's own
+    let stranger = SecretKey::generate("Stranger").unwrap();
+    let other = fx.d.join("other");
+    std::fs::create_dir_all(&other).unwrap();
+    let signed = other.join("s.sheafpack");
+    sheaf_pack::pack(&s, &signed, 3, 1, &[&stranger]).unwrap();
+    assert!(fx.store.personal_files(std::slice::from_ref(&other)).iter().all(|(p, _)| *p != signed));
+    assert_eq!(fx.store.find_sources(std::slice::from_ref(&other)), std::slice::from_ref(&other));
+    assert!(!fx.store.scan(&other).unwrap().offers[0].can_install());
 }
 
 #[test]

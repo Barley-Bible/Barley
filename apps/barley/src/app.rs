@@ -7003,9 +7003,9 @@ fn library_view(ui: Ui) -> Element {
             h3 { "Get resources" }
             p { class: "muted",
                 if cfg!(target_os = "android") {
-                    "Choose pack files or a folder (for example a repository on a USB stick or SD card), or open a .sheafpack with Barley from another app. Everything is checked before it is installed, wherever it came from. You can also choose your own .sheaf files, for example a Bible you converted."
+                    "Choose pack files or a folder (for example a repository on a USB stick or SD card), or open a .sheafpack with Barley from another app. Everything is checked before it is installed, wherever it came from. You can also choose files of your own that nobody signed (.sheaf, or a .sheafpack from Sheaf Converter), for example a Bible you converted."
                 } else {
-                    "Choose pack files or a folder, or type a path. Barley also looks on USB sticks and SD cards and in {sh.inbox}. Everything is checked before it is installed, wherever it came from. You can also choose your own .sheaf files, for example a Bible you converted."
+                    "Choose pack files or a folder, or type a path. Barley also looks on USB sticks and SD cards and in {sh.inbox}. Everything is checked before it is installed, wherever it came from. You can also choose files of your own that nobody signed (.sheaf, or a .sheafpack from Sheaf Converter), for example a Bible you converted."
                 }
             }
             div { class: "group",

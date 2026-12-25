@@ -180,8 +180,8 @@ struct InstallRecord {
     trusted_signers: Vec<String>,
 }
 
-/// An unsigned `.sheaf` file the user chose. Its description comes from the
-/// file itself and proves nothing.
+/// An unsigned `.sheaf` file, or a pack with no signature, that the user
+/// chose. Its description comes from the file itself and proves nothing.
 #[derive(Debug, Clone)]
 pub struct PersonalFile {
     pub path: PathBuf,
@@ -349,11 +349,12 @@ impl Store {
         let mut out = Vec::new();
         for r in roots {
             if r.is_file() {
-                if !has_ext(&r, "sheaf") && !has_ext(&r, "pub") {
+                if !has_ext(&r, "sheaf") && !has_ext(&r, "pub") && !unsigned_pack(&r) {
                     out.push(r);
                 }
             } else {
-                // .sheaf and .pub files are handled by `personal_files` and `key_files`
+                // .sheaf files, unsigned packs and .pub files are handled by
+                // `personal_files` and `key_files`
                 // a repository may sit two levels down, e.g. <stick>/<folder>/<repository>
                 collect_sources(&r, 2, &mut out);
             }
@@ -472,10 +473,7 @@ impl Store {
         let packs: Vec<PathBuf> = if path.is_file() {
             vec![path.to_path_buf()]
         } else {
-            let mut v: Vec<PathBuf> = std::fs::read_dir(path)?
-                .filter_map(|e| e.ok().map(|e| e.path()))
-                .filter(|p| p.extension().is_some_and(|x| x == "sheafpack"))
-                .collect();
+            let mut v: Vec<PathBuf> = std::fs::read_dir(path)?.filter_map(|e| e.ok().map(|e| e.path())).filter(|p| is_signed_pack(p)).collect();
             v.sort();
             v
         };
@@ -601,9 +599,13 @@ impl Store {
         out
     }
 
-    /// Unsigned `.sheaf` files the user chose, or why one can't be used.
+    /// Unsigned `.sheaf` files, and packs with no signature at all, that the
+    /// user chose, or why one can't be used. A pack with signatures is
+    /// offered by [`Store::scan`] instead, and verified there.
     pub fn personal_files(&self, extra: &[PathBuf]) -> Vec<(PathBuf, Result<PersonalFile>)> {
-        self.chosen(extra, "sheaf").into_iter().map(|p| { let r = self.personal_file(&p); (p, r) }).collect()
+        let mut files = self.chosen(extra, "sheaf");
+        files.extend(self.chosen(extra, "sheafpack").into_iter().filter(|p| unsigned_pack(p)));
+        files.into_iter().map(|p| { let r = self.personal_file(&p); (p, r) }).collect()
     }
 
     fn personal_file(&self, path: &Path) -> Result<PersonalFile> {
@@ -1103,11 +1105,23 @@ fn collect_sources(dir: &Path, depth: u32, out: &mut Vec<PathBuf>) {
     }
 }
 
-/// A folder holds a repository, a trust update or at least one pack.
+/// A folder holds a repository, a trust update or at least one signed pack.
 fn has_content(p: &Path) -> bool {
     p.join(INDEX_FILE).is_file()
         || p.join(sheaf_pack::trust_update::FILE_NAME).is_file()
-        || std::fs::read_dir(p).is_ok_and(|rd| rd.filter_map(|e| e.ok()).any(|e| e.path().extension().is_some_and(|x| x == "sheafpack")))
+        || std::fs::read_dir(p).is_ok_and(|rd| rd.filter_map(|e| e.ok()).any(|e| is_signed_pack(&e.path())))
+}
+
+/// A `.sheafpack` with no signature at all: the user's own file
+/// ([`Store::personal_files`]), never offered as a pack.
+fn unsigned_pack(p: &Path) -> bool {
+    has_ext(p, "sheafpack") && sheaf_pack::signature_count(p).is_ok_and(|n| n == 0)
+}
+
+/// A `.sheafpack` that isn't [`unsigned_pack`]. A damaged one counts, so
+/// that scanning reports what is wrong with it.
+fn is_signed_pack(p: &Path) -> bool {
+    has_ext(p, "sheafpack") && !unsigned_pack(p)
 }
 
 /// Resource ids are reverse-DNS; keep only safe characters for a file name.

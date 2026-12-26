@@ -1,0 +1,3 @@
+gemma-4-E2B-it-Q4_K_M.gguf	threads 4	load 4.8 s	read 1081 tokens 25.6 s (42.2/s)	write 128 tokens (4.1/s)	first word 25.6 s	peak 3847 MB
+gemma-4-E2B-it-Q4_K_M.gguf	threads 6	load 4.6 s	read 1081 tokens 29.8 s (36.3/s)	write 128 tokens (2.8/s)	first word 29.8 s	peak 3899 MB
+gemma-4-E2B-it-Q4_K_M.gguf	threads 8	load 4.9 s	read 1081 tokens 28.0 s (38.6/s)	write 128 tokens (1.1/s)	first word 28.0 s	peak 4148 MB

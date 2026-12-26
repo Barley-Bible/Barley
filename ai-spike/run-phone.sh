@@ -4,8 +4,9 @@
 # end, also on failure or Ctrl-C. One model is on the phone at a time.
 #
 # Usage: run-phone.sh LIBRARY_DIR MODEL.gguf...
-#   THREADS="4 6 8"   thread counts for the speed test (bench)
-#   ASK_THREADS=6     threads for the ten questions
+#   THREADS="3 4 5"   thread counts for the speed test (bench); at 6 or more
+#                     threads land on the little cores and writing slows down
+#   ASK_THREADS=4     threads for the ten questions
 #   BIN=...           the binary (default: the arm64 CPU build; the Vulkan
 #                     build is target/vulkan/aarch64-linux-android/release/ai-spike)
 #   GPU_LAYERS=99     with the Vulkan build: layers on the GPU (default 0)
@@ -17,8 +18,8 @@ here="$(cd "$(dirname "$0")" && pwd)"
 library="$1"; shift
 adb="${ADB:-$HOME/Android/Sdk/platform-tools/adb}"
 bin="${BIN:-$here/target/aarch64-linux-android/release/ai-spike}"
-threads="${THREADS:-4 6 8}"
-ask_threads="${ASK_THREADS:-6}"
+threads="${THREADS:-3 4 5}"
+ask_threads="${ASK_THREADS:-4}"
 gpu="--gpu-layers ${GPU_LAYERS:-0}"
 d=/data/local/tmp/ai-spike
 
@@ -37,12 +38,21 @@ mkdir -p "$out"
 echo "$model_name" > "$out/device.txt"
 "$adb" shell cat /proc/cpuinfo > "$out/cpuinfo.txt"
 
+# keep the screen on while plugged in, as when the app is in use (with the
+# screen off the scheduler moves the threads onto the little cores); the
+# setting is put back afterwards
+stay_on="$("$adb" shell settings get global stay_on_while_plugged_in | tr -d '\r')"
 cleanup() {
+  "$adb" shell pkill ai-spike 2>/dev/null || true
   "$adb" shell rm -rf "$d" || true
   echo "removed $d from the phone"
+  "$adb" shell settings put global stay_on_while_plugged_in "${stay_on:-0}" || true
+  echo "stay awake while plugged in: back to ${stay_on:-0}"
 }
 trap cleanup EXIT
 trap 'exit 130' INT TERM
+"$adb" shell svc power stayon usb
+"$adb" shell input keyevent KEYCODE_WAKEUP
 
 "$adb" shell mkdir -p "$d/lib" "$d/models"
 "$adb" push -q "$bin" "$d/ai-spike"

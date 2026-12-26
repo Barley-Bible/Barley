@@ -313,6 +313,25 @@ Barley can now use a model on a server the user chooses (D22, `barley_ai::server
 - On the AOSP emulator (x86_64, 4 cores, 2.5 GB, no Google APIs) the full pipeline ran: barley-core opened the six library files, retrieved sources, and Qwen3.5-2B answered a question correctly with citations, at a peak of 1.46 GB. The model file's hash was checked on the device first.
 - Emulator speed (10 tokens/s reading, 6/s writing) says nothing about a phone.
 
+## Pixel 8a, first attempt (2026-12-24, stopped early)
+
+Pixel 8a (Tensor G3: cores 0–3 A510, 4–7 A715, 8 X3), Android 17, on USB power, rebuilt binaries (CPU and Vulkan). The library was the six laptop files, checked on the laptop to give the same sources (1,139 prompt tokens and the same answer on `jn3-born-again`). Only Gemma 4 E2B's speed test ran, and no questions: the run was restarted twice, then stopped because the phone was needed. Raw output is in `results/phone-20261224-*-aborted-*` and `-stopped`.
+
+| threads | screen | reading tokens/s | writing tokens/s | first word (1,081 tokens) | peak memory |
+|---|---|---|---|---|---|
+| 4 | on (probably) | 42.2 | **4.1** | 25.6 s | 3.85 GB |
+| 6 | dozing? | 36.3 | 2.8 | 29.8 s | 3.90 GB |
+| 8 | dozing? | 38.6 | 1.1 | 28.0 s | 4.15 GB |
+| 3 | dozing | 29.7 | 1.1 | 36.4 s | 3.48 GB |
+| 3 | on | 30.1 | 1.1 | 35.9 s | 4.05 GB |
+
+What it already shows (one sample each, so still to confirm):
+- **About 4 threads is best.** At 6 and 8, threads land on the A510 little cores, and writing (one token at a time, gated by the slowest thread) falls to 1–3 tokens/s. The app should use the big and middle cores only (4–5 threads, perhaps pinned to cores 4–8), not the core count.
+- **Writing is the problem, not reading.** At 4 threads, first word in about 26 s at the 3,000-character budget, then about 4 tokens/s: a 75-token answer takes about 20 s more. That is about half the laptop's reading speed, as expected, but only a quarter of its writing speed.
+- **The screen state matters.** With the screen off (Doze) the scheduler moved the threads onto little cores. The app is in the foreground while it asks, so later runs keep the screen on (`svc power stayon usb`, now done by `run-phone.sh`, which puts the setting back after).
+- **Heat:** after about 10 minutes of the speed test the CPU cores were at 61–66 °C (little 74 °C at its peak), the battery at 36.5 °C, thermal status 0 (no throttling), but the charger was limiting its current (`dc_icl`). The phone was charging throughout, so battery current readings mean nothing for this run.
+- **Memory:** a peak of 3.5–4.2 GB for Gemma 4 E2B, as on the laptop; on an 8 GB phone it ran without being killed.
+
 ## Expected on a phone, and the tiers
 
 Published llama.cpp figures for Tensor-class phones put reading at roughly a third to a half of this laptop's speed. At the current budget, about 1,550 tokens:
@@ -334,7 +353,7 @@ Provisional tiers, to be confirmed on the phone (revised 2026-12-19 after v2):
 
 ## Next
 
-1. **On a phone:** ready as `run-phone.sh LIBRARY MODEL...`. It was dry-run on the AOSP emulator with one question: push, hash check on the device, bench, questions, temperature and battery samples every 10 s, pull, and the folder deleted after. For the GPU: `build.sh android-vulkan` (Khronos Vulkan-Headers and SPIRV-Headers, both permissive, unpacked in `data/sources/vulkan/`), then `BIN=target/vulkan/aarch64-linux-android/release/ai-spike GPU_LAYERS=99 run-phone.sh …`. Plan: `adb push` the arm64 binary, the library and two or three models to `/data/local/tmp` (no app install). Measure the following, then delete everything:
+1. **On a phone:** begun 2026-12-24 (above); still to run: the questions, Qwen3.5-4B and 2B, and Vulkan. Resume with `THREADS="3 4 5" ASK_THREADS=4 run-phone.sh ~/.cache/ai-spike-phone-lib MODEL...` (the library copied there; any folder with the six files will do), the phone plugged in, about 50 minutes for three models on the CPU and 30–40 for Vulkan. It was ready as `run-phone.sh LIBRARY MODEL...`. It was dry-run on the AOSP emulator with one question: push, hash check on the device, bench, questions, temperature and battery samples every 10 s, pull, and the folder deleted after. For the GPU: `build.sh android-vulkan` (Khronos Vulkan-Headers and SPIRV-Headers, both permissive, unpacked in `data/sources/vulkan/`), then `BIN=target/vulkan/aarch64-linux-android/release/ai-spike GPU_LAYERS=99 run-phone.sh …`. Plan: `adb push` the arm64 binary, the library and two or three models to `/data/local/tmp` (no app install). Measure the following, then delete everything:
    - reading and writing speed at 4, 6 and 8 threads;
    - peak memory;
    - temperature and battery over ten questions;

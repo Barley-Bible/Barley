@@ -472,6 +472,8 @@ impl Library {
                     }
                 }
             }
+            // introductions and front and back matter (SPEC.md §4.2) aren't verses
+            verses.retain(|(r, _)| !r.ends_with(".0.0"));
             if opts.scope != SearchScope::Bible {
                 verses.retain(|(r, _)| place_of(e, r).is_some_and(|p| opts.scope.holds(&p)));
             }

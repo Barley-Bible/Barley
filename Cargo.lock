@@ -286,6 +286,7 @@ dependencies = [
  "sheaf-fetch",
  "sheaf-import-commentary",
  "sheaf-import-stepbible",
+ "sheaf-import-usfm",
  "sheaf-pack",
  "sheaf-refs",
  "thiserror 2.0.21",
@@ -3772,6 +3773,15 @@ name = "sheaf-import-stepbible"
 version = "0.1.0"
 dependencies = [
  "quick-xml 0.41.0",
+ "sheaf-core",
+ "sheaf-refs",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "sheaf-import-usfm"
+version = "0.1.0"
+dependencies = [
  "sheaf-core",
  "sheaf-refs",
  "thiserror 2.0.21",

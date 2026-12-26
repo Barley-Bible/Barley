@@ -3860,3 +3860,112 @@ fn a_psalm_titles_notes_are_shown_under_it() {
         verse_rows(&mut h);
     }
 }
+
+/// A Bible with an introduction to Genesis, a glossary and the divine name
+/// in small capitals (SPEC.md §4.2, §6).
+#[test]
+fn a_bibles_introduction_and_glossary_open_over_the_reading() {
+    let d = dir("matter").join("library");
+    std::fs::create_dir_all(&d).unwrap();
+    let mut w = Writer::create(d.join("tb.sheaf")).unwrap();
+    meta(&mut w, "test.tb", "en", "bible.kjv", &[("resource.abbreviation", "TB")]);
+    w.add_scheme("bible.kjv", "bible", "KJV").unwrap();
+    w.add_stream("main", "", "text").unwrap();
+    w.add_layer(&layer("strongs")).unwrap();
+    for id in ["paragraph.before", "style", "book.name.short"] {
+        w.add_layer(&LayerDef { kind: LayerKind::TokenAttr, search: false, ..layer(id) }).unwrap();
+    }
+    let genesis = &sheaf_refs::BOOKS[sheaf_refs::book_index("Gen").unwrap()];
+    let words = |w: &mut Writer, ws: &[&str]| -> Vec<i64> { ws.iter().map(|t| w.push_token("main", t, " ").unwrap()).collect() };
+    let intro = words(&mut w, &["Genesis", "The", "book", "of", "beginnings."]);
+    w.add_token_value("paragraph.before", intro[0], 0, "mt1").unwrap();
+    w.add_token_value("paragraph.before", intro[1], 0, "ip").unwrap();
+    w.add_verse("bible.kjv", &sheaf_refs::VerseRef { book: genesis, chapter: 0, verse: 0 }, intro[0], intro[4]).unwrap();
+    let v = verse(&mut w, "bible.kjv", "Gen.1.1", &[("In", ""), ("the", ""), ("beginning", ""), ("the", ""), ("LORD", "")]);
+    w.add_token_value("style", v[4], 0, "nd").unwrap();
+    let glo = words(&mut w, &["Glossary", "Abba:", "father."]);
+    w.add_token_value("paragraph.before", glo[0], 0, "mt1").unwrap();
+    w.add_token_value("book.name.short", glo[0], 0, "Glossary").unwrap();
+    w.add_token_value("paragraph.before", glo[1], 0, "ili").unwrap();
+    w.add_part("bible.kjv", "GLO", glo[0], glo[2]).unwrap();
+    w.finish().unwrap();
+
+    let mut h = app(&d, Start { place: Some("Gen 1".into()), ..Default::default() });
+    assert_eq!(h.text_content(".w.sc"), "LORD", "the divine name in small capitals");
+    assert!(!h.text_content(".reading").contains("beginnings"), "the introduction is not in the chapter");
+    h.click("#intro-0");
+    h.pump();
+    assert_eq!(h.text_content(".matter-title"), "TB: introduction to Genesis");
+    assert_eq!(h.text_content("#matter-text .intro-title").trim(), "Genesis");
+    assert!(h.text_content("#matter-text").contains("The book of beginnings."));
+    escape(&mut h);
+    assert!(h.query("#matter-view").is_none(), "Escape closes it");
+    // the glossary, from the tab's menu
+    hold(&mut h, "#col-TB");
+    assert!(h.query("#tab-intro").is_some());
+    h.click("#tab-part-GLO");
+    h.pump();
+    assert!(h.query("#tab-menu").is_none());
+    assert_eq!(h.text_content(".matter-title"), "TB: Glossary");
+    assert!(h.text_content("#matter-text").contains("Abba: father."));
+    h.click("#matter-close");
+    h.pump();
+    assert!(h.query("#matter-view").is_none());
+}
+
+/// A book with a table and the printed edition's page numbers (SPEC.md
+/// §12.1, §12.2).
+#[test]
+fn tables_and_page_numbers_in_a_book() {
+    use sheaf_import_commentary::{RunBuilder, Section, write_book};
+    let mut b = RunBuilder::default();
+    b.text("The kings of Judah:", &[], &[], None);
+    b.page("12");
+    b.begin_table();
+    b.row();
+    b.cell(true, None);
+    b.text("King", &[], &[], None);
+    b.cell(true, None);
+    b.text("Years", &[], &[], None);
+    b.row();
+    b.cell(false, None);
+    b.text("Asa", &[], &[], None);
+    b.cell(false, None);
+    b.text("41", &[], &[], None);
+    b.row();
+    b.cell(false, Some("2".into()));
+    b.text("All good kings.", &[], &[], None);
+    b.end_table();
+    b.text("After the table.", &[], &[], None);
+    let sections = vec![Section { title: "Kings".into(), depth: 0, runs: b.take(), ..Default::default() }];
+    let meta: Vec<(String, String)> = [
+        ("resource.id", "test.kings"), ("resource.version", "1"), ("resource.title", "Kings"), ("resource.abbreviation", "KINGS"), ("resource.language", "en"),
+        ("license.spdx", "LicenseRef-public-domain"), ("license.permitted_uses", "display"), ("provenance.source", "t"), ("provenance.converter", "t"),
+    ]
+    .map(|(a, b)| (a.to_string(), b.to_string()))
+    .to_vec();
+    for pages in [false, true] {
+        // a library each: the book's tab, once opened, stays open
+        let d = library(&format!("tables-{pages}"));
+        write_book(&sections, &meta, "kings", &d.join("kings.sheaf")).unwrap();
+        let settings = barley_core::Store::for_library(&d).settings_path();
+        barley_core::Settings { beside: false, page_numbers: pages, ..Default::default() }.save(&settings).unwrap();
+        let mut h = app(&d, Start { place: Some("Gen 1".into()), ..Default::default() });
+        h.click("#add-tab");
+        h.pump();
+        h.click("#add-KINGS");
+        h.pump();
+        // (page 12 begins with the table's first word)
+        let cells: Vec<String> = h.query_all("#book-text .tcell").into_iter().map(|n| h.base().get_node(n).unwrap().text_content().replace("[p. 12] ", "")).collect();
+        assert_eq!(cells, ["King", "Years", "Asa", "41", "All good kings."]);
+        assert_eq!(h.query_all("#book-text .tcell.head").len(), 2);
+        let style = |n| h.base().get_node(n).unwrap().attrs().and_then(|a| a.iter().find(|a| &*a.name.local == "style").map(|a| a.value.clone())).unwrap_or_default();
+        let spans: Vec<String> = h.query_all("#book-text .tcell").into_iter().map(style).collect();
+        assert!(spans[4].contains("grid-row: 3") && spans[4].contains("grid-column: 1 / span 2"), "{spans:?}");
+        assert!(h.text_content("#book-text").contains("After the table."));
+        assert_eq!(h.query("#book-text .pgnum").is_some(), pages, "page numbers only when asked for");
+        if pages {
+            assert_eq!(h.text_content("#book-text .pgnum").trim(), "[p. 12]");
+        }
+    }
+}

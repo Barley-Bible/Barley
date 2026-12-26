@@ -9,7 +9,7 @@ use crate::passage::{Word, load_words};
 use crate::{Place, Result, split_ref};
 
 /// One run of definition text with its formatting.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Run {
     pub text: String,
     /// Space (or nothing) after this run.
@@ -31,6 +31,45 @@ pub struct Run {
     /// The picture this run is the caption of (SPEC.md §15): shown before
     /// the first run that names it. See [`crate::library::Entry::picture`].
     pub figure: Option<String>,
+    /// The table this run is in (SPEC.md §12.1), told apart from its
+    /// neighbours by this value.
+    pub table: Option<String>,
+    /// Set on the first run of a table's cell.
+    pub cell: Option<CellStart>,
+    /// In a header cell.
+    pub cell_head: bool,
+    /// Printed pages that begin at this run, by their labels (SPEC.md §12.2).
+    pub pages: Vec<String>,
+}
+
+/// Where a table cell begins (SPEC.md §12.1).
+#[derive(Debug, Clone, PartialEq)]
+pub struct CellStart {
+    /// It begins a row.
+    pub row: bool,
+    /// Empty cells before it in its row.
+    pub empty_before: u32,
+    /// Columns and rows it spans.
+    pub cols: u32,
+    pub rows: u32,
+}
+
+impl CellStart {
+    /// From a token's `break.before` values and its `cell.span`; None when
+    /// it begins no cell.
+    pub fn of(breaks: &[&str], span: Option<&str>) -> Option<CellStart> {
+        let row = breaks.first() == Some(&"row");
+        let cells = breaks.iter().filter(|b| **b == "cell").count() as u32;
+        if !row && cells == 0 {
+            return None;
+        }
+        let n = |s: &str| s.trim().parse::<u32>().ok().filter(|n| (1..=1000).contains(n)).unwrap_or(1);
+        let (cols, rows) = match span.map(|s| s.split_once('x').unwrap_or((s, "1"))) {
+            Some((c, r)) => (n(c), n(r)),
+            None => (1, 1),
+        };
+        Some(CellStart { row, empty_before: if row { cells } else { cells - 1 }, cols, rows })
+    }
 }
 
 impl Run {
@@ -42,13 +81,18 @@ impl Run {
             bold: w.all("style").any(|s| s == "b"),
             italic: w.all("style").any(|s| s == "i"),
             small_caps: w.all("style").any(|s| s == "sc"),
-            break_before: w.get("break.before").map(str::to_string),
+            // a cell's start breaks the line too, for code that only knows lines
+            break_before: w.get("break.before").map(|b| if matches!(b, "row" | "cell") { "par" } else { b }.to_string()),
             reference: w.get("ref").map(str::to_string),
             place: None,
             block: w.get("block").map(str::to_string),
             footnotes: w.all("footnote").map(str::to_string).collect(),
             entry: None,
             figure: w.get(sheaf_core::media::FIGURE_LAYER).map(str::to_string),
+            table: w.get("table").map(str::to_string),
+            cell: CellStart::of(&w.all("break.before").collect::<Vec<_>>(), w.get("cell.span")),
+            cell_head: w.get("cell.head") == Some("1"),
+            pages: w.all("page.before").map(str::to_string).collect(),
         }
     }
 }

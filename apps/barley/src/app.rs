@@ -5,7 +5,9 @@
 //! mixed-direction text inside a line is wrapped in Unicode isolates.
 
 mod ask;
+mod matter;
 mod pictures;
+mod tables;
 mod updates;
 use ask::AskTab;
 use std::collections::HashSet;
@@ -173,6 +175,9 @@ struct Ui {
     message: Signal<Option<String>>,
     /// The picture shown full screen (SPEC.md §15).
     picture: Signal<Option<pictures::Viewing>>,
+    /// A Bible's introduction or front or back matter, shown over the
+    /// reading (SPEC.md §4.2).
+    matter: Signal<Option<matter::Shown>>,
     /// The reading pane's scroll box, window top and verse anchors.
     main_pane: CopyValue<PaneRefs>,
     /// The chooser's cell for where the reader is, and which grid it is in
@@ -1479,8 +1484,14 @@ impl Ui {
 
     /// Close the menus and lists over the reader; true if one was open.
     fn close_overlays(mut self) -> bool {
-        let open = *self.menu_open.peek() || self.tab_menu.peek().is_some() || self.adding.peek().is_some() || self.picture.peek().is_some();
-        self.picture.set(None);
+        let open = *self.menu_open.peek() || self.tab_menu.peek().is_some() || self.adding.peek().is_some() || self.picture.peek().is_some() || self.matter.peek().is_some();
+        // the picture first: it may have been opened over the page
+        let picture = self.picture.peek().is_some();
+        if picture {
+            self.picture.set(None);
+            return true;
+        }
+        self.matter.set(None);
         self.menu_open.set(false);
         self.tab_menu.set(None);
         self.adding.set(None);
@@ -4974,6 +4985,7 @@ fn Reader(lib: LibHandle, library_dir: PathBuf, problems: Vec<String>, start: St
         notice: use_signal(|| None),
         commentary: use_signal(|| None),
         picture: use_signal(|| None),
+        matter: use_signal(|| None),
         texts: use_signal(|| init.7.clone()),
         text_hits: use_signal(Default::default),
     };
@@ -5537,6 +5549,7 @@ fn Reader(lib: LibHandle, library_dir: PathBuf, problems: Vec<String>, start: St
             for p in (ui.problems)().iter() {
                 div { class: "message", "Not loaded: {p}" }
             }
+            {matter::view(ui)}
             {pictures::viewer(ui, None)}
             match (ui.scroll_test)() {
                 ScrollTest::Idle => rsx! {},
@@ -7514,6 +7527,7 @@ fn ChapterBody(ui: Ui, ch: ChRef, visible: Vec<bool>, order: Vec<usize>, interli
                 // one Bible: a column of comfortable width, centred (see .reading.single)
                 div { class: "reading single",
                     div { class: "chapter-title", "{title}" }
+                    {matter::intro_links(ui, &lib, ch.book, ch.chapter, &cols)}
                     {paragraphs_view(ui, &cx, blocks)}
                     {chapter_end_view(ui, ch.book, ch.chapter, next, ids)}
                     div { class: "attrib",
@@ -7536,6 +7550,7 @@ fn ChapterBody(ui: Ui, ch: ChRef, visible: Vec<bool>, order: Vec<usize>, interli
         }
         div { class: match (single, interlinear) { (true, _) => "reading single", (false, true) => "reading interlinear", _ => "reading" },
         div { class: "chapter-title", "{title}" }
+        {matter::intro_links(ui, &lib, ch.book, ch.chapter, &cols)}
         div { class: "colheads",
             div { class: "vnum" }
             div { class: "cells",
@@ -7999,7 +8014,24 @@ fn word_class(w: &Word, lit: &HashSet<WordKey>, selected: Option<WordKey>, phras
     if w.get("wj") == Some("1") {
         c.push_str(" wj");
     }
+    // the Bible's character styles (SPEC.md §6): the divine name in small capitals and so on
+    let (mut b, mut i, mut sc) = (false, false, false);
+    for st in w.all("style") {
+        let (sb, si, ssc) = barley_core::matter::char_style(st);
+        (b, i, sc) = (b || sb, i || si, sc || ssc);
+    }
+    for (on, name) in [(b, " b"), (i, " i"), (sc, " sc")] {
+        if on {
+            c.push_str(name);
+        }
+    }
     c
+}
+
+/// A word's text in small capitals, where its style says so: drawn as
+/// smaller capitals (see `.sc`).
+fn small_caps(w: &Word, text: String) -> String {
+    if w.all("style").any(|s| barley_core::matter::char_style(s).2) { text.to_uppercase() } else { text }
 }
 
 fn word_view(ui: Ui, w: &Word, lit: &HashSet<WordKey>, selected: Option<WordKey>) -> Element {
@@ -8007,7 +8039,7 @@ fn word_view(ui: Ui, w: &Word, lit: &HashSet<WordKey>, selected: Option<WordKey>
     let class = word_class(w, lit, selected, &ui.sel_phrase.peek());
     let note = w.get("footnote").is_some();
     let xref = w.get("crossref").is_some();
-    let text = if w.stream == "qere" { format!("[{}]", w.text) } else { w.text.clone() };
+    let text = small_caps(w, if w.stream == "qere" { format!("[{}]", w.text) } else { w.text.clone() });
     let toggle = move |_| {
         let mut pop = ui.pop;
         let open = *pop.peek() == Some(key);
@@ -8095,6 +8127,9 @@ fn commentary_view(ui: Ui) -> Element {
                                 {
                                     {pictures::figure(ui, e, &id)}
                                 }
+                                if line[0].table.is_some() {
+                                    {tables::view(&line, 0, &|_, r| run_view(ui, r))}
+                                } else {
                                 div { class: pictures::class(&line, if line[0].block.as_deref() == Some("heading") { "comm-line head" } else if line[0].block.as_deref() == Some("verse") { "lex-line indent" } else { "comm-line" }),
                                     for r in line.iter() {
                                         if let (TextEntry::Dictionary(d), Some(key)) = (&h, r.entry.clone()) {
@@ -8104,6 +8139,7 @@ fn commentary_view(ui: Ui) -> Element {
                                             {run_view(ui, r)}
                                         }
                                     }
+                                }
                                 }
                             }
                         }
@@ -8305,12 +8341,13 @@ fn lexicon_view(ui: Ui, e: &barley_core::LexEntry) -> Element {
     }
 }
 
-/// Where each line starts and ends, split at breaks.
+/// Where each line starts and ends, split at breaks. A table is one line
+/// (drawn by `tables::view`).
 fn line_spans(runs: &[barley_core::Run]) -> Vec<(usize, usize)> {
     let mut out = Vec::new();
     let mut start = 0;
-    for (i, r) in runs.iter().enumerate() {
-        if i > start && r.break_before.is_some() {
+    for i in 0..runs.len() {
+        if i > start && tables::breaks(runs, i) {
             out.push((start, i));
             start = i;
         }
@@ -8321,13 +8358,14 @@ fn line_spans(runs: &[barley_core::Run]) -> Vec<(usize, usize)> {
     out
 }
 
-/// Split runs into lines at their breaks: (indented, runs).
+/// Split runs into lines at their breaks: (indented, runs). A table is one
+/// line (drawn by `tables::view`).
 fn lines(runs: &[barley_core::Run]) -> Vec<(bool, &[barley_core::Run])> {
     let mut out = Vec::new();
     let mut start = 0;
     let mut indent = false;
     for (i, r) in runs.iter().enumerate() {
-        if i > start && r.break_before.is_some() {
+        if i > start && tables::breaks(runs, i) {
             out.push((indent, &runs[start..i]));
             start = i;
         }
@@ -8349,6 +8387,9 @@ fn run_view(ui: Ui, r: &barley_core::Run) -> Element {
     if r.italic {
         class.push_str(" i");
     }
+    if r.small_caps {
+        class.push_str(" sc");
+    }
     let text = if barley_core::bidi::is_rtl(&r.text) { isolate(&r.text) } else if r.small_caps { r.text.to_uppercase() } else { r.text.clone() };
     let notes = r.footnotes.iter().map(|n| format!(" [{n}]")).collect::<String>();
     let after = format!("{notes}{}", r.after);
@@ -8356,11 +8397,12 @@ fn run_view(ui: Ui, r: &barley_core::Run) -> Element {
         Some(p) => {
             class.push_str(" xref");
             rsx! {
+                {tables::pages(ui, r)}
                 span { class: "{class}", onclick: move |_| ui.go_to_bible(p), "{text}" }
                 "{after}"
             }
         }
-        None => rsx! { span { class: "{class}", "{text}" } "{after}" },
+        None => rsx! { {tables::pages(ui, r)} span { class: "{class}", "{text}" } "{after}" },
     }
 }
 
@@ -9071,6 +9113,13 @@ fn settings_view(ui: Ui) -> Element {
                     title: "Otherwise a chapter opens at its start",
                     onclick: move |_| ui.set_settings(Settings { choose_verse: !s.choose_verse, ..s }),
                     "Chooser: pick a verse after the chapter"
+                }
+                button {
+                    id: "page-numbers",
+                    class: if s.page_numbers { "toggle on" } else { "toggle" },
+                    title: "In books and commentaries that keep the pages of a printed edition",
+                    onclick: move |_| ui.set_settings(Settings { page_numbers: !s.page_numbers, ..s }),
+                    "Printed page numbers"
                 }
                 if cfg!(target_os = "android") {
                     button {
@@ -10081,10 +10130,14 @@ fn CommentaryTab(ui: Ui, ci: usize, book: &'static str, chapter: u32) -> Element
                                 if let Some(id) = pic {
                                     {pictures::figure(ui, e, &id)}
                                 }
+                                if line[0].table.is_some() {
+                                    {tables::view(line, 0, &|_, r| run_view(ui, r))}
+                                } else {
                                 div { class: pictures::class(line, if line[0].block.as_deref() == Some("heading") { "comm-line head" } else if indent { "lex-line indent" } else { "comm-line" }),
                                     for r in line.iter() {
                                         {run_view(ui, r)}
                                     }
+                                }
                                 }
                             }
                         },
@@ -10152,24 +10205,14 @@ fn dictionary_tab_view(ui: Ui, di: usize) -> Element {
                                 if let Some(id) = pic {
                                     {pictures::figure(ui, e, &id)}
                                 }
+                                if line[0].table.is_some() {
+                                    {tables::view(line, 0, &|_, r| dict_run_view(ui, di, r))}
+                                } else {
                                 div { class: pictures::class(line, if line[0].block.as_deref() == Some("heading") { "comm-line head" } else if indent { "lex-line indent" } else { "comm-line" }),
                                     for r in line.iter() {
-                                        if let Some(key) = r.entry.clone() {
-                                            // another entry of this dictionary: shown here
-                                            span {
-                                                class: "lex-run xref",
-                                                onclick: move |_| {
-                                                    if let Some(h) = ui.lib().follow(di, &key).ok().and_then(|v| v.into_iter().next()) {
-                                                        ui.dict_set(di, h);
-                                                    }
-                                                },
-                                                "{r.text}"
-                                            }
-                                            "{r.after}"
-                                        } else {
-                                            {run_view(ui, r)}
-                                        }
+                                        {dict_run_view(ui, di, r)}
                                     }
+                                }
                                 }
                             }
                         }
@@ -10182,6 +10225,24 @@ fn dictionary_tab_view(ui: Ui, di: usize) -> Element {
                 p { class: "muted", "{e.title} has no entries." }
             }
         }
+    }
+}
+
+/// A run of a dictionary's entry: a link to another entry of it is
+/// followed here.
+fn dict_run_view(ui: Ui, di: usize, r: &barley_core::Run) -> Element {
+    let Some(key) = r.entry.clone() else { return run_view(ui, r) };
+    rsx! {
+        span {
+            class: "lex-run xref",
+            onclick: move |_| {
+                if let Some(h) = ui.lib().follow(di, &key).ok().and_then(|v| v.into_iter().next()) {
+                    ui.dict_set(di, h);
+                }
+            },
+            "{r.text}"
+        }
+        "{r.after}"
     }
 }
 
@@ -10303,8 +10364,12 @@ fn book_tab_view(ui: Ui, bi: usize) -> Element {
                                 let mut m = ui.book_marks;
                                 m.write().1.insert(at, e.data());
                             },
-                            for (j, r) in line.iter().enumerate() {
-                                {book_run_view(ui, bi, r, at + j, &numbers[at + j], open, &terms)}
+                            if line[0].table.is_some() {
+                                {tables::view(line, at, &|k, r| book_run_view(ui, bi, r, k, &numbers[k], open, &terms))}
+                            } else {
+                                for (j, r) in line.iter().enumerate() {
+                                    {book_run_view(ui, bi, r, at + j, &numbers[at + j], open, &terms)}
+                                }
                             }
                         }
                         if let Some((n, text)) = note {
@@ -10509,6 +10574,9 @@ fn book_run_view(ui: Ui, bi: usize, r: &barley_core::Run, at: usize, numbers: &[
     if r.italic {
         class.push_str(" i");
     }
+    if r.small_caps {
+        class.push_str(" sc");
+    }
     let text = if barley_core::bidi::is_rtl(&r.text) { isolate(&r.text) } else if r.small_caps { r.text.to_uppercase() } else { r.text.clone() };
     // superscript numbers: drawn by the font, so no inline spacing is needed
     let marks: Vec<(usize, String, bool)> = numbers.iter().enumerate().map(|(ni, n)| (ni, superscript(*n), open == Some((at, ni)))).collect();
@@ -10525,6 +10593,7 @@ fn book_run_view(ui: Ui, bi: usize, r: &barley_core::Run, at: usize, numbers: &[
         _ => rsx! { span { class: "{class}", {inner} } },
     };
     rsx! {
+        {tables::pages(ui, r)}
         {body}
         for (ni, n, on) in marks {
             span {
@@ -10679,6 +10748,9 @@ fn tab_menu_view(ui: Ui, id: &str) -> Element {
                     span { if on { "✓ Interlinear" } else { "Interlinear" } }
                     span { class: "pop-hint", "{hint}" }
                 }
+            }
+            if let Kind::Bible(i) = kind {
+                {matter::menu_items(ui, &lib, i)}
             }
             if at > 0 {
                 button { class: "pop-item", id: "tab-left", onclick: move |_| ui.move_tab(&id2, -1), "Move left" }

@@ -322,7 +322,9 @@ impl Library {
         for i in 0..lib.entries.len() {
             let refs = nav_refs(&lib.entries[i])?;
             for r in refs {
+                // chapter 0 holds introductions (SPEC.md §4.2): not a chapter to read
                 if let Some((b, c, v)) = split_ref(&r)
+                    && c > 0
                     && let Some(bi) = sheaf_refs::book_index(b.osis)
                 {
                     lib.nav.entry(bi).or_default().entry(c).or_default().insert(v);

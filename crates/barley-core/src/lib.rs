@@ -14,6 +14,7 @@
 //! - [`plans`]: reading plans and chapters read.
 //! - [`store`]: find, verify and install signed packs and repositories.
 //! - [`morph`]: readable descriptions of morphology codes.
+//! - [`matter`]: a Bible's introductions, and its front and back matter.
 //! - [`bidi`]: Unicode isolates for mixed-direction text (Blitz has no
 //!   inline `dir` isolation, see `blitz-spike/REPORT.md`).
 
@@ -26,6 +27,7 @@ pub mod dictionary;
 pub mod guide;
 pub mod lexicon;
 pub mod library;
+pub mod matter;
 pub mod morph;
 pub mod notes;
 pub mod notetext;
@@ -43,7 +45,7 @@ pub use cited::{CiteGroup, Citation};
 pub use commentary::{CommentaryHit, Scope};
 pub use dictionary::DictHit;
 pub use guide::{Compared, Guide, GuideName, GuideWord};
-pub use lexicon::{LexEntry, Run};
+pub use lexicon::{CellStart, LexEntry, Run};
 pub use library::{Entry, Library, NAV_SCHEME, Problem, ensure_search_index};
 pub use notes::{About, Anchor, BOOKMARKS, DEFAULT_NOTEBOOKS, HIGHLIGHTS, Label, Merged, Note, NoteKind, Notebook, Notes, QUICK_NOTES, Style, VERSE_NOTES, VerseMarks, mentioned};
 pub use passage::{Cell, Chapter, Row, VerseText, Word, WordKey};

@@ -22,3 +22,4 @@ thiserror = "2.0.21"
 sheaf-pack = { path = "../../sheaf/crates/sheaf-pack" }
 sheaf-import-stepbible = { path = "../../sheaf/crates/sheaf-import-stepbible" }
 sheaf-import-commentary = { path = "../../sheaf/crates/sheaf-import-commentary" }
+sheaf-import-usfm = { path = "../../sheaf/crates/sheaf-import-usfm" }

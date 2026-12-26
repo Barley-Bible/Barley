@@ -71,6 +71,9 @@ pub struct Settings {
     pub beside: bool,
     /// The book and chapter chooser goes on to the chapter's verses.
     pub choose_verse: bool,
+    /// Show where the pages of a printed edition begin, in books and
+    /// commentaries that keep them (SPEC.md §12.2).
+    pub page_numbers: bool,
     /// Sizes dragged by the reader, as percentages of the reading area (0:
     /// the usual size): the word study or commentary panel beside the text
     /// (wide windows) and under it (phones), and a book or note beside the
@@ -88,7 +91,7 @@ pub const PANE_SIZES: std::ops::RangeInclusive<u32> = 10..=90;
 
 impl Default for Settings {
     fn default() -> Settings {
-        Settings { text_size: 100, theme: Theme::Light, red_letters: true, line_spacing: 155, font: Font::Gentium, margins: 12, keep_awake: false, paragraphs: true, upright_panes: false, beside: true, choose_verse: true, panel_width: 0, panel_height: 0, side_width: 0, reminder: None }
+        Settings { text_size: 100, theme: Theme::Light, red_letters: true, line_spacing: 155, font: Font::Gentium, margins: 12, keep_awake: false, paragraphs: true, upright_panes: false, beside: true, choose_verse: true, page_numbers: false, panel_width: 0, panel_height: 0, side_width: 0, reminder: None }
     }
 }
 

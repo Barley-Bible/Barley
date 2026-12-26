@@ -418,6 +418,22 @@ sup.xr { padding-left: 1px; }
 .lex-line.indent { padding-left: 14px; }
 .lex-run.b { font-weight: bold; }
 .lex-run.i { font-style: italic; }
+.lex-run.sc, .w.sc { font-size: 0.82em; }
+.w.b { font-weight: bold; }
+.w.i { font-style: italic; }
+.pgnum { font-family: sans-serif, "Ezra SIL", "Gentium"; font-size: 10px; color: #a08f6c; }
+.tbl-wrap { overflow-x: auto; padding: 4px 0 12px 0; }
+.tbl { display: grid; border-top: 1px solid #e3d8bf; }
+.tcell { padding: 4px 8px 4px 6px; border-bottom: 1px solid #e3d8bf; }
+.tcell.head { font-weight: bold; background: #f6f0e2; }
+.intro-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; padding: 0 0 10px 0; font-family: sans-serif, "Ezra SIL", "Gentium"; font-size: 13px; }
+.matter-view { position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 35; display: flex; flex-direction: column; background: #fbf8f1; color: #2b2620; }
+.matter-bar { display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 14px; border-bottom: 1px solid #e3d8bf; font-family: sans-serif, "Ezra SIL", "Gentium"; }
+.matter-title { flex: 1; font-size: 14px; }
+button.pic-close.matter-close { color: #2b2620; }
+.comm-line.intro-title { text-align: center; font-size: 1.25em; padding-bottom: 4px; }
+.matter-body { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px 40px 16px; }
+.matter-text { max-width: 40em; margin-left: auto; margin-right: auto; }
 .lex-run.xref { color: #3f6a8a; text-decoration: underline; }
 .hit-text.small { font-size: 14px; line-height: 1.45; }
 .texts { padding: 8px 10px; border-bottom: 1px solid #d9ccae; }
@@ -779,7 +795,7 @@ impl Insets {
     pub fn css(&self) -> String {
         let Insets { top, right, bottom, left } = *self;
         format!(
-            ".app {{ padding-left: {left}px; padding-right: {right}px; }} .hbar, .body.cols .work-head {{ padding-top: {}px; }} .main {{ padding-bottom: {}px; }} .panel {{ padding-bottom: {}px; }} .body.with-panel .main {{ padding-bottom: 12px; }} .pickbar, .notice {{ padding-bottom: {}px; }} .fs-exit {{ top: {}px; }} .app.full .main {{ padding-top: {}px; }} .pic-view {{ padding-top: {top}px; padding-bottom: {bottom}px; }}",
+            ".app {{ padding-left: {left}px; padding-right: {right}px; }} .hbar, .body.cols .work-head {{ padding-top: {}px; }} .main {{ padding-bottom: {}px; }} .panel {{ padding-bottom: {}px; }} .body.with-panel .main {{ padding-bottom: 12px; }} .pickbar, .notice {{ padding-bottom: {}px; }} .fs-exit {{ top: {}px; }} .app.full .main {{ padding-top: {}px; }} .pic-view, .matter-view {{ padding-top: {top}px; padding-bottom: {bottom}px; }}",
             top + 2,
             (bottom + 16).max(40),
             bottom + 12,

@@ -323,7 +323,7 @@ Each profile defines required and optional tables. Apps advertise which profiles
 | OpenBible.info | Cross-references, Bible geography and geocoding | CC BY |
 | Theographic | People, places, events, relationships | CC BY-SA |
 | UBS open-licence dictionaries (ubsicap/ubs-open-license) | Greek NT and Hebrew dictionaries with semantic domains (Louw–Nida for Greek); imported 2026-12-26 by `sheaf-import-ubs` | CC BY-SA 4.0 |
-| Tyndale Open Study Notes / Open Bible Dictionary | Study notes and dictionary | CC BY-SA 4.0 |
+| Tyndale Open Study Notes / Open Bible Dictionary | Study notes and dictionary; converted 2026-12-26 by `sheaf import tyndale` (notes as a commentary, dictionary as a dictionary; the dictionary's pictures aren't in the package, its maps are PDF and left out) | CC BY-SA 4.0 (verified in each package's README) |
 | CCEL | ThML classics: Calvin, Henry, Spurgeon, church fathers… | Underlying works PD. Check CCEL's own terms for the files. |
 | Public-domain lexicons and dictionaries | BDB, Thayer, Abbott-Smith, Dodson, LSJ (Perseus), Easton, Smith, ISBE, Nave's | PD (Perseus files: CC BY-SA) |
 | Perseus / Scaife, First1KGreek, Open Greek & Latin | Josephus, Philo, Apostolic Fathers, Greek and Latin texts | CC BY-SA |

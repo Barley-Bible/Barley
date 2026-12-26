@@ -322,6 +322,7 @@ Each profile defines required and optional tables. Apps advertise which profiles
 | Clear Bible alignments | Translation-to-source alignments | Per dataset |
 | OpenBible.info | Cross-references, Bible geography and geocoding | CC BY |
 | Theographic | People, places, events, relationships | CC BY-SA |
+| UBS open-licence dictionaries (ubsicap/ubs-open-license) | Greek NT and Hebrew dictionaries with semantic domains (Louw–Nida for Greek); imported 2026-12-26 by `sheaf-import-ubs` | CC BY-SA 4.0 |
 | Tyndale Open Study Notes / Open Bible Dictionary | Study notes and dictionary | CC BY-SA 4.0 |
 | CCEL | ThML classics: Calvin, Henry, Spurgeon, church fathers… | Underlying works PD. Check CCEL's own terms for the files. |
 | Public-domain lexicons and dictionaries | BDB, Thayer, Abbott-Smith, Dodson, LSJ (Perseus), Easton, Smith, ISBE, Nave's | PD (Perseus files: CC BY-SA) |

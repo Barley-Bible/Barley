@@ -8237,11 +8237,19 @@ fn study_view(ui: Ui) -> Element {
 /// line breaks and cross-references (tappable when the library can map
 /// them to a verse).
 fn lexicon_view(ui: Ui, e: &barley_core::LexEntry) -> Element {
-    let script = if e.key.starts_with('H') { "heb" } else { "grc" };
+    // the headword's own letters say its script (keys need not be Strong's numbers)
+    let hebrew = e.lemma.as_deref().unwrap_or(&e.key).chars().any(|c| ('\u{0590}'..='\u{05FF}').contains(&c));
+    let script = if hebrew || (e.lemma.is_none() && e.key.starts_with('H')) { "heb" } else { "grc" };
     let pos = e.morph.as_deref().map(barley_core::morph::stepbible_pos).unwrap_or_default();
     let also = e.also.iter().map(|(k, g)| format!("{g} ({k})")).collect::<Vec<_>>().join(" · ");
+    // a key like G25 or H1254a means something to readers; a source's own id (UBS) doesn't
+    let strongs_like = {
+        let mut c = e.key.chars();
+        matches!(c.next(), Some('G' | 'H')) && c.as_str().chars().next().is_some_and(|d| d.is_ascii_digit()) && e.key.len() <= 7
+    };
+    let heading = if strongs_like { format!("{} · {}", e.lexicon, e.key) } else { e.lexicon.clone() };
     rsx! {
-        div { class: "p-sec", id: "lex-{e.key}", "{e.lexicon} · {e.key}" }
+        div { class: "p-sec", id: "lex-{e.key}", "{heading}" }
         div { class: "lex-head",
             if let Some(l) = &e.lemma {
                 span { class: "lex-lemma {script}", {isolate(l)} }

@@ -3833,3 +3833,30 @@ fn a_reading_reminder_each_day() {
     h.pump();
     assert_eq!(barley::reminder::headless_spec(), "off");
 }
+
+#[test]
+fn a_psalm_titles_notes_are_shown_under_it() {
+    let d = dir("heading-notes").join("library");
+    std::fs::create_dir_all(&d).unwrap();
+    let mut w = Writer::create(d.join("web.sheaf")).unwrap();
+    meta(&mut w, "test.web", "en", "bible.kjv", &[]);
+    w.add_scheme("bible.kjv", "bible", "KJV").unwrap();
+    w.add_stream("main", "", "text").unwrap();
+    w.add_layer(&layer("strongs")).unwrap();
+    for id in ["heading.before", "heading.footnote"] {
+        w.add_layer(&LayerDef { kind: LayerKind::TokenData, search: false, ..layer(id) }).unwrap();
+    }
+    let p = verse(&mut w, "bible.kjv", "Ps.46.1", &[("God", ""), ("is", ""), ("our", ""), ("refuge", "")]);
+    w.add_token_value("heading.before", p[0], 0, "According to Alamoth.").unwrap();
+    w.add_token_value("heading.footnote", p[0], 0, "Alamoth is a musical term.").unwrap();
+    verse(&mut w, "bible.kjv", "Ps.46.2", &[("Therefore", "")]);
+    w.finish().unwrap();
+    let mut h = app(&d, Start { place: Some("Ps 46".into()), ..Default::default() });
+    // paragraphs (one Bible), then a verse per line
+    for rows in [false, true] {
+        assert_eq!(h.query(".row").is_some(), rows);
+        assert_eq!(h.text_content(".heading"), "According to Alamoth.", "the note is not in the title");
+        assert_eq!(h.text_content(".heading-note"), "Alamoth is a musical term.", "but under it");
+        verse_rows(&mut h);
+    }
+}

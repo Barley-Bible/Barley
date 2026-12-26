@@ -371,6 +371,7 @@ button.link { background: none; border: none; color: #3f6a8a; padding: 0 4px 0 0
 .pop-k { font-family: sans-serif, "Ezra SIL", "Gentium"; font-size: 12px; color: #8a7f6a; }
 .pop-close { font-size: 13px; }
 .heading-xref { font-family: sans-serif, "Ezra SIL", "Gentium"; font-size: 12px; color: #8a7f6a; padding-bottom: 4px; }
+.heading-note { font-family: sans-serif, "Ezra SIL", "Gentium"; font-size: 12px; font-style: italic; color: #8a7f6a; padding-bottom: 4px; }
 sup.xr { padding-left: 1px; }
 .row.picked .vnum { color: #2f5674; font-weight: bold; }
 .notice {

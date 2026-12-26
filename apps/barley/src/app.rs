@@ -7695,6 +7695,8 @@ fn cell_view(ui: Ui, ch: &Rc<Chapter>, lib: &Library, i: usize, cell: &Cell, lit
 fn verse_text_view(ui: Ui, ch: &Rc<Chapter>, lib: &Library, vt: &VerseText, lit: &HashSet<WordKey>, selected: Option<WordKey>, cards: bool, show_ref: bool, num: Option<u32>) -> Element {
     let pick_ch = ch.clone();
     let headings: Vec<&str> = vt.words.iter().filter_map(|w| w.get("heading.before")).collect();
+    // a psalm title's notes, under the title
+    let heading_notes: Vec<&str> = vt.words.iter().flat_map(|w| w.all("heading.footnote")).collect();
     let section_refs: Vec<String> = vt.words.iter().flat_map(|w| w.all("crossref.before")).map(|s| s.trim().trim_start_matches('(').trim_end_matches(')').trim().to_string()).collect();
     let words: Vec<&Word> = vt.words.iter().filter(|w| w.is_main() || w.stream == "qere").collect();
     // the footnotes and cross-references of the word whose marker is open
@@ -7704,6 +7706,9 @@ fn verse_text_view(ui: Ui, ch: &Rc<Chapter>, lib: &Library, vt: &VerseText, lit:
     rsx! {
         for h in headings {
             div { class: "heading", "{h}" }
+        }
+        for n in heading_notes {
+            div { class: "heading-note", {note_text_view(ui, n)} }
         }
         for r in section_refs {
             div { class: "heading-xref", {note_text_view(ui, &r)} }
@@ -7746,6 +7751,8 @@ struct Seg {
 #[derive(Clone)]
 enum Block {
     Heading(String),
+    /// A translator's note on the heading before it (a psalm title's).
+    HeadingNote(String),
     /// Parallel passages under a heading.
     Refs(String),
     /// A paragraph: its class (`p`, `q1`, `b`, `cont`…) and its stretches.
@@ -7776,6 +7783,9 @@ fn paragraph_blocks(ch: &Chapter, col: usize, notes_after: &std::collections::Ha
                 for h in w.all("heading.before") {
                     close(&mut out, &mut para);
                     out.push(Block::Heading(h.to_string()));
+                }
+                for n in w.all("heading.footnote") {
+                    out.push(Block::HeadingNote(n.to_string()));
                 }
                 for r in w.all("crossref.before") {
                     close(&mut out, &mut para);
@@ -7865,6 +7875,7 @@ fn block_view(ui: Ui, cx: &Drawn, b: Block) -> Element {
     match b {
         Block::Heading(h) => rsx! { div { class: "heading para-heading", "{h}" } },
         Block::Refs(r) => rsx! { div { class: "heading-xref", {note_text_view(ui, &r)} } },
+        Block::HeadingNote(n) => rsx! { div { class: "heading-note", {note_text_view(ui, &n)} } },
         Block::Notes(ns) => rsx! {
             for n in ns {
                 {note_row_view(ui, n)}

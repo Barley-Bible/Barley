@@ -110,11 +110,29 @@ fn headless_doc(vdom: dioxus_native::prelude::VirtualDom, width: u32, height: u3
         dioxus_native::DocumentConfig {
             viewport: Some(Viewport::new(width, height, scale, ColorScheme::Light)),
             font_ctx: Some(font_context()),
+            net_provider: Some(Arc::new(DataUrls)),
             ..Default::default()
         },
     );
     doc.initial_build();
     doc
+}
+
+/// The pictures of a document with no window (tests, screenshots): as in a
+/// window (dioxus-native's `data-uri`), only `data:` URLs, the way Barley
+/// shows a resource's pictures; nothing else is fetched.
+struct DataUrls;
+
+impl blitz_traits::net::NetProvider for DataUrls {
+    fn fetch(&self, _doc_id: usize, request: blitz_traits::net::Request, handler: Box<dyn blitz_traits::net::NetHandler>) {
+        use base64::Engine as _;
+        let url = request.url.as_str();
+        let data = url.strip_prefix("data:").and_then(|r| r.split_once(";base64,")).and_then(|(_, b)| base64::engine::general_purpose::STANDARD.decode(b).ok());
+        match data {
+            Some(d) => handler.bytes(url.to_string(), d.into()),
+            None => handler.error(url.chars().take(40).collect(), "only data: URLs are shown".into()),
+        }
+    }
 }
 
 /// What each of Barley's windows needs on this platform: on Wayland its app

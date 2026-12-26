@@ -52,6 +52,8 @@ pub use reading::Reading;
 pub use settings::{Font, PANE_SIZES, Settings, Theme};
 pub use search::{Mode, MorphPattern, NoteHit, Query, TagTerm, SearchHit, SearchOptions, SearchResults, SearchScope, TextEntry, TextGroup, TextHit, TextKind, form_pattern, mark_words, note_hits, terms_found};
 pub use sheaf_core::SearchTerm;
+/// Pictures in resources (SPEC.md §15): [`library::Entry::picture`] returns them.
+pub use sheaf_core::media;
 pub use store::{InstalledResource, KeyInfo, Offer, OfferState, PersonalFile, PersonalState, Source, SourceKind, Store};
 pub use study::WordStudy;
 

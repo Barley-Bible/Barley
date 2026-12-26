@@ -58,7 +58,12 @@ sheaf-fetch = { path = "../../sheaf/crates/sheaf-fetch" }
 tar = { version = "0.4.46", default-features = false, optional = true }
 flate2 = { version = "1.1.10", optional = true }
 url = "2.5"
-dioxus-native = { git = "https://github.com/Barley-Bible/blitz", rev = "153fa27fcaf4579bb7e92fd2993c72b67dc83397", default-features = false, features = ["prelude", "system-fonts", "accessibility", "woff"] }
+# data-uri: pictures in resources (SPEC §15) are shown as data: URLs; nothing is fetched from a network
+dioxus-native = { git = "https://github.com/Barley-Bible/blitz", rev = "153fa27fcaf4579bb7e92fd2993c72b67dc83397", default-features = false, features = ["prelude", "system-fonts", "accessibility", "woff", "data-uri"] }
+# the decoders Blitz's images use (the same `image`): PNG and JPEG, the only kinds a resource may hold
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg"] }
+# pictures as data: URLs
+base64 = "0.22"
 blitz-dom = { git = "https://github.com/Barley-Bible/blitz", rev = "153fa27fcaf4579bb7e92fd2993c72b67dc83397", default-features = false, features = ["woff"] }
 blitz-traits = { git = "https://github.com/Barley-Bible/blitz", rev = "153fa27fcaf4579bb7e92fd2993c72b67dc83397", default-features = false }
 parley = { version = "0.13", default-features = false, features = ["std"] }

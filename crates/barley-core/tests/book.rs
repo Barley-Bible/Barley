@@ -145,3 +145,45 @@ fn devotionals_by_the_day() {
     assert_eq!(on(2028, 2, 29)[0].0, "February 29");
     std::fs::remove_dir_all(&d).unwrap();
 }
+
+#[test]
+fn pictures_their_captions_and_the_cover() {
+    use sheaf_import_commentary::{Picture, RunBuilder, write_book_with};
+    let d = std::env::temp_dir().join(format!("barley-book-pics-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).unwrap();
+    // a real 2×3 PNG
+    const PNG: &[u8] = &[
+        0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x03, 0x08, 0x02, 0x00, 0x00, 0x00, 0xb8, 0xb4, 0x7a, 0x4f, 0x00, 0x00, 0x00, 0x12, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9c, 0x63, 0xf8, 0xcf, 0xc0, 0x00, 0x42, 0x0c, 0x50, 0x0a, 0x00, 0x2c, 0xf0, 0x05, 0xfb, 0xa5, 0x22, 0x0a, 0x91, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82,
+    ];
+    let mut b = RunBuilder::default();
+    b.text("Before.", &[], &[], None);
+    b.begin_figure("plate");
+    b.text("The gate", &[], &[], None);
+    b.end_figure("A gate");
+    b.text("After.", &[], &[], None);
+    let sections = vec![Section { title: "One".into(), depth: 0, runs: b.take(), ..Default::default() }];
+    let pics = vec![
+        Picture { id: "plate".into(), alt: "A gate".into(), data: PNG.to_vec(), ..Default::default() },
+        Picture { id: "front".into(), alt: "The cover".into(), data: PNG.to_vec(), ..Default::default() },
+    ];
+    let meta: Vec<(String, String)> = [
+        ("resource.id", "test.pics"), ("resource.version", "1"), ("resource.title", "Pictures"), ("resource.language", "en"),
+        ("license.spdx", "LicenseRef-public-domain"), ("license.permitted_uses", "display"), ("provenance.source", "t"), ("provenance.converter", "t"), ("resource.cover", "front"),
+    ]
+    .map(|(a, b)| (a.to_string(), b.to_string()))
+    .to_vec();
+    write_book_with(&sections, &pics, &meta, "pics", &d.join("p.sheaf")).unwrap();
+
+    let (lib, problems) = Library::open_dir(&d).unwrap();
+    assert!(problems.is_empty(), "{problems:?}");
+    let toc = lib.book_contents(0).unwrap();
+    let runs = lib.book_text(&toc[0]).unwrap();
+    let seen: Vec<(&str, Option<&str>)> = runs.iter().map(|r| (r.text.as_str(), r.figure.as_deref())).collect();
+    assert_eq!(seen, [("Before.", None), ("The gate", Some("plate")), ("After.", None)]);
+    let e = &lib.books[0];
+    let p = e.picture("plate").unwrap().expect("the picture");
+    assert_eq!((p.width, p.height, p.alt.as_str(), p.data.as_slice()), (2, 3, "A gate", PNG));
+    assert_eq!(e.cover().unwrap().expect("the cover").id, "front");
+    assert!(e.picture("missing").unwrap().is_none());
+}

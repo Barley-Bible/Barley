@@ -5,6 +5,7 @@
 //! mixed-direction text inside a line is wrapped in Unicode isolates.
 
 mod ask;
+mod pictures;
 mod updates;
 use ask::AskTab;
 use std::collections::HashSet;
@@ -170,6 +171,8 @@ struct Ui {
     search_text: Signal<String>,
     results: Signal<Shared<SearchResults>>,
     message: Signal<Option<String>>,
+    /// The picture shown full screen (SPEC.md §15).
+    picture: Signal<Option<pictures::Viewing>>,
     /// The reading pane's scroll box, window top and verse anchors.
     main_pane: CopyValue<PaneRefs>,
     /// The chooser's cell for where the reader is, and which grid it is in
@@ -1476,7 +1479,8 @@ impl Ui {
 
     /// Close the menus and lists over the reader; true if one was open.
     fn close_overlays(mut self) -> bool {
-        let open = *self.menu_open.peek() || self.tab_menu.peek().is_some() || self.adding.peek().is_some();
+        let open = *self.menu_open.peek() || self.tab_menu.peek().is_some() || self.adding.peek().is_some() || self.picture.peek().is_some();
+        self.picture.set(None);
         self.menu_open.set(false);
         self.tab_menu.set(None);
         self.adding.set(None);
@@ -4969,6 +4973,7 @@ fn Reader(lib: LibHandle, library_dir: PathBuf, problems: Vec<String>, start: St
         choosing_chapter: use_signal(|| None),
         notice: use_signal(|| None),
         commentary: use_signal(|| None),
+        picture: use_signal(|| None),
         texts: use_signal(|| init.7.clone()),
         text_hits: use_signal(Default::default),
     };
@@ -5532,6 +5537,7 @@ fn Reader(lib: LibHandle, library_dir: PathBuf, problems: Vec<String>, start: St
             for p in (ui.problems)().iter() {
                 div { class: "message", "Not loaded: {p}" }
             }
+            {pictures::viewer(ui, None)}
             match (ui.scroll_test)() {
                 ScrollTest::Idle => rsx! {},
                 ScrollTest::Running => rsx! {
@@ -8072,8 +8078,13 @@ fn commentary_view(ui: Ui) -> Element {
                     Some(Err(e)) => rsx! { div { class: "message", "{e}" } },
                     Some(Ok(runs)) => rsx! {
                         div { class: "lex-def", id: "comm-text-{i}",
-                            for line in comment_lines(&runs) {
-                                div { class: if line[0].block.as_deref() == Some("heading") { "comm-line head" } else if line[0].block.as_deref() == Some("verse") { "lex-line indent" } else { "comm-line" },
+                            for (pic, line) in pictures::with_pictures(comment_lines(&runs)) {
+                                if let Some(id) = pic
+                                    && let Some(e) = pictures::entry_of(&ui.lib(), &h)
+                                {
+                                    {pictures::figure(ui, e, &id)}
+                                }
+                                div { class: pictures::class(&line, if line[0].block.as_deref() == Some("heading") { "comm-line head" } else if line[0].block.as_deref() == Some("verse") { "lex-line indent" } else { "comm-line" }),
                                     for r in line.iter() {
                                         if let (TextEntry::Dictionary(d), Some(key)) = (&h, r.entry.clone()) {
                                             span { class: "lex-run xref", onclick: { let i = d.dictionary; move |_| ui.follow(i, &key) }, "{r.text}" }
@@ -9761,6 +9772,7 @@ fn PoppedPane(ui: Ui, pane: u64) -> Element {
                 div { class: "shade", onclick: move |_| { ui.close_overlays(); } }
                 {add_view(ui, kind)}
             }
+            {pictures::viewer(ui, k)}
         }
     }
 }
@@ -10054,8 +10066,11 @@ fn CommentaryTab(ui: Ui, ci: usize, book: &'static str, chapter: u32) -> Element
                     match text {
                         Err(err) => rsx! { div { class: "message", "{err}" } },
                         Ok(runs) => rsx! {
-                            for (indent, line) in lines(&runs) {
-                                div { class: if line[0].block.as_deref() == Some("heading") { "comm-line head" } else if indent { "lex-line indent" } else { "comm-line" },
+                            for (pic, (indent, line)) in pictures::with_pictures(lines(&runs)) {
+                                if let Some(id) = pic {
+                                    {pictures::figure(ui, e, &id)}
+                                }
+                                div { class: pictures::class(line, if line[0].block.as_deref() == Some("heading") { "comm-line head" } else if indent { "lex-line indent" } else { "comm-line" }),
                                     for r in line.iter() {
                                         {run_view(ui, r)}
                                     }
@@ -10122,8 +10137,11 @@ fn dictionary_tab_view(ui: Ui, di: usize) -> Element {
                     Err(err) => rsx! { div { class: "message", "{err}" } },
                     Ok(runs) => rsx! {
                         div { class: "lex-def", id: "dict-text",
-                            for (indent, line) in lines(&runs) {
-                                div { class: if line[0].block.as_deref() == Some("heading") { "comm-line head" } else if indent { "lex-line indent" } else { "comm-line" },
+                            for (pic, (indent, line)) in pictures::with_pictures(lines(&runs)) {
+                                if let Some(id) = pic {
+                                    {pictures::figure(ui, e, &id)}
+                                }
+                                div { class: pictures::class(line, if line[0].block.as_deref() == Some("heading") { "comm-line head" } else if indent { "lex-line indent" } else { "comm-line" }),
                                     for r in line.iter() {
                                         if let Some(key) = r.entry.clone() {
                                             // another entry of this dictionary: shown here
@@ -10167,11 +10185,15 @@ fn book_tab_view(ui: Ui, bi: usize) -> Element {
         let contents = lib.book_contents(bi).unwrap_or_default();
         let here = current.as_ref().map(|c| c.key.clone());
         let author = e.res.meta("book.author").ok().flatten();
+        let cover = e.res.meta(barley_core::media::COVER_META).ok().flatten();
         let typed = ui.book_query.read().clone();
         let found = ui.book_search.read().clone().filter(|b| b.book == bi);
         let title = e.title.clone();
         return rsx! {
             div { class: "booktab", id: "book-toc",
+                if let Some(id) = cover {
+                    div { class: "toc-cover", {pictures::figure(ui, e, &id)} }
+                }
                 div { class: "toc-title", "{e.title}" }
                 if let Some(a) = author {
                     div { class: "toc-author", "{a}" }
@@ -10251,13 +10273,18 @@ fn book_tab_view(ui: Ui, bi: usize) -> Element {
                     };
                     // the note opened in this line, shown under it
                     let note = open.filter(|(ri, _)| (at..at + line.len()).contains(ri)).and_then(|(ri, ni)| runs[ri].footnotes.get(ni).map(|t| (numbers[ri][ni], t.clone())));
+                    let pic = pictures::begun((at > 0).then(|| &runs[at - 1..at]), line);
+                    let class = pictures::class(line, class);
                     let class = if here == Some(at) {
                         // a cited paragraph has no words found to mark, so it stands out itself
                         if find.is_none() { format!("{class} found-here cited-here") } else { format!("{class} found-here") }
                     } else {
-                        class.to_string()
+                        class
                     };
                     rsx! {
+                        if let Some(id) = pic {
+                            {pictures::figure(ui, e, &id)}
+                        }
                         div {
                             class: "{class}",
                             id: "line-{at}",

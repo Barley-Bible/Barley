@@ -2238,6 +2238,85 @@ fn library_with_a_book(tag: &str) -> PathBuf {
     d
 }
 
+/// A book with a cover and a picture larger than Barley shows in the text.
+fn library_with_a_picture_book(tag: &str) -> PathBuf {
+    use sheaf_import_commentary::{Picture, Run, RunBuilder, Section, write_book_with};
+    let d = library(tag);
+    let png = |w: u32, h: u32| {
+        let img = image::RgbImage::from_fn(w, h, |x, y| image::Rgb([(x % 256) as u8, (y % 256) as u8, 128]));
+        let mut out = Vec::new();
+        img.write_to(&mut std::io::Cursor::new(&mut out), image::ImageFormat::Png).unwrap();
+        out
+    };
+    let mut b = RunBuilder::default();
+    b.text("Before the picture.", &[], &[], None);
+    b.begin_figure("plate1");
+    b.text("The pilgrim at the gate", &[], &[], None);
+    b.end_figure("A man knocking at a gate");
+    b.text("After the picture.", &[], &[], None);
+    let runs: Vec<Run> = b.take();
+    let sections = vec![Section { title: "The Gate".into(), depth: 0, runs, ..Default::default() }];
+    let pics = vec![
+        Picture { id: "cover".into(), alt: "The cover".into(), data: png(300, 450), ..Default::default() },
+        Picture { id: "plate1".into(), alt: "A man knocking at a gate".into(), attribution: Some("H. Copping".into()), data: png(1600, 1000), ..Default::default() },
+    ];
+    let meta: Vec<(String, String)> = [
+        ("resource.id", "test.pictures"), ("resource.version", "1"), ("resource.title", "A Book of Pictures"), ("resource.abbreviation", "PICS"), ("resource.language", "en"),
+        ("license.spdx", "LicenseRef-public-domain"), ("license.permitted_uses", "display"), ("provenance.source", "t"), ("provenance.converter", "t"), ("resource.cover", "cover"),
+    ]
+    .map(|(a, b)| (a.to_string(), b.to_string()))
+    .to_vec();
+    write_book_with(&sections, &pics, &meta, "pictures", &d.join("pictures.sheaf")).unwrap();
+    d
+}
+
+#[test]
+fn pictures_are_shown_before_their_captions_and_open_full_screen() {
+    let lib = library_with_a_picture_book("pictures");
+    let mut h = app(&lib, Start { place: Some("Gen 1".into()), ..Default::default() });
+    h.click("#add-tab");
+    h.pump();
+    h.click("#add-PICS");
+    h.pump();
+    // the picture, made smaller for the text, before its caption
+    let text = h.text_content("#book-text");
+    assert!(text.contains("Before the picture.") && text.contains("The pilgrim at the gate"), "{text}");
+    assert_eq!(h.attr("#pic-plate1", "width").as_deref(), Some("1200"));
+    assert_eq!(h.attr("#pic-plate1", "height").as_deref(), Some("750"));
+    assert!(h.attr("#pic-plate1", "src").unwrap().starts_with("data:image/png;base64,"));
+    assert_eq!(h.query_all("#book-text .caption").len(), 1);
+    assert!(h.text_content("#book-text .caption").contains("The pilgrim at the gate"));
+    // nothing else is a caption
+    assert!(!h.text_content("#book-text .caption").contains("After"));
+
+    // a tap shows it full screen, at full size; another enlarges it
+    assert!(h.query("#pic-view").is_none());
+    h.click("#pic-plate1");
+    h.pump();
+    assert_eq!(h.attr("#pic-full", "width").as_deref(), Some("1600"));
+    let view = h.text_content("#pic-view");
+    assert!(view.contains("A man knocking at a gate") && view.contains("H. Copping"), "{view}");
+    h.click("#pic-full");
+    h.pump();
+    assert!(h.query("#pic-stage.zoomed").is_some());
+    // Back closes it, and nothing else
+    escape(&mut h);
+    h.pump();
+    assert!(h.query("#pic-view").is_none());
+    assert!(h.query("#book-text").is_some());
+    // and × too
+    h.click("#pic-plate1");
+    h.pump();
+    h.click("#pic-close");
+    h.pump();
+    assert!(h.query("#pic-view").is_none());
+
+    // the cover, above the contents
+    h.click("#title-btn");
+    h.pump();
+    assert_eq!(h.attr("#book-toc .toc-cover img", "width").as_deref(), Some("300"));
+}
+
 #[test]
 fn books_open_as_tabs_with_contents_notes_and_links() {
     let lib = library_with_a_book("book-tab");

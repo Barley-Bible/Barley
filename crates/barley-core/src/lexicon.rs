@@ -28,6 +28,9 @@ pub struct Run {
     pub footnotes: Vec<String>,
     /// The dictionary entry this links to, in the same dictionary (its key).
     pub entry: Option<String>,
+    /// The picture this run is the caption of (SPEC.md §15): shown before
+    /// the first run that names it. See [`crate::library::Entry::picture`].
+    pub figure: Option<String>,
 }
 
 impl Run {
@@ -45,6 +48,7 @@ impl Run {
             block: w.get("block").map(str::to_string),
             footnotes: w.all("footnote").map(str::to_string).collect(),
             entry: None,
+            figure: w.get(sheaf_core::media::FIGURE_LAYER).map(str::to_string),
         }
     }
 }

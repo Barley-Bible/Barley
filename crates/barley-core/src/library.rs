@@ -88,6 +88,21 @@ impl Entry {
         })
     }
 
+    /// A picture of this resource (SPEC.md §15), its header checked
+    /// against what the file says before it is returned. `Ok(None)` if the
+    /// resource has no such picture.
+    pub fn picture(&self, id: &str) -> Result<Option<sheaf_core::media::Media>> {
+        Ok(self.res.media(id)?)
+    }
+
+    /// The resource's cover (`resource.cover`), if it has one.
+    pub fn cover(&self) -> Result<Option<sheaf_core::media::Media>> {
+        match self.res.meta(sheaf_core::media::COVER_META)? {
+            Some(id) => self.picture(&id),
+            None => Ok(None),
+        }
+    }
+
     pub fn layer(&self, id: &str) -> Option<&LayerInfo> {
         self.layers.iter().find(|l| l.id == id)
     }

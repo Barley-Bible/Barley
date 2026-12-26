@@ -427,6 +427,22 @@ button.cited-group { display: block; margin: 2px 0; }
 .comm-line { padding-bottom: 8px; }
 .comm-line.head { font-family: sans-serif, "Ezra SIL", "Gentium"; font-weight: bold; font-size: 13px; padding-top: 4px; }
 .lex-attr { font-family: sans-serif, "Ezra SIL", "Gentium"; font-size: 10px; color: #a08f6c; padding-top: 6px; }
+/* pictures (SPEC §15): a figure's picture before its caption, and the full-screen viewer */
+.pic { display: flex; justify-content: center; padding: 12px 0 6px 0; }
+.pic-img { max-width: 100%; max-height: 75vh; width: auto; height: auto; border-radius: 3px; }
+.toc-cover { padding: 16px 0 0 0; }
+.toc-cover .pic-img { max-width: 60%; max-height: 45vh; }
+.caption { font-size: 0.88em; color: #6d6455; }
+.caption.short { text-align: center; }
+.pic-view { position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 40; display: flex; flex-direction: column; background: #141210; color: #ece6da; font-family: sans-serif, "Ezra SIL", "Gentium"; }
+.pic-bar { display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 14px; }
+.pic-alt { flex: 1; font-size: 14px; }
+button.pic-close { font-size: 22px; line-height: 1; padding: 4px 12px; color: #ece6da; background: transparent; border: none; }
+.pic-stage { flex: 1; min-height: 0; overflow: auto; display: flex; align-items: center; justify-content: center; }
+.pic-stage img { width: 100%; height: 100%; object-fit: contain; }
+.pic-stage.zoomed { display: block; }
+.pic-stage.zoomed img { width: 250%; height: auto; object-fit: fill; }
+.pic-foot { font-size: 12px; padding: 6px 14px 10px 14px; color: #b9b0a0; }
 
 .shelf { max-width: 52em; padding: 8px 6px 40px 6px; font-family: sans-serif, "Ezra SIL", "Gentium"; font-size: 14px; }
 .shelf h2 { font-family: "Gentium", serif, "Ezra SIL"; font-size: 24px; font-weight: normal; }
@@ -583,6 +599,10 @@ const DARK: &[(&str, &str)] = &[
     ("#fbdcbc", "#4a3320"),
     ("#f5c9c2", "#4a2420"),
     ("#e3e0da", "#3a3733"),
+    // the picture viewer: dark in both themes, a shade darker in the dark one
+    ("#141210", "#100e0c"),
+    ("#ece6da", "#e4ddd0"),
+    ("#b9b0a0", "#aca392"),
     // borders
     ("#e3d8bf", "#3a352d"),
     ("#efe7d6", "#2f2b25"),
@@ -758,7 +778,7 @@ impl Insets {
     pub fn css(&self) -> String {
         let Insets { top, right, bottom, left } = *self;
         format!(
-            ".app {{ padding-left: {left}px; padding-right: {right}px; }} .hbar, .body.cols .work-head {{ padding-top: {}px; }} .main {{ padding-bottom: {}px; }} .panel {{ padding-bottom: {}px; }} .body.with-panel .main {{ padding-bottom: 12px; }} .pickbar, .notice {{ padding-bottom: {}px; }} .fs-exit {{ top: {}px; }} .app.full .main {{ padding-top: {}px; }}",
+            ".app {{ padding-left: {left}px; padding-right: {right}px; }} .hbar, .body.cols .work-head {{ padding-top: {}px; }} .main {{ padding-bottom: {}px; }} .panel {{ padding-bottom: {}px; }} .body.with-panel .main {{ padding-bottom: 12px; }} .pickbar, .notice {{ padding-bottom: {}px; }} .fs-exit {{ top: {}px; }} .app.full .main {{ padding-top: {}px; }} .pic-view {{ padding-top: {top}px; padding-bottom: {bottom}px; }}",
             top + 2,
             (bottom + 16).max(40),
             bottom + 12,

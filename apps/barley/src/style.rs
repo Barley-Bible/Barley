@@ -372,6 +372,7 @@ button.link { background: none; border: none; color: #3f6a8a; padding: 0 4px 0 0
 .pop-close { font-size: 13px; }
 .heading-xref { font-family: sans-serif, "Ezra SIL", "Gentium"; font-size: 12px; color: #8a7f6a; padding-bottom: 4px; }
 .heading-note { font-family: sans-serif, "Ezra SIL", "Gentium"; font-size: 12px; font-style: italic; color: #8a7f6a; padding-bottom: 4px; }
+.chapter-intro { font-style: italic; font-size: 0.92em; color: #8a7f6a; padding: 2px 0 6px 0; }
 sup.xr { padding-left: 1px; }
 .row.picked .vnum { color: #2f5674; font-weight: bold; }
 .notice {
@@ -419,6 +420,11 @@ sup.xr { padding-left: 1px; }
 .lex-run.b { font-weight: bold; }
 .lex-run.i { font-style: italic; }
 .lex-run.sc, .w.sc { font-size: 0.82em; }
+.s-u { text-decoration: underline; }
+.s-strike { text-decoration: line-through; }
+.s-overline { text-decoration: overline; }
+.s-sup { vertical-align: super; font-size: 0.72em; }
+.s-sub { vertical-align: sub; font-size: 0.72em; }
 .w.b { font-weight: bold; }
 .w.i { font-style: italic; }
 .pgnum { font-family: sans-serif, "Ezra SIL", "Gentium"; font-size: 10px; color: #a08f6c; }

@@ -45,7 +45,7 @@ pub use cited::{CiteGroup, Citation};
 pub use commentary::{CommentaryHit, Scope};
 pub use dictionary::DictHit;
 pub use guide::{Compared, Guide, GuideName, GuideWord};
-pub use lexicon::{CellStart, LexEntry, Run};
+pub use lexicon::{CellStart, LexEntry, MARKS, Run};
 pub use library::{Entry, Library, NAV_SCHEME, Problem, ensure_search_index};
 pub use notes::{About, Anchor, BOOKMARKS, DEFAULT_NOTEBOOKS, HIGHLIGHTS, Label, Merged, Note, NoteKind, Notebook, Notes, QUICK_NOTES, Style, VERSE_NOTES, VerseMarks, mentioned};
 pub use passage::{Cell, Chapter, Row, VerseText, Word, WordKey};

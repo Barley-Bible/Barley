@@ -7709,6 +7709,8 @@ fn cell_view(ui: Ui, ch: &Rc<Chapter>, lib: &Library, i: usize, cell: &Cell, lit
 #[allow(clippy::too_many_arguments)]
 fn verse_text_view(ui: Ui, ch: &Rc<Chapter>, lib: &Library, vt: &VerseText, lit: &HashSet<WordKey>, selected: Option<WordKey>, cards: bool, show_ref: bool, num: Option<u32>) -> Element {
     let pick_ch = ch.clone();
+    // a chapter's own summary (SPEC.md §6), before its headings
+    let chapter_intros: Vec<&str> = vt.words.iter().flat_map(|w| w.all("chapter.intro")).collect();
     let headings: Vec<&str> = vt.words.iter().filter_map(|w| w.get("heading.before")).collect();
     // a psalm title's notes, under the title
     let heading_notes: Vec<&str> = vt.words.iter().flat_map(|w| w.all("heading.footnote")).collect();
@@ -7719,6 +7721,9 @@ fn verse_text_view(ui: Ui, ch: &Rc<Chapter>, lib: &Library, vt: &VerseText, lit:
     // the resource's own numbering where it differs, e.g. "Mal 3:19"
     let own = barley_core::split_ref(&vt.own_ref).map(|(b, c, v)| format!("{} {c}:{v}", b.osis)).unwrap_or_else(|| vt.own_ref.clone());
     rsx! {
+        for c in chapter_intros {
+            div { class: "chapter-intro", {note_text_view(ui, c)} }
+        }
         for h in headings {
             div { class: "heading", "{h}" }
         }
@@ -7765,6 +7770,8 @@ struct Seg {
 /// What paragraph mode shows, in order.
 #[derive(Clone)]
 enum Block {
+    /// A chapter's own summary, before its first verse (SPEC.md §6).
+    ChapterIntro(String),
     Heading(String),
     /// A translator's note on the heading before it (a psalm title's).
     HeadingNote(String),
@@ -7795,6 +7802,10 @@ fn paragraph_blocks(ch: &Chapter, col: usize, notes_after: &std::collections::Ha
         let mut popped = None;
         for vt in texts {
             for w in vt.words.iter().filter(|w| w.is_main() || w.stream == "qere") {
+                for c in w.all("chapter.intro") {
+                    close(&mut out, &mut para);
+                    out.push(Block::ChapterIntro(c.to_string()));
+                }
                 for h in w.all("heading.before") {
                     close(&mut out, &mut para);
                     out.push(Block::Heading(h.to_string()));
@@ -7888,6 +7899,7 @@ fn paragraphs_view(ui: Ui, cx: &Drawn, blocks: Vec<Block>) -> Element {
 
 fn block_view(ui: Ui, cx: &Drawn, b: Block) -> Element {
     match b {
+        Block::ChapterIntro(c) => rsx! { div { class: "chapter-intro", {note_text_view(ui, &c)} } },
         Block::Heading(h) => rsx! { div { class: "heading para-heading", "{h}" } },
         Block::Refs(r) => rsx! { div { class: "heading-xref", {note_text_view(ui, &r)} } },
         Block::HeadingNote(n) => rsx! { div { class: "heading-note", {note_text_view(ui, &n)} } },
@@ -8025,7 +8037,17 @@ fn word_class(w: &Word, lit: &HashSet<WordKey>, selected: Option<WordKey>, phras
             c.push_str(name);
         }
     }
+    mark_classes(&mut c, w.all("style"));
     c
+}
+
+/// A class for each style drawn by one of its own (underline, superscript…:
+/// `barley_core::MARKS`), as ` s-sup` and so on.
+fn mark_classes<'a>(class: &mut String, styles: impl Iterator<Item = &'a str>) {
+    for s in styles.filter(|s| barley_core::MARKS.contains(s)) {
+        class.push_str(" s-");
+        class.push_str(s);
+    }
 }
 
 /// A word's text in small capitals, where its style says so: drawn as
@@ -8390,6 +8412,7 @@ fn run_view(ui: Ui, r: &barley_core::Run) -> Element {
     if r.small_caps {
         class.push_str(" sc");
     }
+    mark_classes(&mut class, r.marks.iter().map(String::as_str));
     let text = if barley_core::bidi::is_rtl(&r.text) { isolate(&r.text) } else if r.small_caps { r.text.to_uppercase() } else { r.text.clone() };
     let notes = r.footnotes.iter().map(|n| format!(" [{n}]")).collect::<String>();
     let after = format!("{notes}{}", r.after);
@@ -10577,6 +10600,7 @@ fn book_run_view(ui: Ui, bi: usize, r: &barley_core::Run, at: usize, numbers: &[
     if r.small_caps {
         class.push_str(" sc");
     }
+    mark_classes(&mut class, r.marks.iter().map(String::as_str));
     let text = if barley_core::bidi::is_rtl(&r.text) { isolate(&r.text) } else if r.small_caps { r.text.to_uppercase() } else { r.text.clone() };
     // superscript numbers: drawn by the font, so no inline spacing is needed
     let marks: Vec<(usize, String, bool)> = numbers.iter().enumerate().map(|(ni, n)| (ni, superscript(*n), open == Some((at, ni)))).collect();

@@ -52,7 +52,7 @@ pub struct WordStudy {
 pub type StrongsProfile = (Vec<(String, usize)>, Vec<(String, usize)>, Option<String>);
 
 const SHOWN: &[&str] = &[
-    "strongs", "lemma", "gloss.en", "translit", "footnote", "oshb.ketiv", "editions", "bsb.supplied", "heading.before", "heading.footnote", "crossref.before",
+    "strongs", "lemma", "gloss.en", "translit", "footnote", "oshb.ketiv", "editions", "bsb.supplied", "heading.before", "heading.footnote", "crossref.before", "chapter.intro", "book.name.header", "book.name.long", "book.name.short", "book.name.abbr",
     "paragraph.before", "paragraph", "oshb.paragraph", "lang",
 ];
 

@@ -40,7 +40,13 @@ pub struct Run {
     pub cell_head: bool,
     /// Printed pages that begin at this run, by their labels (SPEC.md §12.2).
     pub pages: Vec<String>,
+    /// Its other styles, each drawn by a class of its own: any of [`MARKS`].
+    pub marks: Vec<String>,
 }
+
+/// Styles beside bold, italic and small capitals (SPEC.md §6 and §12):
+/// underline, superscript, subscript, line-through and a line over.
+pub const MARKS: [&str; 5] = ["u", "sup", "sub", "strike", "overline"];
 
 /// Where a table cell begins (SPEC.md §12.1).
 #[derive(Debug, Clone, PartialEq)]
@@ -93,6 +99,7 @@ impl Run {
             cell: CellStart::of(&w.all("break.before").collect::<Vec<_>>(), w.get("cell.span")),
             cell_head: w.get("cell.head") == Some("1"),
             pages: w.all("page.before").map(str::to_string).collect(),
+            marks: w.all("style").filter(|s| MARKS.contains(s)).map(str::to_string).collect(),
         }
     }
 }

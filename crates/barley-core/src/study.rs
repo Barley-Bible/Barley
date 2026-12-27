@@ -174,12 +174,17 @@ impl Library {
             notes.push(("Footnote".into(), v.clone()));
         }
         if get("oshb.ketiv").as_deref() == Some("1") {
-            let qere: Vec<String> = e.res.readings(key.pos, key.pos)?.into_iter().flat_map(|r| r.alt).map(|t| t.text).collect();
+            let qere: Vec<String> = e.res.readings(key.pos, key.pos)?.into_iter().filter(|r| r.kind == "qere").flat_map(|r| r.alt).map(|t| t.text).collect();
             let q = if qere.is_empty() { String::new() } else { format!("; read (qere): {}", crate::bidi::isolate(&qere.join(" "))) };
             notes.push(("Ketiv".into(), format!("Written form (ketiv){q}")));
         }
         if w.stream == "qere" {
             notes.push(("Qere".into(), "Marginal reading (qere), read in place of the written text".into()));
+        }
+        // other accentuations of the words (the WLC's two readings of the Decalogue, say)
+        for r in e.res.readings(key.pos, key.pos)?.into_iter().filter(|r| r.kind == "accent" && r.base.iter().any(|t| t.pos == key.pos)) {
+            let alt: String = r.alt.iter().map(|t| format!("{}{}", t.text, t.after)).collect();
+            notes.push(("Accents".into(), format!("Also read with other accents: {}", crate::bidi::isolate(alt.trim()))));
         }
         let editions: Vec<&str> = values.iter().filter(|(l, _)| l == "editions").map(|(_, v)| v.as_str()).collect();
         if !editions.is_empty() {
@@ -200,8 +205,14 @@ impl Library {
         let details: Vec<(String, String)> = values
             .iter()
             .filter(|(l, _)| !SHOWN.contains(&l.as_str()) && !l.starts_with("morph.") && !e.aligns.iter().any(|(a, _)| a == l))
-            .cloned()
-            .collect();
+            .map(|(l, v)| {
+                // a coded value with its meaning, when the resource gives one (SPEC §3: layer.<id>.value.<value>)
+                Ok(match e.res.meta(&format!("layer.{l}.value.{v}"))? {
+                    Some(m) => (l.clone(), format!("{v}: {m}")),
+                    None => (l.clone(), v.clone()),
+                })
+            })
+            .collect::<Result<_>>()?;
         Ok(WordStudy {
             key,
             abbrev: e.abbrev.clone(),

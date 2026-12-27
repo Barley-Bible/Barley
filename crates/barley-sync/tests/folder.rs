@@ -44,8 +44,12 @@ fn sync_through_a_shared_folder_only() {
         let top = dir.join(barley_sync::folder::TOP);
         std::fs::read_dir(&top).into_iter().flatten().flatten().flat_map(|g| std::fs::read_dir(g.path()).into_iter().flatten().flatten().map(|f| f.path())).collect()
     };
-    wait("the laptop's file", 20, || file_of(&fa).iter().any(|p| p.extension().is_some_and(|e| e == "barley-sync")));
-    let written = file_of(&fa);
+    // the device may be writing again (a temporary beside its file): wait for the folder to settle
+    let mut written = Vec::new();
+    wait("the laptop's file", 20, || {
+        written = file_of(&fa);
+        written.iter().any(|p| p.extension().is_some_and(|e| e == "barley-sync")) && written.iter().all(|p| p.extension().is_some_and(|e| e == "barley-sync"))
+    });
     assert_eq!(written.len(), 1, "one file per device, no temporary left: {written:?}");
     let bytes = std::fs::read(&written[0]).unwrap();
     assert!(!String::from_utf8_lossy(&bytes).contains("notes from the laptop"), "only ciphertext in the folder");
@@ -55,7 +59,13 @@ fn sync_through_a_shared_folder_only() {
         for f in file_of(from) {
             let rel = f.strip_prefix(from).unwrap();
             std::fs::create_dir_all(to.join(rel).parent().unwrap()).unwrap();
-            std::fs::copy(&f, to.join(rel)).unwrap();
+            // a file renamed into place meanwhile (a device's temporary) is gone: skipped, as Syncthing would
+            match std::fs::copy(&f, to.join(rel)) {
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+                r => {
+                    r.unwrap();
+                }
+            }
         }
     };
     b.set_local(b"notes from the phone".to_vec());

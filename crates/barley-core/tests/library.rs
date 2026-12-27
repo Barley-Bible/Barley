@@ -55,13 +55,31 @@ fn verse(w: &mut Writer, scheme: &str, r: &str, words: &[(&str, &str)]) -> Vec<i
 /// The original: own scheme `bible.x`; its Mal.3.19 is KJV Mal.4.1.
 fn original(path: &Path) {
     let mut w = Writer::create(path).unwrap();
-    meta(&mut w, "test.orig", "hbo", "bible.x", &[("refmap.bible.x.bible.kjv.default", "identity"), ("text.direction", "rtl")]);
+    meta(
+        &mut w,
+        "test.orig",
+        "hbo",
+        "bible.x",
+        &[("refmap.bible.x.bible.kjv.default", "identity"), ("text.direction", "rtl"), ("layer.oshb.note.value.c", "We read the accents differently")],
+    );
     w.add_scheme("bible.x", "bible", "X").unwrap();
     w.add_scheme("bible.kjv", "bible", "KJV").unwrap();
     w.add_stream("main", "", "text").unwrap();
+    w.add_stream("accent", "c", "other accentuations").unwrap();
     w.add_layer(&layer("strongs", LayerKind::TokenCol)).unwrap();
     w.add_layer(&layer("morph.oshb", LayerKind::TokenCol)).unwrap();
-    let p = verse(&mut w, "bible.x", "Gen.1.1", &[("בְּרֵאשִׁית", "H7225"), ("בָּרָא", "H1254"), ("אֱלֹהִים", "H430")]);
+    w.add_layer(&layer("oshb.note", LayerKind::TokenAttr)).unwrap();
+    // Gen 1:1 with another accentuation of its second word, after the verse's words
+    let mut p = Vec::new();
+    for (t, s) in [("בְּרֵאשִׁית", "H7225"), ("בָּרָא", "H1254"), ("אֱלֹהִים", "H430")] {
+        let pos = w.push_token("main", t, " ").unwrap();
+        w.add_token_value("strongs", pos, 0, s).unwrap();
+        p.push(pos);
+    }
+    let other = w.push_token("accent", "בָּרָ֖א", " ").unwrap();
+    w.add_verse("bible.x", &parse_verse("Gen.1.1").unwrap(), p[0], other).unwrap();
+    w.add_reading("accent", Some((p[1], p[1])), Some((other, other))).unwrap();
+    w.add_token_value("oshb.note", p[2], 0, "c").unwrap();
     w.add_token_value("morph.oshb", p[1], 0, "HVqp3ms").unwrap();
     verse(&mut w, "bible.x", "Gen.1.2", &[("וְהָאָרֶץ", "H776")]);
     w.add_empty_verse("bible.x", &parse_verse("Gen.1.3").unwrap()).unwrap();
@@ -169,6 +187,12 @@ fn word_study_both_directions() {
     assert_eq!(s.aligned.iter().map(|a| a.text.as_str()).collect::<Vec<_>>(), ["created"]);
     assert_eq!(s.occurrences, [("ORIG".to_string(), 1), ("TRANS".to_string(), 1)]);
     assert_eq!(s.renderings_source.as_deref(), Some("TRANS"));
+
+    assert!(s.notes.iter().any(|(k, v)| k == "Accents" && v.contains("בָּרָ֖א")), "{:?}", s.notes);
+    let elohim = ch.rows[0].cells[0].words().nth(2).unwrap().key;
+    let s = lib.study(elohim).unwrap();
+    assert!(s.details.contains(&("oshb.note".to_string(), "c: We read the accents differently".to_string())), "a code with its meaning: {:?}", s.details);
+    assert!(s.notes.iter().all(|(k, _)| k != "Accents"));
 
     let reshit = ch.rows[0].cells[0].words().next().unwrap().key;
     let s = lib.study(reshit).unwrap();

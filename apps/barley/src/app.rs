@@ -8305,11 +8305,17 @@ fn study_view(ui: Ui) -> Element {
             if !st.details.is_empty() {
                 div { class: "p-sec", "Details" }
                 for (k, v) in st.details.iter() {
-                    div { class: "p-row small", span { class: "p-k", "{k}" } span { class: "p-v", {isolate(v)} } }
+                    div { class: "p-row small", span { class: "p-k", {layer_label(k)} } span { class: "p-v", {isolate(v)} } }
                 }
             }
         }
     }
+}
+
+/// A layer's name as a label that fits its column: words split at `_`, and
+/// a line may break after each `.` (`tagnt.spelling_variants`).
+fn layer_label(id: &str) -> String {
+    id.replace('_', " ").replace('.', ".\u{200b}")
 }
 
 /// `Gen.1.1` → "Genesis 1:1".

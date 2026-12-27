@@ -17,7 +17,7 @@ use std::rc::Rc;
 use barley_core::bidi::isolate;
 use barley_core::passage::gloss_from_links;
 use barley_core::search::SearchHit;
-use barley_core::{Progress, Mode, SearchOptions, SearchScope, Settings, Font, Style, Theme, VerseMarks, Anchor, Cell, Chapter, CiteGroup, Citation, InstalledResource, TextEntry, TextGroup, TextHit, TextKind, SearchTerm, KeyInfo, Note, Notes, Library, Offer, OfferState, PersonalFile, PersonalState, Place, Problem, Query, Row, SearchResults, Source, SourceKind, Store, VerseText, Word, WordKey, WordStudy, parse_place};
+use barley_core::{ArticleLookup, Progress, Mode, SearchOptions, SearchScope, Settings, Font, Style, Theme, VerseMarks, Anchor, Cell, Chapter, CiteGroup, Citation, InstalledResource, TextEntry, TextGroup, TextHit, TextKind, SearchTerm, KeyInfo, Note, Notes, Library, Offer, OfferState, PersonalFile, PersonalState, Place, Problem, Query, Row, SearchResults, Source, SourceKind, Store, VerseText, Word, WordKey, WordStudy, parse_place};
 use dioxus_native::prelude::*;
 
 use crate::style::CSS;
@@ -94,6 +94,9 @@ struct Ui {
     fill_waiting: CopyValue<bool>,
     /// Counts scrolls to a verse: a newer one ends an older one still waiting.
     scroll_gen: CopyValue<u32>,
+    /// Jumping somewhere from another screen (a part found by its number
+    /// from Search): back in the reader, it isn't to return to its verse.
+    jumped: CopyValue<bool>,
     /// Diagnostics (Settings): what moved lately, and the line showing it.
     diag: CopyValue<Diag>,
     diag_line: Signal<Option<String>>,
@@ -720,6 +723,7 @@ fn new_reader(ui: Ui, k: usize) -> Ui {
         filling: CopyValue::new(false),
         fill_waiting: CopyValue::new(false),
         scroll_gen: CopyValue::new(0),
+        jumped: CopyValue::new(false),
         top_verse: CopyValue::new(saved.and_then(|p| p.verse)),
         last_scroll: CopyValue::new(None),
         main_pane: CopyValue::new(PaneRefs::default()),
@@ -1035,6 +1039,14 @@ impl Ui {
         if let (Some(run), Some(note)) = (run, note) {
             self.open_note.set(Some((run, note)));
         }
+    }
+
+    /// Go from Search to a part of a book found by its number ("WCF 1.6").
+    fn go_to_article(mut self, h: &barley_core::ArticleHit) {
+        self.search_text.set(String::new());
+        self.jumped.set(true);
+        self.view.set(View::Reader);
+        self.open_cited(h.book, &h.key, Some(h.run), None);
     }
 
     /// The next (1) or previous (-1) paragraph holding the words found,
@@ -2443,6 +2455,10 @@ impl Ui {
     /// After the reader's layout changed (or it was drawn again), return to
     /// the verse that was at the top.
     fn keep_place(self) {
+        let mut jumped = self.jumped;
+        if jumped.replace(false) {
+            return;
+        }
         let v = self.top_verse.peek().or(self.place.peek().verse);
         self.scroll_to_verse(v);
     }
@@ -4858,6 +4874,7 @@ fn Reader(lib: LibHandle, library_dir: PathBuf, problems: Vec<String>, start: St
         filling: use_hook(|| CopyValue::new(false)),
         fill_waiting: use_hook(|| CopyValue::new(false)),
         scroll_gen: use_hook(|| CopyValue::new(0)),
+        jumped: use_hook(|| CopyValue::new(false)),
         top_verse: use_hook(|| CopyValue::new(None)),
         diag: use_hook(|| CopyValue::new(Diag::default())),
         diag_line: use_signal(|| None),
@@ -10369,6 +10386,11 @@ fn book_tab_view(ui: Ui, bi: usize) -> Element {
                         (Some("verse"), Some("line")) => "bk-verse cont",
                         (Some("verse"), _) => "bk-verse",
                         (Some("quote"), _) => "bk-quote",
+                        // a catechism's questions, answers and Scripture proofs (SPEC §14.1)
+                        (Some("question"), _) => "bk-q",
+                        (Some("answer"), Some("line")) => "bk-a cont",
+                        (Some("answer"), _) => "bk-a",
+                        (Some("proof"), _) => "bk-proof",
                         (_, Some("line")) => "bk-par cont",
                         _ => "bk-par",
                     };
@@ -10966,10 +10988,21 @@ fn search_view(ui: Ui) -> Element {
     // a reference: where it goes, or why it can't (a book name alone is
     // offered, but Enter searches for it as a word)
     let parsed = parse_place(&text);
+    // a confession's or catechism's part: WCF 1.6, HC 21
+    let article = match lib.find_article(&text) {
+        Ok(a) => a,
+        Err(e) => ArticleLookup::Missing(format!("Could not look that up: {e}.")),
+    };
     let place = parsed.as_ref().ok().copied().filter(|p| !lib.verses(p.book, p.chapter).is_empty());
-    let note = match &parsed {
-        Ok(p) if place.is_none() => Some(format!("{} is not in any resource in your library.", p.label())),
-        Err(e) if text.chars().any(|c| c.is_ascii_digit()) => Some(format!("Not a reference Barley knows: {e}.")),
+    let note = match (&article, &parsed) {
+        (ArticleLookup::Missing(m), _) => Some(m.clone()),
+        (ArticleLookup::Found(_), _) => None,
+        (_, Ok(p)) if place.is_none() => Some(format!("{} is not in any resource in your library.", p.label())),
+        (_, Err(e)) if text.chars().any(|c| c.is_ascii_digit()) => Some(format!("Not a reference Barley knows: {e}.")),
+        _ => None,
+    };
+    let found = match &article {
+        ArticleLookup::Found(h) => Some(h.clone()),
         _ => None,
     };
     let searches = ui.searches.read().clone();
@@ -10979,6 +11012,15 @@ fn search_view(ui: Ui) -> Element {
             return;
         }
         let lib = ui.lib();
+        match lib.find_article(&t) {
+            Ok(ArticleLookup::Found(h)) => {
+                ui.go_to_article(&h);
+                return;
+            }
+            // a book's part it doesn't have: the note above says so
+            Ok(ArticleLookup::Missing(_)) => return,
+            _ => {}
+        }
         // a reference with a number goes there; a book name alone is searched
         // (its chapter is offered above)
         match parse_place(&t).ok().filter(|p| !lib.verses(p.book, p.chapter).is_empty()) {
@@ -11024,6 +11066,16 @@ fn search_view(ui: Ui) -> Element {
             }
             if let Some(n) = note {
                 div { class: "goto-note", id: "goto-note", "{n}" }
+            }
+            if let Some(h) = found {
+                button {
+                    class: "goto",
+                    id: "goto-article",
+                    onclick: move |_| {
+                        ui.go_to_article(&h);
+                    },
+                    "Go to {h.label} ›"
+                }
             }
             if let Some(p) = place {
                 button {

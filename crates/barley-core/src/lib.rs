@@ -40,7 +40,7 @@ pub mod settings;
 pub mod store;
 pub mod study;
 
-pub use book::{BookHit, BookSection, NotePart};
+pub use book::{ArticleHit, ArticleLookup, BookHit, BookSection, NotePart};
 pub use cited::{CiteGroup, Citation};
 pub use commentary::{CommentaryHit, Scope};
 pub use dictionary::DictHit;

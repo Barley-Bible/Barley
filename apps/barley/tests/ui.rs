@@ -2930,6 +2930,47 @@ fn a_pane_popped_out_into_a_window_of_its_own_follows_the_main_one() {
 }
 
 #[test]
+fn a_catechism_question_is_found_by_its_number() {
+    use sheaf_import_commentary::{RunBuilder, Section, write_book};
+    let lib = library("articles");
+    let mut b = RunBuilder::default();
+    for q in 1..=40 {
+        b.brk("par");
+        b.begin_span("article", &q.to_string());
+        b.text(&format!("{q}. Question number {q}?"), &[], &[], Some("question"));
+        b.brk("par");
+        b.text(&format!("Answer number {q}, with filler words enough to take room."), &[], &[], Some("answer"));
+        b.brk("par");
+        b.text("Rom. 8;28.—All things work together for good.", &[], &["Rom.8.28".to_string()], Some("proof"));
+        b.end_span("article");
+    }
+    let sections = vec![Section { title: "The questions".into(), depth: 0, runs: b.take(), ..Default::default() }];
+    let meta: Vec<(String, String)> = [
+        ("resource.id", "test.cat"), ("resource.version", "1"), ("resource.title", "A Catechism"), ("resource.abbreviation", "CAT"), ("resource.language", "en"),
+        ("license.spdx", "LicenseRef-public-domain"), ("license.permitted_uses", "display"), ("provenance.source", "t"), ("provenance.converter", "t"),
+    ]
+    .map(|(a, b)| (a.to_string(), b.to_string()))
+    .to_vec();
+    write_book(&sections, &meta, "cat", &lib.join("cat.sheaf")).unwrap();
+    let mut h = app(&lib, Start { place: Some("Gen 1".into()), ..Default::default() });
+    let scroll = |h: &Harness<DioxusDocument>| h.base().get_node(h.node("#reader-pane")).unwrap().scroll_offset().y;
+    // a number the book doesn't have is said, never a neighbour shown
+    search_for(&mut h, "cat 41");
+    h.pump();
+    assert!(h.text_content("#goto-note").contains("no part numbered 41"), "{}", h.text_content("#goto-note"));
+    // the question opens, scrolled to and standing out (the search is still open)
+    h.click("#search");
+    for _ in 0..10 {
+        h.press(Key::Named(NamedKey::Backspace));
+    }
+    type_into(&mut h, "#search", "CAT Q. 30");
+    settle(&mut h, |h| h.query(".found-here").is_some() && scroll(h) > 200.0);
+    assert_eq!(h.text_content(".found-here").trim(), "30. Question number 30?");
+    assert!(h.query(".bk-q.found-here").is_some(), "drawn as a question");
+    assert!(h.query(".bk-a").is_some() && h.query(".bk-proof").is_some(), "answers and proofs have their own look");
+}
+
+#[test]
 fn books_cited_elsewhere_open_at_the_paragraph() {
     use sheaf_import_commentary::{Run, Section, write_book};
     let lib = library("cited-books");

@@ -169,6 +169,10 @@ button.nav { font-size: 20px; padding: 0 12px; }
 .bk-verse { padding-left: 28px; padding-top: 10px; }
 .bk-verse.cont { padding-top: 0; }
 .bk-quote { padding: 10px 0 0 28px; font-size: 0.95em; }
+.bk-q { padding-top: 16px; font-weight: bold; }
+.bk-a { padding-top: 6px; }
+.bk-a.cont { padding-top: 0; }
+.bk-proof { padding: 6px 0 0 18px; font-size: 0.88em; }
 .bk-mark { display: inline-block; min-width: 12px; text-align: center; color: #4b6b3a; font-weight: bold; }
 .bk-mark.on { color: #3f6a8a; }
 .bk-note { font-family: sans-serif, "Ezra SIL", "Gentium"; font-size: 14px; color: #2b2620; background: #f1eadb; border-left: 3px solid #4b6b3a; padding: 8px 12px; margin-top: 8px; }

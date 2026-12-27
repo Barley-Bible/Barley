@@ -31,6 +31,46 @@ pub struct BookHit {
     pub attribution: Option<String>,
 }
 
+/// A numbered part of a confession or catechism (SPEC.md §14.1), found by
+/// its citation (`WCF 1.6`, `HC 21`).
+#[derive(Debug, Clone, PartialEq)]
+pub struct ArticleHit {
+    /// Index into [`Library::books`].
+    pub book: usize,
+    /// The section that holds it, and its first run there.
+    pub key: String,
+    pub run: usize,
+    /// The citation as Barley shows it: `WCF 1.6`.
+    pub label: String,
+}
+
+/// What a typed citation names.
+#[derive(Debug, Clone, PartialEq)]
+pub enum ArticleLookup {
+    /// It doesn't begin with the abbreviation of a book that numbers its parts.
+    NotABook,
+    Found(ArticleHit),
+    /// The book is there but has no such part: what to say.
+    Missing(String),
+}
+
+/// A citation's number as compared: no case or spaces, no full stops but
+/// those between numbers (`1.6` is not `16`), and no leading `Q` (`Q. 21`
+/// is `21`).
+fn article_form(s: &str) -> String {
+    let c: Vec<char> = s.chars().filter(|c| !c.is_whitespace()).flat_map(char::to_lowercase).collect();
+    let f: String = c
+        .iter()
+        .enumerate()
+        .filter(|(i, ch)| **ch != '.' || (*i > 0 && c[i - 1].is_ascii_digit() && c.get(i + 1).is_some_and(char::is_ascii_digit)))
+        .map(|(_, ch)| *ch)
+        .collect();
+    match f.strip_prefix('q') {
+        Some(rest) if rest.starts_with(|c: char| c.is_ascii_digit()) => rest.to_string(),
+        _ => f,
+    }
+}
+
 /// A piece of note text: plain, or a Bible reference that opens there.
 #[derive(Debug, Clone, PartialEq)]
 pub struct NotePart {
@@ -136,6 +176,47 @@ impl Library {
     pub fn book_text(&self, s: &BookSection) -> Result<Vec<Run>> {
         let Some(e) = self.books.get(s.book) else { return Ok(vec![]) };
         self.prose(e, s.first, s.last)
+    }
+
+    /// A typed citation of a numbered part: a book's abbreviation, then the
+    /// number its `article` layer holds (`WCF 1.6`, `HC 21`, `HC LD 7`, `LC
+    /// Q. 21`). Only an exact match is found, never the nearest part.
+    pub fn find_article(&self, input: &str) -> Result<ArticleLookup> {
+        let input = input.trim();
+        let mut best: Option<(usize, &str)> = None;
+        for (i, e) in self.books.iter().enumerate() {
+            let Some(rest) = input.get(e.abbrev.len()..) else { continue };
+            if e.abbrev.is_empty() || !input[..e.abbrev.len()].eq_ignore_ascii_case(&e.abbrev) || !rest.starts_with(char::is_whitespace) || !e.has_layer("article") {
+                continue;
+            }
+            if best.is_none_or(|(b, _)| self.books[b].abbrev.len() < e.abbrev.len()) {
+                best = Some((i, rest.trim()));
+            }
+        }
+        let Some((bi, rest)) = best else { return Ok(ArticleLookup::NotABook) };
+        let e = &self.books[bi];
+        // a citation has a number: `HC comfort` is a search
+        let want = article_form(rest);
+        if !want.chars().any(|c| c.is_ascii_digit()) {
+            return Ok(ArticleLookup::NotABook);
+        }
+        let l = e.layer("article").expect("checked");
+        let mut st = e.res.sql().prepare_cached("SELECT first_pos, value FROM sheaf_span_attr WHERE lid = ?1 ORDER BY first_pos")?;
+        let mut at = None;
+        for r in st.query_map(params![l.lid], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?)))? {
+            let (f, v) = r?;
+            if article_form(&v) == want {
+                at = Some((f, v));
+                break;
+            }
+        }
+        let Some((pos, value)) = at else {
+            return Ok(ArticleLookup::Missing(format!("{} has no part numbered {rest}.", e.title)));
+        };
+        let Some(s) = self.book_contents(bi)?.into_iter().find(|s| s.first <= pos && pos <= s.last) else {
+            return Ok(ArticleLookup::Missing(format!("{} {rest} is outside the book's sections.", e.abbrev)));
+        };
+        Ok(ArticleLookup::Found(ArticleHit { book: bi, run: (pos - s.first) as usize, key: s.key, label: format!("{} {value}", e.abbrev) }))
     }
 
     /// Note text with the Bible references written in it made into links

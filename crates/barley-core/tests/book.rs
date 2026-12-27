@@ -187,3 +187,56 @@ fn pictures_their_captions_and_the_cover() {
     assert_eq!(e.cover().unwrap().expect("the cover").id, "front");
     assert!(e.picture("missing").unwrap().is_none());
 }
+
+#[test]
+fn a_catechism_found_by_its_numbers() {
+    use barley_core::ArticleLookup;
+    use sheaf_import_commentary::RunBuilder;
+    let d = std::env::temp_dir().join(format!("barley-book-articles-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).unwrap();
+    let day = |n: u32, qs: &[(u32, &str)]| {
+        let mut b = RunBuilder::default();
+        b.text(&format!("{n}. Lord's Day."), &[], &[], Some("heading"));
+        for (q, text) in qs {
+            b.brk("par");
+            b.begin_span("article", &q.to_string());
+            b.text(&format!("{q}. {text}?"), &[], &[], Some("question"));
+            b.brk("par");
+            b.text("The answer.", &[], &[], Some("answer"));
+            b.end_span("article");
+        }
+        Section { title: format!("Lord's Day {n}"), depth: 0, runs: b.take(), article: Some(format!("LD {n}")), ..Default::default() }
+    };
+    let sections = vec![day(1, &[(1, "What is thy only comfort"), (2, "How many things")]), day(2, &[(3, "Whence knowest thou thy misery")])];
+    let meta: Vec<(String, String)> = [
+        ("resource.id", "test.hc"), ("resource.version", "1"), ("resource.title", "The Heidelberg Catechism"), ("resource.abbreviation", "HC"), ("resource.language", "en"),
+        ("license.spdx", "LicenseRef-public-domain"), ("license.permitted_uses", "display"), ("provenance.source", "t"), ("provenance.converter", "t"),
+    ]
+    .map(|(a, b)| (a.to_string(), b.to_string()))
+    .to_vec();
+    write_book(&sections, &meta, "hc", &d.join("hc.sheaf")).unwrap();
+    let (lib, problems) = Library::open_dir(&d).unwrap();
+    assert!(problems.is_empty(), "{problems:?}");
+    let found = |s: &str| match lib.find_article(s).unwrap() {
+        ArticleLookup::Found(h) => {
+            let toc = lib.book_contents(h.book).unwrap();
+            let s = toc.iter().find(|s| s.key == h.key).unwrap();
+            let runs = lib.book_text(s).unwrap();
+            (h.label, runs[h.run].text.clone(), runs[h.run].block.clone())
+        }
+        other => panic!("{s}: {other:?}"),
+    };
+    assert_eq!(found("HC 2"), ("HC 2".into(), "2. How many things?".into(), Some("question".into())));
+    assert_eq!(found("hc q. 3").1, "3. Whence knowest thou thy misery?", "case, Q and full stops don't matter");
+    assert_eq!(found("HC LD2").1, "2. Lord's Day.");
+    assert_eq!(found("HC ld 1").0, "HC LD 1");
+    assert!(matches!(lib.find_article("HC 4").unwrap(), ArticleLookup::Missing(_)), "never a neighbouring question");
+    assert!(matches!(lib.find_article("HC 1.2").unwrap(), ArticleLookup::Missing(_)), "1.2 is not 12, nor 1 or 2");
+    assert_eq!(found("HC 3.").1, "3. Whence knowest thou thy misery?", "a full stop after the number");
+    assert_eq!(lib.find_article("John 3:16").unwrap(), ArticleLookup::NotABook);
+    assert_eq!(lib.find_article("HC").unwrap(), ArticleLookup::NotABook);
+    assert_eq!(lib.find_article("HC comfort").unwrap(), ArticleLookup::NotABook, "words after it are a search");
+    assert_eq!(lib.find_article("HCX 1").unwrap(), ArticleLookup::NotABook);
+    std::fs::remove_dir_all(&d).unwrap();
+}

@@ -13,6 +13,9 @@
 # United States. The one exception, by the project's decision (2026-12-13), is
 # Tozer's The Pursuit of God, public domain in the US; its licence notes say so. Project Gutenberg's header and licence are left out by the
 # converter (class pg-boilerplate); what remains is the public-domain text.
+# Title pages, credits and publishers' notices and lists are part of the printed
+# book and are kept: --start-at, --end-at and --skip only cut what is not
+# (D44: Sheaf loses nothing).
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 src="$root/data/sources/epub"
@@ -61,32 +64,30 @@ book se:a-w-tozer/the-pursuit-of-god Tozer --license-notes "Public domain in the
 
 # Project Gutenberg
 book pg:3296 Confessions --author "Augustine of Hippo" --translator "E. B. Pusey"
-book pg:45304 City1 --title "The City of God, Volume I" --author "Augustine of Hippo" --translator "Marcus Dods" \
-    --start-at pgepubid00007 --end-at pgepubid00573
-book pg:45305 City2 --title "The City of God, Volume II" --author "Augustine of Hippo" --translator "Marcus Dods" \
-    --start-at pgepubid00010 --end-at pgepubid00587
+book pg:45304 City1 --title "The City of God, Volume I" --author "Augustine of Hippo" --translator "Marcus Dods"
+book pg:45305 City2 --title "The City of God, Volume II" --author "Augustine of Hippo" --translator "Marcus Dods"
 book pg:45001 Institutes1 --title "Institutes of the Christian Religion, Volume I" --author "John Calvin" --translator "John Allen"
 book pg:64392 Institutes2 --title "Institutes of the Christian Religion, Volume II" --author "John Calvin" --translator "John Allen"
 book pg:1911 Liberty --title "Concerning Christian Liberty" --author "Martin Luther"
 book pg:1722 Catechism --title "The Large Catechism" --author "Martin Luther" --translator "F. Bente" --translator "W. H. T. Dau"
-book pg:13871 Presence --title "The Practice of the Presence of God" --author "Brother Lawrence" --start-at id00008
-book pg:52958 Julian --title "Revelations of Divine Love" --author "Julian of Norwich" --start-at pgepubid00005
+book pg:13871 Presence --title "The Practice of the Presence of God" --author "Brother Lawrence"
+book pg:52958 Julian --title "Revelations of Divine Love" --author "Julian of Norwich"
 book pg:77576 Fathers --title "The Writings of the Apostolic Fathers" \
     --author "Clement of Rome" --author "Ignatius of Antioch" --author "Polycarp" --author "Hermas" --author "Papias" \
     --translator "Alexander Roberts" --translator "James Donaldson" --translator "Frederick Crombie"
 book pg:2848 Antiquities --title "Antiquities of the Jews" --author "Flavius Josephus" --translator "William Whiston"
-book pg:2850 Wars --title "The Wars of the Jews" --author "Flavius Josephus" --translator "William Whiston" --start-at pgepubid00003
-book pg:22400 Foxe --title "Foxe's Book of Martyrs" --start-at pgepubid00005
-book pg:654 Grace --author "John Bunyan" --start-at pgepubid00002
+book pg:2850 Wars --title "The Wars of the Jews" --author "Flavius Josephus" --translator "William Whiston"
+book pg:22400 Foxe --title "Foxe's Book of Martyrs"
+book pg:654 Grace --author "John Bunyan"
 book pg:395 HolyWar --title "The Holy War" --author "John Bunyan" --end-at pgepubid00005
-book pg:58135 Rest --title "The Saints' Everlasting Rest" --author "Richard Baxter" --start-at pgepubid00001
+book pg:58135 Rest --title "The Saints' Everlasting Rest" --author "Richard Baxter"
 book pg:42557 Rutherford --title "Letters of Samuel Rutherford" --author "Samuel Rutherford"
-book pg:34632 Edwards --author "Jonathan Edwards" --start-at pgepubid00006
+book pg:34632 Edwards --author "Jonathan Edwards"
 book pg:46921 Pascal --author "Blaise Pascal" --translator "C. Kegan Paul"
-book pg:38162 Ryle --title "Practical Religion" --author "J. C. Ryle" --start-at pgepubid00001
+book pg:38162 Ryle --title "Practical Religion" --author "J. C. Ryle"
 book pg:60669 WicketGate --title "Around the Wicket Gate" --author "C. H. Spurgeon"
 book pg:57121 Humility --author "Andrew Murray"
-book pg:26709 TeachUs --title "Lord, Teach Us to Pray" --author "Andrew Murray" --start-at pgepubid00004
-book pg:65115 Bounds --author "E. M. Bounds" --start-at pgepubid00001
+book pg:26709 TeachUs --title "Lord, Teach Us to Pray" --author "Andrew Murray"
+book pg:65115 Bounds --author "E. M. Bounds"
 book pg:30241 HolySpirit --author "R. A. Torrey"
-book pg:4540 InHisSteps --author "Charles M. Sheldon" --start-at pgepubid00002
+book pg:4540 InHisSteps --author "Charles M. Sheldon"

@@ -99,10 +99,15 @@ fn translation(path: &Path) {
     w.add_stream("main", "", "text").unwrap();
     w.add_layer(&layer("strongs", LayerKind::TokenCol)).unwrap();
     w.add_layer(&layer("align.orig", LayerKind::TokenCol)).unwrap();
+    w.add_layer(&layer("bsb.translit", LayerKind::TokenCol)).unwrap();
+    w.add_layer(&layer("bsb.other_words", LayerKind::TokenData)).unwrap();
     let p = verse(&mut w, "bible.kjv", "Gen.1.1", &[("In", "H7225"), ("the", "H7225"), ("beginning", "H7225"), ("God", "H430"), ("created", "H1254")]);
     for (i, v) in ["!1", "!1", "!1", "!3", "!2"].iter().enumerate() {
         w.add_token_value("align.orig", p[i], 0, v).unwrap();
     }
+    // the original word's data on the first of the words rendering it
+    w.add_token_value("bsb.translit", p[0], 0, "bə·rê·šîṯ").unwrap();
+    w.add_token_value("bsb.other_words", p[4], 0, "-\tאֵת\t’êṯ\tDirObjM\tH853\t!4\t\t").unwrap();
     verse(&mut w, "bible.kjv", "Gen.1.2", &[("And", ""), ("the", ""), ("earth", "H776")]);
     verse(&mut w, "bible.kjv", "Gen.1.3", &[("And", ""), ("God", "H430"), ("said", "H559")]);
     verse(&mut w, "bible.kjv", "Mal.3.18", &[("Then", "H7725")]);
@@ -198,6 +203,14 @@ fn word_study_both_directions() {
     let s = lib.study(reshit).unwrap();
     // three adjacent English words with one Strong's number count as one phrase
     assert_eq!(s.renderings, [("in the beginning".to_string(), 1)]);
+
+    // a word's data on the first word of its phrase is shown for any word of it, and only there
+    let beginning = ch.rows[0].cells[1].words().nth(2).unwrap().key;
+    assert!(lib.study(beginning).unwrap().details.contains(&("bsb.translit".to_string(), "bə·rê·šîṯ".to_string())));
+    let created = ch.rows[0].cells[1].words().nth(4).unwrap().key;
+    let s = lib.study(created).unwrap();
+    assert!(!s.details.iter().any(|(l, _)| l == "bsb.translit"));
+    assert!(s.details.contains(&("bsb.other_words".to_string(), "- · אֵת · ’êṯ · DirObjM · H853 · !4".to_string())), "{:?}", s.details);
 
     let god = ch.rows[0].cells[1].words().nth(3).unwrap().key;
     let s = lib.study(god).unwrap();

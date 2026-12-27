@@ -202,13 +202,38 @@ impl Library {
             Some(s) => self.strongs_profile(s)?,
             None => (vec![], vec![], None),
         };
-        let details: Vec<(String, String)> = values
+        // a translation's word data may sit on the first of the words that render one original
+        // word ("In the beginning"): take the details of the whole run, as the phrase shows it
+        let aligned_to: Vec<&(String, String)> = values.iter().filter(|(l, _)| e.aligns.iter().any(|(a, _)| a == l)).collect();
+        let mut run_values = values.clone();
+        if !aligned_to.is_empty()
+            && let Some((first, last, _)) = e.verse_at(key.pos)?.cloned()
+        {
+            let words = load_words(key.entry, e, first, last)?;
+            let same = |x: &crate::passage::Word| {
+                x.stream == w.stream && aligned_to.iter().all(|(l, v)| x.get(l) == Some(v.as_str())) && x.values.iter().filter(|(l, _)| e.aligns.iter().any(|(a, _)| a == &**l)).count() == aligned_to.len()
+            };
+            if let Some(i) = words.iter().position(|x| x.key.pos == key.pos) {
+                let start = (0..i).rev().take_while(|&j| same(&words[j])).last().unwrap_or(i);
+                let end = (i + 1..words.len()).take_while(|&j| same(&words[j])).last().unwrap_or(i);
+                for x in words[start..=end].iter().filter(|x| x.key.pos != key.pos) {
+                    for (l, v) in &x.values {
+                        if !run_values.iter().any(|(rl, rv)| rl == &**l && rv == v) {
+                            run_values.push((l.to_string(), v.clone()));
+                        }
+                    }
+                }
+            }
+        }
+        let details: Vec<(String, String)> = run_values
             .iter()
             .filter(|(l, _)| !SHOWN.contains(&l.as_str()) && !l.starts_with("morph.") && !e.aligns.iter().any(|(a, _)| a == l))
             .map(|(l, v)| {
                 // a coded value with its meaning, when the resource gives one (SPEC §3: layer.<id>.value.<value>)
                 Ok(match e.res.meta(&format!("layer.{l}.value.{v}"))? {
                     Some(m) => (l.clone(), format!("{v}: {m}")),
+                    // fields of a tab-separated value (bsb.other_words), the empty ones left out
+                    None if v.contains('\t') => (l.clone(), v.split('\t').filter(|f| !f.is_empty()).collect::<Vec<_>>().join(" · ")),
                     None => (l.clone(), v.clone()),
                 })
             })

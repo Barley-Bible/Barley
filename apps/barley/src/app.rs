@@ -10387,6 +10387,7 @@ fn book_tab_view(ui: Ui, bi: usize) -> Element {
                         (Some("verse"), _) => "bk-verse",
                         (Some("quote"), _) => "bk-quote",
                         // a catechism's questions, answers and Scripture proofs (SPEC §14.1)
+                        (Some("question"), Some("line")) => "bk-q cont",
                         (Some("question"), _) => "bk-q",
                         (Some("answer"), Some("line")) => "bk-a cont",
                         (Some("answer"), _) => "bk-a",

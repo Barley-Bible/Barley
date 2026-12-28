@@ -172,6 +172,7 @@ button.nav { font-size: 20px; padding: 0 12px; }
 .bk-q { padding-top: 16px; font-weight: bold; }
 .bk-a { padding-top: 6px; }
 .bk-a.cont { padding-top: 0; }
+.bk-q.cont { padding-top: 0; }
 .bk-proof { padding: 6px 0 0 18px; font-size: 0.88em; }
 .bk-mark { display: inline-block; min-width: 12px; text-align: center; color: #4b6b3a; font-weight: bold; }
 .bk-mark.on { color: #3f6a8a; }

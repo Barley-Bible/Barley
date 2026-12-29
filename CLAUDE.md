@@ -6,7 +6,7 @@ An open, local-first, cross-platform Bible study ecosystem. It has three parts:
 2. Rust tools and converters that bring open, legally redistributable resources into the format.
 3. Reference apps, ending in a full cross-platform Rust study app. Linux and Android are required.
 
-**Read `PLAN.md` first.** It holds the vision, the decisions log (D1–D45), the research, the format outline, the converter source list, the architecture, the roadmap and the open questions. When a decision changes, update the decisions log in `PLAN.md` rather than only the code.
+**Read `PLAN.md` first.** It holds the vision, the decisions log (D1–D46), the research, the format outline, the converter source list, the architecture, the roadmap and the open questions. When a decision changes, update the decisions log in `PLAN.md` rather than only the code.
 
 Repositories: this one (Barley-Bible/Barley) holds the app, `barley-core` and `PLAN.md`. The format and tools are in sheafpack/Sheaf, included here as the **`sheaf/` git submodule**; it has its own `CLAUDE.md` with the format rules. Commit format and tool changes inside `sheaf/`, push them there, then commit the updated submodule pointer here. Keep Sheaf app-neutral: it must never depend on Barley.
 

@@ -48,7 +48,7 @@ pub use guide::{Compared, Guide, GuideName, GuideWord};
 pub use lexicon::{CellStart, LexEntry, MARKS, Run};
 pub use library::{Entry, Library, NAV_SCHEME, Problem, ensure_search_index};
 pub use notes::{About, Anchor, BOOKMARKS, DEFAULT_NOTEBOOKS, HIGHLIGHTS, Label, Merged, Note, NoteKind, Notebook, Notes, QUICK_NOTES, Style, VERSE_NOTES, VerseMarks, mentioned};
-pub use passage::{Cell, Chapter, Row, VerseText, Word, WordKey};
+pub use passage::{Cell, Chapter, NoteMark, Row, VerseText, Word, WordKey};
 pub use plans::{Passage, Plan, Progress, Started, Status};
 pub use reading::Reading;
 pub use settings::{Font, PANE_SIZES, Settings, Theme};

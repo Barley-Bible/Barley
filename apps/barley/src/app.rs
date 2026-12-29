@@ -8006,12 +8006,18 @@ fn seg_view(ui: Ui, cx: &Drawn, seg: Seg) -> Element {
 
 /// A word's footnotes and cross-references, opened from its marker.
 fn pop_view(ui: Ui, w: &Word) -> Element {
-    let notes: Vec<String> = w.all("footnote").map(str::to_string).collect();
+    // each note with its marks (SPEC §12.3), where it has any
+    let notes: Vec<(String, Vec<barley_core::NoteMark>)> =
+        w.all("footnote").enumerate().map(|(i, n)| (n.to_string(), w.marks.iter().filter(|m| &*m.layer == "footnote" && m.index == i).cloned().collect())).collect();
     let refs: Vec<String> = w.all("crossref").map(str::to_string).collect();
     rsx! {
         div { class: "pop", id: "pop",
-            for n in notes {
-                div { class: "pop-item", {note_text_view(ui, &n)} }
+            for (n, marks) in notes {
+                if marks.is_empty() {
+                    div { class: "pop-item", {note_text_view(ui, &n)} }
+                } else {
+                    div { class: "pop-item", {note_view(ui, ui.lib().note_parts(&n, &marks))} }
+                }
             }
             if !refs.is_empty() {
                 div { class: "pop-item",
@@ -8437,18 +8443,63 @@ fn run_view(ui: Ui, r: &barley_core::Run) -> Element {
     }
     mark_classes(&mut class, r.marks.iter().map(String::as_str));
     let text = if barley_core::bidi::is_rtl(&r.text) { isolate(&r.text) } else if r.small_caps { r.text.to_uppercase() } else { r.text.clone() };
-    let notes = r.footnotes.iter().map(|n| format!(" [{n}]")).collect::<String>();
-    let after = format!("{notes}{}", r.after);
-    match r.place {
+    // notes in brackets after their word, with their styles and links
+    let notes: Vec<Vec<barley_core::NotePart>> = if r.footnotes.is_empty() {
+        Vec::new()
+    } else {
+        let lib = ui.lib();
+        r.footnotes.iter().enumerate().map(|(i, n)| lib.note_parts(n, r.note_marks(i))).collect()
+    };
+    let after = r.after.clone();
+    let word = match r.place {
         Some(p) => {
             class.push_str(" xref");
-            rsx! {
-                {tables::pages(ui, r)}
-                span { class: "{class}", onclick: move |_| ui.go_to_bible(p), "{text}" }
-                "{after}"
-            }
+            rsx! { span { class: "{class}", onclick: move |_| ui.go_to_bible(p), "{text}" } }
         }
-        None => rsx! { {tables::pages(ui, r)} span { class: "{class}", "{text}" } "{after}" },
+        None => rsx! { span { class: "{class}", "{text}" } },
+    };
+    rsx! {
+        {tables::pages(ui, r)}
+        {word}
+        for parts in notes {
+            " ["
+            {note_view(ui, parts)}
+            "]"
+        }
+        "{after}"
+    }
+}
+
+/// A footnote's text with its styles, languages and links (SPEC §12.3).
+fn note_view(ui: Ui, parts: Vec<barley_core::NotePart>) -> Element {
+    rsx! {
+        for part in parts {
+            {note_part_view(ui, part)}
+        }
+    }
+}
+
+fn note_part_view(ui: Ui, part: barley_core::NotePart) -> Element {
+    let mut class = String::from("lex-run");
+    if part.bold {
+        class.push_str(" b");
+    }
+    if part.italic {
+        class.push_str(" i");
+    }
+    if part.small_caps {
+        class.push_str(" sc");
+    }
+    mark_classes(&mut class, part.marks.iter().map(String::as_str));
+    let text = if barley_core::bidi::is_rtl(&part.text) { isolate(&part.text) } else if part.small_caps { part.text.to_uppercase() } else { part.text };
+    let lang = part.lang.unwrap_or_default();
+    match part.place {
+        Some(p) => {
+            class.push_str(" xref");
+            rsx! { span { class: "{class}", lang: "{lang}", onclick: move |_| ui.go_to_bible(p), "{text}" } }
+        }
+        None if class == "lex-run" && lang.is_empty() => rsx! { "{text}" },
+        None => rsx! { span { class: "{class}", lang: "{lang}", "{text}" } },
     }
 }
 
@@ -10396,7 +10447,9 @@ fn book_tab_view(ui: Ui, bi: usize) -> Element {
                         _ => "bk-par",
                     };
                     // the note opened in this line, shown under it
-                    let note = open.filter(|(ri, _)| (at..at + line.len()).contains(ri)).and_then(|(ri, ni)| runs[ri].footnotes.get(ni).map(|t| (numbers[ri][ni], t.clone())));
+                    let note = open
+                        .filter(|(ri, _)| (at..at + line.len()).contains(ri))
+                        .and_then(|(ri, ni)| runs[ri].footnotes.get(ni).map(|t| (numbers[ri][ni], lib.note_parts(t, runs[ri].note_marks(ni)))));
                     let pic = pictures::begun((at > 0).then(|| &runs[at - 1..at]), line);
                     let class = pictures::class(line, class);
                     let class = if here == Some(at) {
@@ -10424,15 +10477,10 @@ fn book_tab_view(ui: Ui, bi: usize) -> Element {
                                 }
                             }
                         }
-                        if let Some((n, text)) = note {
+                        if let Some((n, parts)) = note {
                             div { class: "bk-note", id: "note-open",
                                 span { class: "bk-note-n", "{n}. " }
-                                for part in lib.note_parts(&text) {
-                                    match part.place {
-                                        Some(p) => rsx! { span { class: "lex-run xref", onclick: move |_| ui.go_to_bible(p), "{part.text}" } },
-                                        None => rsx! { "{part.text}" },
-                                    }
-                                }
+                                {note_view(ui, parts)}
                             }
                         }
                     }

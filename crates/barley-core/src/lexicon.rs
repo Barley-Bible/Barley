@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 use rusqlite::{OptionalExtension, params};
 
 use crate::library::{Entry, Library};
-use crate::passage::{Word, load_words};
+use crate::passage::{NoteMark, Word, load_words};
 use crate::{Place, Result, split_ref};
 
 /// One run of definition text with its formatting.
@@ -26,6 +26,9 @@ pub struct Run {
     /// `heading`, `passage` or `verse` in a commentary (SPEC.md §12).
     pub block: Option<String>,
     pub footnotes: Vec<String>,
+    /// Marks in each of `footnotes` (SPEC.md §12.3), by the same index;
+    /// shorter when the last notes have none.
+    pub note_marks: Vec<Vec<NoteMark>>,
     /// The dictionary entry this links to, in the same dictionary (its key).
     pub entry: Option<String>,
     /// The picture this run is the caption of (SPEC.md §15): shown before
@@ -93,6 +96,7 @@ impl Run {
             place: None,
             block: w.get("block").map(str::to_string),
             footnotes: w.all("footnote").map(str::to_string).collect(),
+            note_marks: note_marks(w, "footnote"),
             entry: None,
             figure: w.get(sheaf_core::media::FIGURE_LAYER).map(str::to_string),
             table: w.get("table").map(str::to_string),
@@ -101,6 +105,25 @@ impl Run {
             pages: w.all("page.before").map(str::to_string).collect(),
             marks: w.all("style").filter(|s| MARKS.contains(s)).map(str::to_string).collect(),
         }
+    }
+}
+
+/// The marks of each of a word's values of `layer`, by the values' order.
+fn note_marks(w: &Word, layer: &str) -> Vec<Vec<NoteMark>> {
+    let mut out: Vec<Vec<NoteMark>> = Vec::new();
+    for m in w.marks.iter().filter(|m| &*m.layer == layer) {
+        if out.len() <= m.index {
+            out.resize(m.index + 1, Vec::new());
+        }
+        out[m.index].push(m.clone());
+    }
+    out
+}
+
+impl Run {
+    /// Its `i`-th footnote's marks (none for a plain note).
+    pub fn note_marks(&self, i: usize) -> &[NoteMark] {
+        self.note_marks.get(i).map_or(&[], Vec::as_slice)
     }
 }
 

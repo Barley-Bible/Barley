@@ -815,9 +815,10 @@ fn commentary_on_a_picked_verse() {
     w.add_scheme("commentary.t", "commentary", "").unwrap();
     w.add_scheme("bible.kjv", "bible", "KJV").unwrap();
     w.add_stream("main", "", "").unwrap();
-    for id in ["passage", "block"] {
+    for id in ["passage", "block", "style", "lang", "ref"] {
         w.add_layer(&LayerDef { kind: LayerKind::SpanAttr, ..layer(id) }).unwrap();
     }
+    w.add_layer(&LayerDef { kind: LayerKind::TokenData, ..layer("footnote") }).unwrap();
     let a = w.push_token("main", "Introduction to Genesis.", "").unwrap();
     w.add_span_attr("passage", a, a, "bible.kjv:Gen").unwrap();
     w.add_unit("commentary.t", "Gen", 1, a, a).unwrap();
@@ -826,6 +827,11 @@ fn commentary_on_a_picked_verse() {
     w.add_span_attr("block", q, q, "passage").unwrap();
     w.add_span_attr("passage", q, t, "bible.kjv:Gen.1.1").unwrap();
     w.add_unit("commentary.t", "Gen.1.1", 2, q, t).unwrap();
+    // a note with marks (SPEC §12.3): a title in italics, Greek, a reference
+    w.add_token_value("footnote", t, 0, "Philo, De Opificio, ἀρχή; see ver. 2.").unwrap();
+    w.add_data_span("footnote", t, 0, "style", 7, 11, "i").unwrap();
+    w.add_data_span("footnote", t, 0, "lang", 20, 4, "grc").unwrap();
+    w.add_data_span("footnote", t, 0, "ref", 30, 6, "bible.kjv:Gen.1.2").unwrap();
     w.finish().unwrap();
 
     let mut h = app(&d, Start { place: Some("Gen 1".into()), ..Default::default() });
@@ -834,6 +840,11 @@ fn commentary_on_a_picked_verse() {
     h.pump();
     let panel = h.text_content("#panel");
     assert!(panel.contains("Genesis 1:1") && panel.contains("+ Genesis"), "{panel}");
+    // the note, after its word, with its marks
+    assert!(panel.contains("On the first verse. [Philo, De Opificio, ἀρχή; see ver. 2.]"), "{panel}");
+    assert_eq!(h.text_content("#panel .lex-run.i"), "De Opificio");
+    assert_eq!(h.text_content("#panel [lang=grc]"), "ἀρχή");
+    assert_eq!(h.text_content("#panel .xref"), "ver. 2");
     assert!(panel.contains("On the first verse.") && !panel.contains("Quoted verse text"), "{panel}");
     assert!(!panel.contains("Introduction to Genesis."), "only the section is open");
     h.click("#comm-1");
@@ -2212,7 +2223,7 @@ fn click_span(h: &mut Harness<DioxusDocument>, sel: &str) {
 /// The test library with a book (SPEC.md §14): a part with two sermons, and
 /// a last section.
 fn library_with_a_book(tag: &str) -> PathBuf {
-    use sheaf_import_commentary::{Run, Section, write_book};
+    use sheaf_import_commentary::{NoteMark, Run, Section, write_book};
     let d = library(tag);
     let run = |text: &str, refs: &[&str], notes: &[&str]| Run {
         text: text.into(),
@@ -2222,9 +2233,14 @@ fn library_with_a_book(tag: &str) -> PathBuf {
         break_before: Some("par"),
         ..Run::default()
     };
+    // a note with marks (SPEC §12.3): a title in italics, a Greek word
+    let note = "See Mal. iii. 18 and Romans 10:17; Augustine, De Civitate Dei, on ἐλπίς.";
+    let at = |s: &str| note[..note.find(s).unwrap()].chars().count();
+    let mark = |layer, s: &str, value: &str| NoteMark { layer, start: at(s), len: s.chars().count(), value: value.into() };
+    let hope = Run { note_marks: vec![vec![mark("style", "De Civitate Dei", "i"), mark("lang", "ἐλπίς", "grc")]], ..run("Hope comes by hearing.", &["Gen.1.2"], &[note]) };
     let sections = vec![
         Section { title: "Part I".into(), depth: 0, runs: vec![], ..Default::default() },
-        Section { title: "Hope".into(), depth: 1, runs: vec![run("Hope comes by hearing.", &["Gen.1.2"], &["See Mal. iii. 18 and Romans 10:17."])], ..Default::default() },
+        Section { title: "Hope".into(), depth: 1, runs: vec![hope], ..Default::default() },
         Section { title: "Faith".into(), depth: 1, runs: vec![run("Faith is the substance;", &[], &[]), run("on love, see the last sermon.", &["section:3"], &[])], ..Default::default() },
         Section { title: "Love".into(), depth: 0, runs: vec![run("The greatest of these.", &[], &[])], ..Default::default() },
     ];
@@ -2340,6 +2356,10 @@ fn books_open_as_tabs_with_contents_notes_and_links() {
     assert!(note.contains("Mal. iii. 18"), "{note}");
     // Malachi 3:18 is in the library, Romans 10:17 is not: only one link
     assert_eq!(h.query_all("#note-open .xref").len(), 1);
+    // its marks: the title in italics, the Greek word marked as Greek
+    assert_eq!(h.text_content("#note-open .lex-run.i"), "De Civitate Dei");
+    assert_eq!(h.text_content("#note-open [lang=grc]"), "ἐλπίς");
+    assert!(note.ends_with("De Civitate Dei, on ἐλπίς."), "{note}");
     click_span(&mut h, "#note-open .xref");
     h.pump();
     assert_eq!(h.text_content("#title"), "Malachi 3:18", "the Bibles at the verse");

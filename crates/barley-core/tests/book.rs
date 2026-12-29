@@ -68,7 +68,7 @@ fn contents_sections_links_and_notes() {
     assert!(lib.book_section(0, "9").unwrap().is_none());
 
     // references in a note become links where the library has the verse
-    let parts = lib.note_parts(&hope[0].footnotes[0]);
+    let parts = lib.note_parts(&hope[0].footnotes[0], hope[0].note_marks(0));
     let linked: Vec<(&str, bool)> = parts.iter().map(|p| (p.text.as_str(), p.place.is_some())).collect();
     assert_eq!(linked, [("See ", false), ("Romans 10:17", true), (" and ", false), ("Heb. xi. 1", true), ("; also Gen 1:1.", false)]);
 
@@ -239,4 +239,79 @@ fn a_catechism_found_by_its_numbers() {
     assert_eq!(lib.find_article("HC comfort").unwrap(), ArticleLookup::NotABook, "words after it are a search");
     assert_eq!(lib.find_article("HCX 1").unwrap(), ArticleLookup::NotABook);
     std::fs::remove_dir_all(&d).unwrap();
+}
+
+#[test]
+fn marked_notes() {
+    use sheaf_import_commentary::NoteMark;
+    let d = std::env::temp_dir().join(format!("barley-book-marks-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).unwrap();
+    let mut w = Writer::create(d.join("b.sheaf")).unwrap();
+    for (k, v) in [
+        ("resource.id", "test.bible"), ("resource.version", "1"), ("resource.title", "Bible"), ("resource.profile", "bible"), ("resource.language", "en"),
+        ("resource.versification", "bible.kjv"), ("license.spdx", "CC0-1.0"), ("license.permitted_uses", "display"), ("provenance.source", "t"), ("provenance.converter", "t"),
+    ] {
+        w.set_meta(k, v).unwrap();
+    }
+    w.add_scheme("bible.kjv", "bible", "KJV").unwrap();
+    w.add_stream("main", "", "").unwrap();
+    for r in ["John.1.1", "Rom.10.17"] {
+        let p = w.push_token("main", "word", " ").unwrap();
+        w.add_verse("bible.kjv", &parse_verse(r).unwrap(), p, p).unwrap();
+    }
+    w.finish().unwrap();
+
+    // "Augustine, De Civ. Dei xv. 2: ὁ λόγος (cf. ver. 1, Rom. x. 17)."
+    let note = "Augustine, De Civ. Dei xv. 2: ὁ λόγος (cf. ver. 1, Rom. x. 17).";
+    let at = |s: &str| note[..note.find(s).unwrap()].chars().count();
+    let n = |s: &str| s.chars().count();
+    let mark = |layer, s: &str, value: &str| NoteMark { layer, start: at(s), len: n(s), value: value.into() };
+    let marks = vec![
+        mark("style", "De Civ. Dei", "i"),
+        mark("lang", "ὁ λόγος", "grc"),
+        mark("style", "λόγος", "b"),
+        // the note marks "ver. 1" as John 1:1; "Rom. x. 17" is found in its words
+        mark("ref", "ver. 1", "John.1.1"),
+    ];
+    let r = Run { text: "word".into(), space: true, footnotes: vec![note.into(), "plain, Rom. x. 17".into()], note_marks: vec![marks], ..Run::default() };
+    let sections = vec![Section { title: "One".into(), depth: 0, runs: vec![r], ..Default::default() }];
+    let meta: Vec<(String, String)> = [
+        ("resource.id", "test.book"), ("resource.version", "1"), ("resource.title", "Notes"), ("resource.language", "en"),
+        ("license.spdx", "LicenseRef-public-domain"), ("license.permitted_uses", "display"), ("provenance.source", "t"), ("provenance.converter", "t"),
+    ]
+    .map(|(a, b)| (a.to_string(), b.to_string()))
+    .to_vec();
+    write_book(&sections, &meta, "book", &d.join("s.sheaf")).unwrap();
+
+    let (lib, problems) = Library::open_dir(&d).unwrap();
+    assert!(problems.is_empty(), "{problems:?}");
+    let toc = lib.book_contents(0).unwrap();
+    let runs = lib.book_text(&toc[0]).unwrap();
+    assert_eq!(runs[0].footnotes.len(), 2);
+    assert_eq!(runs[0].note_marks(0).len(), 4);
+    assert!(runs[0].note_marks(1).is_empty(), "the second note has no marks");
+
+    let parts = lib.note_parts(&runs[0].footnotes[0], runs[0].note_marks(0));
+    type Seen<'a> = (&'a str, bool, bool, Option<&'a str>, Option<(&'a str, u32, Option<u32>)>);
+    let seen: Vec<Seen> = parts.iter().map(|p| (p.text.as_str(), p.italic, p.bold, p.lang.as_deref(), p.place.map(|p| (p.book.osis, p.chapter, p.verse)))).collect();
+    assert_eq!(
+        seen,
+        [
+            ("Augustine, ", false, false, None, None),
+            ("De Civ. Dei", true, false, None, None),
+            (" xv. 2: ", false, false, None, None),
+            ("ὁ ", false, false, Some("grc"), None),
+            ("λόγος", false, true, Some("grc"), None),
+            (" (cf. ", false, false, None, None),
+            ("ver. 1", false, false, None, Some(("John", 1, Some(1)))),
+            (", ", false, false, None, None),
+            ("Rom. x. 17", false, false, None, Some(("Rom", 10, Some(17)))),
+            (").", false, false, None, None),
+        ]
+    );
+    assert_eq!(parts.iter().map(|p| p.text.as_str()).collect::<String>(), note, "nothing lost or doubled");
+    let plain = lib.note_parts(&runs[0].footnotes[1], runs[0].note_marks(1));
+    assert_eq!(plain.iter().filter(|p| p.place.is_some()).count(), 1);
+    let _ = std::fs::remove_dir_all(&d);
 }

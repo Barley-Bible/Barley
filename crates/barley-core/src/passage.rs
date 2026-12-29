@@ -30,6 +30,21 @@ pub struct Word {
     pub values: Vec<(Arc<str>, String)>,
     /// Aligned words in other resources (both directions).
     pub links: Vec<WordKey>,
+    /// Marks inside this token's footnotes (SPEC.md §12.3).
+    pub marks: Vec<NoteMark>,
+}
+
+/// A mark in the text of one of a token's `token-data` values (a footnote):
+/// characters `start..start + len` of the `index`-th value of `layer`
+/// carry `value` of the span layer `span` (`style`, `lang`, `ref`).
+#[derive(Debug, Clone, PartialEq)]
+pub struct NoteMark {
+    pub layer: Arc<str>,
+    pub index: usize,
+    pub span: String,
+    pub start: usize,
+    pub len: usize,
+    pub value: String,
 }
 
 impl Word {
@@ -172,6 +187,7 @@ pub(crate) fn load_words(entry_idx: usize, e: &Entry, first: i64, last: i64) -> 
     let tokens = e.res.tokens(first, last)?;
     let conn = e.res.sql();
     let mut by_pos: HashMap<i64, Vec<(Arc<str>, String)>> = HashMap::new();
+    let mut marks: HashMap<i64, Vec<NoteMark>> = HashMap::new();
     let cols: Vec<(Arc<str>, &str)> = e.layers.iter().filter_map(|l| l.col.as_deref().map(|c| (Arc::from(l.id.as_str()), c))).collect();
     if !cols.is_empty() {
         // column names were validated when the layers were read
@@ -215,6 +231,21 @@ pub(crate) fn load_words(entry_idx: usize, e: &Entry, first: i64, last: i64) -> 
                 continue;
             }
         };
+        if l.kind == LayerKind::TokenData && e.res.has_data_spans()? {
+            // each mark goes with its value by the value's place among the token's
+            let mut st = conn.prepare_cached(
+                "SELECT s.pos, (SELECT count(*) FROM sheaf_token_data d2 WHERE d2.lid = s.lid AND d2.pos = s.pos AND d2.seq < s.seq),
+                        l.id, s.start, s.len, s.value
+                   FROM sheaf_data_span s JOIN sheaf_layer l ON l.lid = s.span_lid AND l.kind = 'span-attr'
+                   JOIN sheaf_token_data d ON d.lid = s.lid AND d.pos = s.pos AND d.seq = s.seq
+                  WHERE s.lid = ?1 AND s.pos BETWEEN ?2 AND ?3 AND s.start >= 0 AND s.len >= 1 AND s.start + s.len <= length(d.value)",
+            )?;
+            let mut rows = st.query(params![l.lid, first, last])?;
+            while let Some(r) = rows.next()? {
+                let m = NoteMark { layer: id.clone(), index: r.get::<_, i64>(1)? as usize, span: r.get(2)?, start: r.get::<_, i64>(3)? as usize, len: r.get::<_, i64>(4)? as usize, value: r.get(5)? };
+                marks.entry(r.get(0)?).or_default().push(m);
+            }
+        }
         let mut st = conn.prepare_cached(&format!("SELECT pos, value FROM {table} WHERE lid = ?1 AND pos BETWEEN ?2 AND ?3 ORDER BY pos, seq"))?;
         let mut rows = st.query(params![l.lid, first, last])?;
         while let Some(r) = rows.next()? {
@@ -231,6 +262,7 @@ pub(crate) fn load_words(entry_idx: usize, e: &Entry, first: i64, last: i64) -> 
             text: t.text,
             after: t.after,
             links: Vec::new(),
+            marks: marks.remove(&t.pos).unwrap_or_default(),
         })
         .collect())
 }
@@ -401,6 +433,7 @@ mod phrase_tests {
             after: after.into(),
             values: if strongs.is_empty() { vec![] } else { vec![(Arc::from("strongs"), strongs.to_string())] },
             links: vec![],
+            marks: vec![],
         }
     }
 

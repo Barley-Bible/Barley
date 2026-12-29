@@ -6,6 +6,7 @@ use std::collections::HashMap;
 use rusqlite::params;
 
 use crate::lexicon::Run;
+use crate::passage::NoteMark;
 use crate::library::{Entry, Library};
 use crate::{Place, Result};
 
@@ -71,11 +72,26 @@ fn article_form(s: &str) -> String {
     }
 }
 
-/// A piece of note text: plain, or a Bible reference that opens there.
-#[derive(Debug, Clone, PartialEq)]
+/// A piece of note text: plain or styled, or a Bible reference that opens
+/// there.
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct NotePart {
     pub text: String,
     pub place: Option<Place>,
+    pub bold: bool,
+    pub italic: bool,
+    pub small_caps: bool,
+    /// Its other styles: any of [`crate::MARKS`].
+    pub marks: Vec<String>,
+    /// Its language where the note says (ISO 639-3, SPEC.md §12.3).
+    pub lang: Option<String>,
+}
+
+impl NotePart {
+    /// Drawn the same way, leading to the same place.
+    fn looks_like(&self, o: &NotePart) -> bool {
+        (self.place, self.bold, self.italic, self.small_caps, &self.marks, &self.lang) == (o.place, o.bold, o.italic, o.small_caps, &o.marks, &o.lang)
+    }
 }
 
 impl Entry {
@@ -219,22 +235,65 @@ impl Library {
         Ok(ArticleLookup::Found(ArticleHit { book: bi, run: (pos - s.first) as usize, key: s.key, label: format!("{} {value}", e.abbrev) }))
     }
 
-    /// Note text with the Bible references written in it made into links
-    /// (`Romans 10:17`, `Rom. x. 17`), where the library has the verse.
-    pub fn note_parts(&self, text: &str) -> Vec<NotePart> {
-        let mut out = Vec::new();
-        let mut from = 0;
-        for f in sheaf_refs::prose::find(text) {
-            let Some(place) = self.resolve_ref(&format!("{}:{}", crate::NAV_SCHEME, f.osis)) else { continue };
-            if f.start > from {
-                out.push(NotePart { text: text[from..f.start].to_string(), place: None });
+    /// Note text with its marks (SPEC.md §12.3: styles, languages and
+    /// references) and the Bible references written in it made into links
+    /// (`Romans 10:17`, `Rom. x. 17`), where the library has the verse. A
+    /// reference the note marks wins over one found in its words.
+    pub fn note_parts(&self, text: &str, marks: &[NoteMark]) -> Vec<NotePart> {
+        // character offsets, as marks count them, to byte offsets
+        let bytes: Vec<usize> = text.char_indices().map(|(b, _)| b).chain(std::iter::once(text.len())).collect();
+        let chars = bytes.len() - 1;
+        let char_at = |b: usize| bytes.partition_point(|&x| x < b);
+        let marks: Vec<&NoteMark> = marks.iter().filter(|m| m.len > 0 && m.start + m.len <= chars).collect();
+        // links: (start, end, place, which), marked ones first
+        let mut links: Vec<(usize, usize, Option<Place>, usize)> = Vec::new();
+        for (i, m) in marks.iter().enumerate().filter(|(_, m)| m.span == "ref") {
+            links.push((m.start, m.start + m.len, self.resolve_ref(&m.value), i));
+        }
+        for (i, f) in sheaf_refs::prose::find(text).into_iter().enumerate() {
+            let (a, b) = (char_at(f.start), char_at(f.end));
+            if links.iter().any(|l| l.0 < b && a < l.1) {
+                continue;
             }
-            out.push(NotePart { text: text[f.start..f.end].to_string(), place: Some(place) });
-            from = f.end;
+            if let Some(place) = self.resolve_ref(&format!("{}:{}", crate::NAV_SCHEME, f.osis)) {
+                links.push((a, b, Some(place), marks.len() + i));
+            }
         }
-        if from < text.len() {
-            out.push(NotePart { text: text[from..].to_string(), place: None });
+        let mut cuts: Vec<usize> = vec![0, chars];
+        for m in &marks {
+            cuts.extend([m.start, m.start + m.len]);
         }
+        for l in &links {
+            cuts.extend([l.0, l.1]);
+        }
+        cuts.sort_unstable();
+        cuts.dedup();
+        let mut out: Vec<NotePart> = Vec::new();
+        let mut last_link = None;
+        for w in cuts.windows(2) {
+            let (a, b) = (w[0], w[1]);
+            let mut part = NotePart { text: text[bytes[a]..bytes[b]].to_string(), ..NotePart::default() };
+            for m in marks.iter().filter(|m| m.start <= a && b <= m.start + m.len) {
+                match (m.span.as_str(), m.value.as_str()) {
+                    ("style", "b") => part.bold = true,
+                    ("style", "i") => part.italic = true,
+                    ("style", "sc") => part.small_caps = true,
+                    ("style", v) if crate::MARKS.contains(&v) && !part.marks.iter().any(|x| x == v) => part.marks.push(v.to_string()),
+                    ("lang", v) => part.lang = Some(v.to_string()),
+                    _ => {}
+                }
+            }
+            let link = links.iter().find(|l| l.0 <= a && b <= l.1);
+            part.place = link.and_then(|l| l.2);
+            let which = link.map(|l| l.3);
+            // one piece for runs alike, a link kept apart from its neighbours
+            match out.last_mut() {
+                Some(prev) if which == last_link && prev.looks_like(&part) => prev.text.push_str(&part.text),
+                _ => out.push(part),
+            }
+            last_link = which;
+        }
+        out.retain(|p| !p.text.is_empty());
         out
     }
 }

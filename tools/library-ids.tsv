@@ -1,0 +1,116 @@
+# The project library's resource ids (D47). Everything Barley's library
+# publishes has an id under org.barleybible: we build and sign the files, so
+# the id names us; where a text came from is in its provenance and licence
+# notes. The importers name their sources (org.crosswire.…, org.ccel.…), so
+# tools/publish-library.sh renames each file it is given by this table, and
+# the alignment targets inside it (the BSB's and MSB's word links to the WLC
+# and the Greek NT) with it, and refuses any id not under org.barleybible.
+# Ids are for good: never change a line on the right, only add lines. The
+# last part of an id is the abbreviation of a resource that names none
+# (bsb → BSB, na28 → NA28).
+#
+# importer's id	library id
+com.bereanbible.bsb	org.barleybible.bsb
+com.majoritybible.msb	org.barleybible.msb
+org.openscriptures.oshb.wlc	org.barleybible.wlc
+org.stepbible.tagnt.na28	org.barleybible.na28
+org.ebible.eng-kjv2006	org.barleybible.kjv
+org.ebible.eng-web	org.barleybible.web
+org.ebible.eng-asv	org.barleybible.asv
+org.ebible.eng-rv	org.barleybible.rv
+org.ebible.engDBY	org.barleybible.darby
+org.ebible.engwebster	org.barleybible.webster
+org.ebible.engjps	org.barleybible.jps1917
+org.ebible.englee	org.barleybible.leeser
+org.ebible.englsv	org.barleybible.lsv
+org.stepbible.tbesg	org.barleybible.tbesg
+org.stepbible.tbesh	org.barleybible.tbesh
+org.ubs.dictionary.greek-nt	org.barleybible.ubs-greek-nt
+org.ubs.dictionary.hebrew	org.barleybible.ubs-hebrew
+org.ccel.barnes.ntnotes	org.barleybible.barnes-nt
+org.ccel.henry.mhc	org.barleybible.henry
+org.crosswire.mhcc	org.barleybible.henry-concise
+org.crosswire.abbott	org.barleybible.abbott-illustrated-nt
+org.crosswire.burkitt	org.barleybible.burkitt
+org.crosswire.calvincommentaries	org.barleybible.calvin-commentaries
+org.crosswire.catena	org.barleybible.catena-aurea
+org.crosswire.clarke	org.barleybible.clarke
+org.crosswire.family	org.barleybible.family-bible-notes
+org.crosswire.jfb	org.barleybible.jfb
+org.crosswire.kd	org.barleybible.keil-delitzsch
+org.crosswire.lightfoot	org.barleybible.lightfoot
+org.crosswire.pnt	org.barleybible.peoples-nt
+org.crosswire.scofield	org.barleybible.scofield
+org.crosswire.tdavid	org.barleybible.treasury-of-david
+org.crosswire.tsk	org.barleybible.tsk
+org.crosswire.wesley	org.barleybible.wesley
+org.ccel.mcgarvey.acts	org.barleybible.mcgarvey-acts
+org.gutenberg.maclaren.expositions	org.barleybible.maclaren
+com.tyndale.open-study-notes	org.barleybible.tyndale-open-study-notes
+com.tyndale.open-bible-dictionary	org.barleybible.tyndale-open-bible-dictionary
+org.crosswire.amtract	org.barleybible.american-tract-dictionary
+org.crosswire.easton	org.barleybible.easton
+org.crosswire.hitchcock	org.barleybible.hitchcock
+org.crosswire.isbe	org.barleybible.isbe
+org.crosswire.nave	org.barleybible.nave
+org.crosswire.smith	org.barleybible.smith
+org.crosswire.torrey	org.barleybible.torrey
+org.crosswire.sme	org.barleybible.spurgeon-morning-evening
+org.crosswire.daily	org.barleybible.daily-light
+com.github.nonlinearfruit.creeds.wcf	org.barleybible.westminster-confession
+com.github.nonlinearfruit.creeds.lc	org.barleybible.westminster-larger-catechism
+com.github.nonlinearfruit.creeds.sc	org.barleybible.westminster-shorter-catechism
+org.wikisource.heidelberg-catechism-1879	org.barleybible.heidelberg-catechism
+org.bookofconcord.triglot	org.barleybible.book-of-concord
+org.textcreationpartnership.second-london-1677	org.barleybible.second-london-confession
+org.textcreationpartnership.first-london-1646	org.barleybible.first-london-confession
+org.textcreationpartnership.savoy	org.barleybible.savoy-declaration
+org.ccel.schaff.creeds.ecumenical	org.barleybible.ecumenical-creeds
+org.ccel.schaff.creeds.augsburg	org.barleybible.augsburg-confession
+org.ccel.schaff.creeds.small-catechism	org.barleybible.luther-small-catechism
+org.ccel.schaff.creeds.belgic	org.barleybible.belgic-confession
+org.ccel.schaff.creeds.canons-of-dort	org.barleybible.canons-of-dort
+org.ccel.schaff.creeds.scots-confession	org.barleybible.scots-confession
+org.ccel.schaff.creeds.second-helvetic	org.barleybible.second-helvetic-confession
+org.ccel.schaff.creeds.thirty-nine-articles	org.barleybible.thirty-nine-articles
+org.ccel.schaff.creeds.articles-of-religion-1801	org.barleybible.articles-of-religion-1801
+org.ccel.schaff.creeds.methodist-articles	org.barleybible.methodist-articles
+org.ccel.schaff.creeds.new-hampshire	org.barleybible.new-hampshire-confession
+org.ccel.edersheim.lifetimes	org.barleybible.edersheim-life-and-times
+org.ccel.mcgarvey.gospels	org.barleybible.fourfold-gospel
+org.gutenberg.77576	org.barleybible.apostolic-fathers
+org.gutenberg.2848	org.barleybible.josephus-antiquities
+org.gutenberg.2850	org.barleybible.josephus-wars
+org.gutenberg.3296	org.barleybible.augustine-confessions
+org.gutenberg.45304	org.barleybible.augustine-city-of-god-1
+org.gutenberg.45305	org.barleybible.augustine-city-of-god-2
+org.gutenberg.52958	org.barleybible.julian-revelations
+org.gutenberg.1722	org.barleybible.luther-large-catechism
+org.gutenberg.1911	org.barleybible.luther-christian-liberty
+org.gutenberg.45001	org.barleybible.calvin-institutes-1
+org.gutenberg.64392	org.barleybible.calvin-institutes-2
+org.gutenberg.22400	org.barleybible.foxe-martyrs
+org.gutenberg.654	org.barleybible.bunyan-grace-abounding
+org.gutenberg.395	org.barleybible.bunyan-holy-war
+org.gutenberg.42557	org.barleybible.rutherford-letters
+org.gutenberg.58135	org.barleybible.baxter-saints-rest
+org.gutenberg.13871	org.barleybible.brother-lawrence-practice
+org.gutenberg.46921	org.barleybible.pascal-thoughts
+org.gutenberg.34632	org.barleybible.edwards-sermons
+org.gutenberg.38162	org.barleybible.ryle-practical-religion
+org.gutenberg.60669	org.barleybible.spurgeon-wicket-gate
+org.gutenberg.26709	org.barleybible.murray-teach-us-to-pray
+org.gutenberg.57121	org.barleybible.murray-humility
+org.gutenberg.30241	org.barleybible.torrey-holy-spirit
+org.gutenberg.65115	org.barleybible.bounds-power-through-prayer
+org.gutenberg.4540	org.barleybible.sheldon-in-his-steps
+org.standardebooks.thomas-a-kempis.the-imitation-of-christ.william-benham	org.barleybible.kempis-imitation
+org.standardebooks.boethius.the-consolation-of-philosophy.h-r-james	org.barleybible.boethius-consolation
+org.standardebooks.dante-alighieri.the-divine-comedy.henry-wadsworth-longfellow	org.barleybible.dante-divine-comedy
+org.standardebooks.john-milton.paradise-lost	org.barleybible.milton-paradise-lost
+org.standardebooks.john-bunyan.the-pilgrims-progress	org.barleybible.bunyan-pilgrims-progress
+org.standardebooks.george-macdonald.unspoken-sermons	org.barleybible.macdonald-unspoken-sermons
+org.standardebooks.d-l-moody.the-way-to-god-and-how-to-find-it	org.barleybible.moody-way-to-god
+org.standardebooks.g-k-chesterton.orthodoxy	org.barleybible.chesterton-orthodoxy
+org.standardebooks.g-k-chesterton.the-everlasting-man	org.barleybible.chesterton-everlasting-man
+org.standardebooks.a-w-tozer.the-pursuit-of-god	org.barleybible.tozer-pursuit-of-god

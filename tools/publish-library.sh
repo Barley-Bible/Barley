@@ -23,6 +23,12 @@
 # The result is checked as a device that trusts only root.pub would check
 # it, before anything is pushed. Signing happens here, on this machine;
 # GitHub only ever sees signed files.
+#
+# Every resource the library publishes has an id under org.barleybible (D47).
+# The importers name their sources, so each file is first copied with its id
+# from tools/library-ids.tsv (and its alignment targets renamed with it,
+# `sheaf set-id`); a file whose id is in neither column is refused, and so is
+# a catalogue that would still list an id outside org.barleybible.
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")/.." && pwd)
@@ -66,9 +72,33 @@ if [ -z "$current" ]; then
     fi
 fi
 
-mkdir -p "$work/packs"
+# the library's ids (D47): importer's id -> library id
+declare -A library_id=()
+targets=()
+while IFS=$'\t' read -r old new rest; do
+    case $old in ''|'#'*) continue ;; esac
+    [ -n "$new" ] && [ -z "$rest" ] || { echo "tools/library-ids.tsv: bad line: $old" >&2; exit 2; }
+    case $new in org.barleybible.?*) ;; *) echo "tools/library-ids.tsv: $new is not under org.barleybible" >&2; exit 2 ;; esac
+    library_id[$old]=$new
+    targets+=(--target "$old=$new")
+done < "$here/tools/library-ids.tsv"
+
+mkdir -p "$work/packs" "$work/renamed"
 packs=()
 for f in "${files[@]}"; do
+    id=$("$SHEAF" info "$f" | awk '$1 == "resource.id" { print $2; exit }')
+    [ -n "$id" ] || { echo "$f: no resource.id" >&2; exit 1; }
+    if [ -n "${library_id[$id]:-}" ]; then
+        r=$work/renamed/$(basename "$f")
+        [ -e "$r" ] && { echo "two files named $(basename "$f")" >&2; exit 2; }
+        "$SHEAF" set-id "$f" -o "$r" --id "${library_id[$id]}" "${targets[@]}"
+        f=$r
+    else
+        case $id in
+            org.barleybible.?*) ;;
+            *) echo "$f: $id is not a library id: add it to tools/library-ids.tsv (D47)" >&2; exit 2 ;;
+        esac
+    fi
     p=$work/packs/$(basename "${f%.sheaf}").sheafpack
     "$SHEAF" pack "$f" -o "$p" --key "$keys/publisher.key" --cert "$keys/publisher.cert" --sequence "$seq"
     packs+=("$p")
@@ -94,6 +124,8 @@ fi
 
 # check it as a device that trusts only the root
 "$SHEAF" repo verify "$site" --trust "$keys/root.pub"
+outside=$("$SHEAF" repo list "$site" --trust "$keys/root.pub" | awk 'NR > 1 && $1 !~ /^org\.barleybible\./ { print $1 }')
+[ -z "$outside" ] || { echo "the catalogue would list ids outside org.barleybible (D47): $outside" >&2; exit 1; }
 
 # for people who open the address in a browser: what it holds, each with a
 # download link (tools/library-page.py), and the root key to check packs with

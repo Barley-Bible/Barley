@@ -21,7 +21,7 @@ pub const NAV_SCHEME: &str = "bible.kjv";
 pub struct Entry {
     pub id: String,
     /// Short label for column headers (`resource.abbreviation`, else the
-    /// last part of the id upper-cased: `org.openscriptures.oshb.wlc` → WLC).
+    /// last part of the id upper-cased: `org.barleybible.wlc` → WLC).
     pub abbrev: String,
     pub title: String,
     pub language: String,

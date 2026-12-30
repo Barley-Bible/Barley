@@ -21,10 +21,12 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 src="$root/data/sources/epub"
 out="$root/data/out/books"
 conv="$root/sheaf/target/release/sheaf-epub"
+sheaf="$root/sheaf/target/release/sheaf"
 fetch=no
 if [ "${1:-}" = "--fetch" ]; then fetch=yes; shift; fi
 only=" $* "
 [ -x "$conv" ] || (cd "$root/sheaf" && cargo build --release -p sheaf-import-epub)
+[ -x "$sheaf" ] || (cd "$root/sheaf" && cargo build --release -p sheaf-cli)
 mkdir -p "$out"
 
 # book SOURCE LABEL [sheaf-epub options...]
@@ -48,6 +50,23 @@ book() {
     lower=$(echo "$label" | tr 'A-Z' 'a-z')
     echo "== $label ($dir)"
     "$conv" "$src/$dir/book.epub" --public-domain --abbrev "$label" -o "$out/$lower.sheaf" "$@"
+}
+
+# tcp ID LABEL [sheaf import tcp-book options...]
+# A Text Creation Partnership transcription (EEBO-TCP, CC0), in
+# data/sources/tcp/<ID>/<ID>.xml with its commit in COMMIT (tools/fetch-tcp.sh).
+tcp() {
+    id=$1; label=$2; shift 2
+    if [ "$only" != "  " ] && ! echo "$only" | grep -q " $label "; then return; fi
+    dir="$root/data/sources/tcp/$id"
+    if [ ! -s "$dir/$id.xml" ]; then
+        [ $fetch = yes ] || { echo "missing $dir/$id.xml (use --fetch)" >&2; exit 1; }
+        "$root/tools/fetch-tcp.sh" "$id"
+    fi
+    lower=$(echo "$label" | tr 'A-Z' 'a-z')
+    echo "== $label ($id)"
+    "$sheaf" import tcp-book "$dir/$id.xml" --id "org.textcreationpartnership.$id" --abbrev "$label" \
+        --revision "$(cat "$dir/COMMIT")" -o "$out/$lower.sheaf" "$@"
 }
 
 # Standard Ebooks
@@ -113,3 +132,32 @@ book pg:42518 Farmers --title "Talks to Farmers" --author "C. H. Spurgeon"
 book pg:42558 Illustration --title "The Art of Illustration" --author "C. H. Spurgeon"
 book pg:65066 Brainerd --title "The Life of David Brainerd" --author "David Brainerd" --author "Jonathan Edwards"
 book pg:77935 Enoch --title "The Book of Enoch" --translator "R. H. Charles" --author "W. O. E. Oesterley"
+
+# 2026-12-30: the resources survey's books, second batch: the Puritans as
+# first printed, from the Text Creation Partnership (CC0), in their own
+# spelling (Owen's Mortification and Indwelling Sin, and the Glory of Christ,
+# are later printings: the TCP has no first)
+tcp A53715 Mortification --title "Of the Mortification of Sin in Believers" --author "John Owen"
+tcp A90277 Temptation --title "Of Temptation: The Nature and Power of It" --author "John Owen"
+tcp A53712 IndwellingSin --title "The Nature, Power, Deceit, and Prevalency of Indwelling Sin in Believers" --author "John Owen"
+tcp A53713 Communion --title "Of Communion with God the Father, Son, and Holy Ghost" --author "John Owen"
+tcp A53708 GloryOfChrist --title "Meditations and Discourses on the Glory of Christ" --author "John Owen"
+tcp A53719 SpirituallyMinded --title "The Grace and Duty of Being Spiritually Minded" --author "John Owen"
+tcp A53721 Forgiveness --title "A Practical Exposition on the 130th Psalm" --author "John Owen"
+tcp A12171 BruisedReed --title "The Bruised Reed and Smoking Flax" --author "Richard Sibbes"
+tcp A12198 SoulsConflict --title "The Soul's Conflict with Itself" --author "Richard Sibbes"
+tcp A12167 BowelsOpened --title "Bowels Opened" --author "Richard Sibbes"
+tcp A68733 FountainSealed --title "A Fountain Sealed" --author "Richard Sibbes"
+tcp A30598 RareJewel --title "The Rare Jewel of Christian Contentment" --author "Jeremiah Burroughs"
+tcp A77976 EvilOfEvils --title "The Evil of Evils" --author "Jeremiah Burroughs"
+tcp A77988 GospelWorship --title "Gospel Worship" --author "Jeremiah Burroughs"
+tcp A39682 SaintIndeed --title "A Saint Indeed" --author "John Flavel"
+tcp A39659 Providence --title "Divine Conduct, or The Mystery of Providence" --author "John Flavel"
+tcp A39663 FountainOfLife --title "The Fountain of Life Opened" --author "John Flavel"
+tcp A39669 MethodOfGrace --title "The Method of Grace" --author "John Flavel"
+tcp A39690 Mourners --title "A Token for Mourners" --author "John Flavel"
+tcp A39665 Husbandry --title "Husbandry Spiritualized" --author "John Flavel"
+tcp A85434 Encouragements --title "Encouragements to Faith" --author "Thomas Goodwin"
+tcp A01894 Aggravation --title "Aggravation of Sin and Sinning against Knowledge and Mercy" --author "Thomas Goodwin"
+tcp A72189 VanityOfThoughts --title "The Vanity of Thoughts Discovered" --author "Thomas Goodwin"
+tcp A01902 ReturnOfPrayers --title "The Return of Prayers" --author "Thomas Goodwin"

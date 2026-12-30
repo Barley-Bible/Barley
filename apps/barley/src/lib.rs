@@ -34,6 +34,7 @@ pub const FONTS: &[(&str, &[u8])] = &[
     // real bold and italic faces (Blitz draws no synthetic bold)
     ("Gentium Bold", include_bytes!("../assets/fonts/Gentium-Bold.woff2")),
     ("Gentium Italic", include_bytes!("../assets/fonts/Gentium-Italic.woff2")),
+    ("Gentium Bold Italic", include_bytes!("../assets/fonts/Gentium-BoldItalic.woff2")),
 ];
 
 /// System fonts plus the bundled ones.

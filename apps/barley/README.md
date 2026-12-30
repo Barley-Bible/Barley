@@ -224,7 +224,7 @@ Android notes:
 ## Fonts
 
 - Ezra SIL, for Hebrew with cantillation.
-- Gentium (Regular, Bold and Italic, version 7.000 from SIL's release), for Greek and Latin.
+- Gentium (Regular, Bold, Italic and Bold Italic, version 7.000 from SIL's release), for Greek and Latin.
 
 Both are bundled under the SIL Open Font License. The license texts are in `assets/fonts/`.
 

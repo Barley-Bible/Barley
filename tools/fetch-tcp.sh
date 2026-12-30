@@ -1,13 +1,13 @@
 #!/bin/sh
 # fetch-tcp.sh ID...: download Text Creation Partnership transcriptions
-# (github.com/textcreationpartnership/<ID>, CC0) at their current commit into
+# (github.com/textcreationpartnership/<ID>, CC0: EEBO A/B, Evans N) at their current commit into
 # data/sources/tcp/<ID>/<ID>.xml, with the commit in COMMIT beside it. Each
 # file is untrusted data in a folder of its own; one already there is kept.
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 for id in "$@"; do
     case $id in
-        A[0-9][0-9][0-9][0-9][0-9]|B[0-9][0-9][0-9][0-9][0-9]) ;;
+        [ABN][0-9][0-9][0-9][0-9][0-9]) ;;
         *) echo "not a TCP id: $id" >&2; exit 1 ;;
     esac
     dir="$root/data/sources/tcp/$id"

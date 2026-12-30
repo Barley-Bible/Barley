@@ -53,7 +53,7 @@ book() {
 }
 
 # tcp ID LABEL [sheaf import tcp-book options...]
-# A Text Creation Partnership transcription (EEBO-TCP, CC0), in
+# A Text Creation Partnership transcription (EEBO-TCP or Evans-TCP, CC0), in
 # data/sources/tcp/<ID>/<ID>.xml with its commit in COMMIT (tools/fetch-tcp.sh).
 tcp() {
     id=$1; label=$2; shift 2
@@ -161,3 +161,9 @@ tcp A85434 Encouragements --title "Encouragements to Faith" --author "Thomas Goo
 tcp A01894 Aggravation --title "Aggravation of Sin and Sinning against Knowledge and Mercy" --author "Thomas Goodwin"
 tcp A72189 VanityOfThoughts --title "The Vanity of Thoughts Discovered" --author "Thomas Goodwin"
 tcp A01902 ReturnOfPrayers --title "The Return of Prayers" --author "Thomas Goodwin"
+
+# 2026-12-30: Edwards as first printed in Boston, from the Evans-TCP (CC0):
+# CCEL's Affections is a later, modernised edition and its Freedom of the
+# Will lacks Part IV's sections VIII-XIII, the conclusion and the notes
+tcp N04635 Affections --title "A Treatise concerning Religious Affections" --author "Jonathan Edwards"
+tcp N05663 FreedomOfWill --title "A Careful and Strict Enquiry into the Modern Prevailing Notions of that Freedom of Will" --author "Jonathan Edwards"

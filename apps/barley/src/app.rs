@@ -8175,7 +8175,7 @@ fn commentary_view(ui: Ui) -> Element {
                                 if line[0].table.is_some() {
                                     {tables::view(&line, 0, &|_, r| run_view(ui, r))}
                                 } else {
-                                div { class: pictures::class(&line, if line[0].block.as_deref() == Some("heading") { "comm-line head" } else if line[0].block.as_deref() == Some("verse") { "lex-line indent" } else { "comm-line" }),
+                                div { class: pictures::class(&line, comment_line_class(&line)),
                                     for r in line.iter() {
                                         if let (TextEntry::Dictionary(d), Some(key)) = (&h, r.entry.clone()) {
                                             span { class: "lex-run xref", onclick: { let i = d.dictionary; move |_| ui.follow(i, &key) }, "{r.text}" }
@@ -8235,6 +8235,18 @@ fn commentary_view(ui: Ui) -> Element {
 fn comment_lines(runs: &[barley_core::Run]) -> Vec<Vec<barley_core::Run>> {
     let shown: Vec<barley_core::Run> = runs.iter().filter(|r| r.block.as_deref() != Some("passage")).cloned().collect();
     lines(&shown).into_iter().map(|(_, l)| l.to_vec()).collect()
+}
+
+/// A commentary's or dictionary's line: a heading, a poem's line (set in
+/// further where the poem sets it in), or text.
+fn comment_line_class(line: &[barley_core::Run]) -> &'static str {
+    match (line[0].block.as_deref(), line[0].break_before.as_deref()) {
+        (Some("heading"), _) => "comm-line head",
+        (Some("verse"), Some("indent")) => "lex-line indent more",
+        (Some("verse"), _) => "lex-line indent",
+        (_, Some("indent")) => "lex-line indent",
+        _ => "comm-line",
+    }
 }
 
 fn study_view(ui: Ui) -> Element {
@@ -10435,6 +10447,9 @@ fn book_tab_view(ui: Ui, bi: usize) -> Element {
                     let class = match (first.block.as_deref(), first.break_before.as_deref()) {
                         (Some("heading"), _) => "bk-head",
                         (Some("verse"), Some("line")) => "bk-verse cont",
+                        // a line the poem sets in; after a heading it opens a stanza
+                        (Some("verse"), Some("indent")) if at > 0 && runs[at - 1].block.as_deref() == Some("verse") => "bk-verse cont ind",
+                        (Some("verse"), Some("indent")) => "bk-verse ind",
                         (Some("verse"), _) => "bk-verse",
                         (Some("quote"), _) => "bk-quote",
                         // a catechism's questions, answers and Scripture proofs (SPEC §14.1)
@@ -10444,6 +10459,7 @@ fn book_tab_view(ui: Ui, bi: usize) -> Element {
                         (Some("answer"), _) => "bk-a",
                         (Some("proof"), _) => "bk-proof",
                         (_, Some("line")) => "bk-par cont",
+                        (_, Some("indent")) => "bk-par cont ind",
                         _ => "bk-par",
                     };
                     // the note opened in this line, shown under it

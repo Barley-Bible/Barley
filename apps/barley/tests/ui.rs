@@ -4030,3 +4030,40 @@ fn tables_and_page_numbers_in_a_book() {
         }
     }
 }
+
+#[test]
+fn a_poems_lines_and_the_lines_it_sets_in() {
+    use sheaf_import_commentary::{RunBuilder, Section, write_book};
+    let mut b = RunBuilder::default();
+    b.text("I", &[], &[], Some("heading"));
+    b.brk("indent");
+    b.text("Which to enjoy", &[], &[], Some("verse"));
+    b.brk("line");
+    b.text("Reaches the soul, with love all set afire;", &[], &[], Some("verse"));
+    b.brk("indent");
+    b.text("Becoming blind,", &[], &[], Some("verse"));
+    b.brk("par");
+    b.text("After the poem.", &[], &[], None);
+    let sections = vec![Section { title: "Poem".into(), depth: 0, runs: b.take(), ..Default::default() }];
+    let meta: Vec<(String, String)> = [
+        ("resource.id", "test.poem"), ("resource.version", "1"), ("resource.title", "Poems"), ("resource.abbreviation", "POEM"), ("resource.language", "en"),
+        ("license.spdx", "LicenseRef-public-domain"), ("license.permitted_uses", "display"), ("provenance.source", "t"), ("provenance.converter", "t"),
+    ]
+    .map(|(a, b)| (a.to_string(), b.to_string()))
+    .to_vec();
+    let d = library("poem-indent");
+    write_book(&sections, &meta, "poem", &d.join("poem.sheaf")).unwrap();
+    let settings = barley_core::Store::for_library(&d).settings_path();
+    barley_core::Settings { beside: false, ..Default::default() }.save(&settings).unwrap();
+    let mut h = app(&d, Start { place: Some("Gen 1".into()), ..Default::default() });
+    h.click("#add-tab");
+    h.pump();
+    h.click("#add-POEM");
+    h.pump();
+    let lines = |sel: &str| -> Vec<String> { h.query_all(sel).into_iter().map(|n| h.base().get_node(n).unwrap().text_content().trim().to_string()).collect() };
+    assert_eq!(lines("#book-text .bk-verse"), ["Which to enjoy", "Reaches the soul, with love all set afire;", "Becoming blind,"]);
+    // set in: the stanza's first line after its heading, and a line within it
+    assert_eq!(lines("#book-text .bk-verse.ind"), ["Which to enjoy", "Becoming blind,"]);
+    assert_eq!(lines("#book-text .bk-verse.cont"), ["Reaches the soul, with love all set afire;", "Becoming blind,"]);
+    assert_eq!(lines("#book-text .bk-par"), ["After the poem."]);
+}

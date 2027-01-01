@@ -168,6 +168,8 @@ button.nav { font-size: 20px; padding: 0 12px; }
 .bk-par.cont { padding-top: 0; }
 .bk-verse { padding-left: 28px; padding-top: 10px; }
 .bk-verse.cont { padding-top: 0; }
+.bk-verse.ind { padding-left: 56px; }
+.bk-par.ind { padding-left: 28px; }
 .bk-quote { padding: 10px 0 0 28px; font-size: 0.95em; }
 .bk-q { padding-top: 16px; font-weight: bold; }
 .bk-a { padding-top: 6px; }
@@ -422,6 +424,7 @@ sup.xr { padding-left: 1px; }
 .lex-def { padding-top: 6px; line-height: 1.5; font-size: 14px; }
 .lex-line { }
 .lex-line.indent { padding-left: 14px; }
+.lex-line.indent.more { padding-left: 42px; }
 .lex-run.b { font-weight: bold; }
 .lex-run.i { font-style: italic; }
 .lex-run.sc, .w.sc { font-size: 0.82em; }

@@ -1,8 +1,31 @@
 """finish.py A2.json OUT.json REVIEW.txt: the book's blocks as runs of text: line-end hyphens resolved, punctuation
 spacing and quotation marks as printed (curly), lowercase roman numerals in references, each page's notes split
-at their marks and tied to the marks in the text. Writes what needs a look to REVIEW."""
+at their marks and tied to the marks in the text. Writes what needs a look to REVIEW.
+--glue-marks: the OCR set note marks apart as words of their own (`filled.’ *`): a lone mark after punctuation
+is joined to the word before it, and a lone * between two words, or after a stop with no closing quote and
+before a capital (`mountain. * Thou`), a misread opening quote, becomes ‘ on the word after it; a lone * after punctuation but before a lowercase word is left and listed for review."""
 import sys,json,re,collections
+glue='--glue-marks' in sys.argv; sys.argv=[a for a in sys.argv if a!='--glue-marks']
 M=json.load(open(sys.argv[1])); rev=open(sys.argv[3],'w')
+if glue:
+    MARK=re.compile(r"[*†‡§¶+tf]|\|\||\*\*|'\*")
+    for b in M['blocks']:
+        ws=[(l,i) for l in b['lines'] for i,w in enumerate(l['w']) if w]
+        for k,(l,i) in enumerate(ws):
+            w=l['w'][i]; t=''.join(x[0] for x in w)
+            if not w or not MARK.fullmatch(t): continue
+            pl,pi=ws[k-1] if k else (None,None); prev=''.join(x[0] for x in pl['w'][pi]) if pl and pl['w'][pi] else ''
+            nl,ni=ws[k+1] if k+1<len(ws) else (None,None); nxt=''.join(x[0] for x in nl['w'][ni]) if nl and nl['w'][ni] else ''
+            after_p=bool(re.search(r"[’'”\".,;:!?)]$",prev))
+            after_q=bool(re.search(r"[’'”\"][.,;:!?)]*$",prev))
+            if t=='*' and after_p and not after_q and nxt[:1].isupper():
+                nl['w'][ni][0][0]="'"+nl['w'][ni][0][0]; l['w'][i]=[]
+            elif after_p and not nxt[:1].islower():
+                pl['w'][pi][-1][0]+=t; l['w'][i]=[]
+            elif t=='*' and prev and not after_p and nxt[:1].isalpha():
+                nl['w'][ni][0][0]="'"+nl['w'][ni][0][0]; l['w'][i]=[]
+            elif t=='*' and after_p:
+                rev.write(f"LONE-MARK p.{l['folio']}: {prev} * {nxt}\n")
 WORDS=set()
 for f in ('/usr/share/dict/american-english','/usr/share/dict/british-english'):
     WORDS|={w.strip().lower() for w in open(f,encoding='utf-8',errors='ignore')}

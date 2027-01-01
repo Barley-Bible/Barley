@@ -1,8 +1,9 @@
 """vote.py AMODEL.json BPAGES.json BFOLIOS.json OUT.json: align copy A's words (ocr_book.py) with copy B's
-(abbyy_pages.py) page by page; write each A word's B reading where they differ."""
-import sys,json,re,difflib,statistics
+(abbyy_pages.py) page by page; write each A word's B reading where they differ. HEADRE and DROPRE as for ocr_book.py."""
+import sys,os,json,re,difflib,statistics
 M=json.load(open(sys.argv[1])); PB=json.load(open(sys.argv[2])); BF={int(k):v for k,v in json.load(open(sys.argv[3])).items()}
-HEADRE=re.compile(r'DARK|SOUL|INTRODUC|CONTENTS|INDEX|CHAP|NIGHT')
+HEADRE=re.compile(os.environ.get('HEADRE',r'DARK|SOUL|INTRODUC|CONTENTS|INDEX|CHAP|NIGHT'))
+DROPRE=re.compile(os.environ.get('DROPRE',r'Digitized|by\s+(Google|v\^ooQle|L\S*ooQ)'))
 def ltext(l): return ''.join(r[0] for r in l['runs'])
 def wtext(w): return ''.join(s[0] for s in w)
 # A's words per folio: body lines in block order, then notes
@@ -18,7 +19,7 @@ B={}
 for leaf,p in enumerate(PB):
     if leaf not in BF: continue
     H=p['h']; L=sorted([l for par in p['pars'] for l in par['lines']],key=lambda l:l['t'])
-    L=[l for l in L if not re.search(r'Digitized|by\s+(Google|v\^ooQle|L\S*ooQ)',ltext(l))]
+    L=[l for l in L if not (l['t']>0.8*H and len(ltext(l).strip())<40 and DROPRE.search(ltext(l)))]
     while L and L[0]['t']<0.13*H and (HEADRE.search(ltext(L[0])) or re.fullmatch(r'\W*[\dIVXLCivxlcSO]+\W*|\W*\[?(book|BOOK)\s+\S+',ltext(L[0]).strip())): L=L[1:]
     if L and len(ltext(L[-1]).strip())<=3 and L[-1]['t']>0.8*H: L=L[:-1]
     B[BF[leaf]]=[t for l in L for t in ltext(l).split()]
@@ -65,7 +66,7 @@ for f,aw in A.items():
             for k in range(i2-i1):
                 a=aw[i1+k][1]; b=bw[j1+k]
                 if a==b or unq(a)==unq(b): stats['same']+=1
-                else: out.append({'f':f,'keys':aw[i1+k][0],'a':[a],'b':[b],'kind':'punct'}); stats['diff']+=1
+                else: out.append({'f':f,'keys':aw[i1+k][0],'ctx':[t for _,t in aw[max(0,i1+k-3):i1+k]]+['|']+[t for _,t in aw[i1+k+1:i1+k+4]],'a':[a],'b':[b],'kind':'punct'}); stats['diff']+=1
         else:
             out.append({'f':f,'keys':[x for kk,_ in aw[i1:i2] for x in kk],'ctx':[t for _,t in aw[max(0,i1-3):i1]]+['|']+[t for _,t in aw[i2:i2+3]],'a':[t for _,t in aw[i1:i2]],'b':bw[j1:j2],'kind':op}); stats['diff']+=1
             if op=='delete': stats['aonly']+=i2-i1

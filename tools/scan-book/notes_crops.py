@@ -14,7 +14,7 @@ for p in M['pages']:
     im=Image.open(os.path.join(img,f"{p['leaf']}.jpg")); sc=im.width/p['w']
     bx=p['noteBoxes']; l=min(b[0] for b in bx); t=min(b[1] for b in bx); r=max(b[2] for b in bx); bt=max(b[3] for b in bx)
     cr=im.crop((max(0,int(l*sc)-30),int(t*sc)-10,int(r*sc)+20,int(bt*sc)+10))
-    cr=cr.resize((int(cr.width*0.6),int(cr.height*0.6)))
+    k=min(0.6,1130/cr.width); cr=cr.resize((int(cr.width*k),int(cr.height*k)))
     items.append((p['folio'],cr,draft.get(p['folio'],[])))
 per=12
 for s in range(0,len(items),per):

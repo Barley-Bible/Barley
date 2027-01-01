@@ -8,20 +8,21 @@ The scans and their OCR are downloaded data (untrusted, `data/sources/ia-<id>/`,
 
 | Script | What it does |
 |---|---|
-| `abbyy_pages.py` | ABBYY XML (`*_abbyy.gz`) → each page's lines, with boxes, styles and font sizes |
-| `ocr_book.py` | Layout: running heads, signatures and notes found and split off; lines classed (centred, verse, indented); blocks; paragraphs joined across pages |
+| `abbyy_pages.py` | ABBYY XML (`*_abbyy.gz`, FineReader 6 or 10) → each page's lines, with boxes, styles and font sizes; `--glyph-sizes` estimates the sizes from the letters' heights when the OCR gave none |
+| `ocr_book.py` | Layout: running heads, signatures and notes found and split off; lines classed (centred, verse, indented); blocks; paragraphs joined across pages. A book's own settings come from the environment (`HEADRE`, `DROPRE`, `FSTOL`, `NOTESTART`, `PAGEW`; see the script; unset, Dark Night's) |
 | `vote.py` | Copy A's words against copy B's, page by page (folio maps for both); the places where they differ |
 | `jp2jpg.py`, `ocrs_all.sh` | Copy A's page images (from its `_jp2.zip`) and a third reading of each page by ocrs |
-| `resolve.py` | Each difference decided by rules (B's habitual slips, marks, hyphens), the third reading, the other edition's text (context only) and a dictionary; what nothing decides is flagged |
+| `resolve.py` | Each difference decided by rules (B's habitual slips, marks, hyphens), the third reading, other editions' or copies' text (context only) and a dictionary; what nothing decides is flagged. `--hand` names pages set by hand, `--notes-later` leaves the notes to their own step, `--more-rules` adds the Ascent's rules (without it, Dark Night's, so its `decide.txt` numbers the same places) |
 | `crops.py` | The flagged places cut from the page images, numbered, for reading |
 | `apply.py` | The decisions (`decide.txt`: number, then `A`, `B`, `H` or `T:text`) applied |
-| `finish.py` | Hyphens at line ends (joined or kept by the book's own usage and a dictionary), quotation marks turned as printed, styles kept |
+| `finish.py` | Hyphens at line ends (joined or kept by the book's own usage and a dictionary), quotation marks turned as printed, styles kept; `--glue-marks` joins note marks the OCR set apart as words |
 | `marks.py`, `notes_draft.py`, `notes_crops.py`, `notes_apply.py` | Each page's footnotes: drafted from the OCR, cut from the images, mended (`notes_fix.txt`) |
 | `final_text.py` | Slips found by reading the images mended (`text_fix.txt`: page, as read, as printed; each must match once) |
 | `bodymarks.py` | The note marks in each page's text against its notes: every page must agree |
 | `<book>/emit.py` | ThML: the book's structure, notes at their marks, page numbers, styles, the parts set by hand (`dn_hand.py`), slips across segments (`XFIX`) and the Scripture links |
 | `refs_review.py` | The notes' Scripture references, from the Douay's names and the Vulgate's numbers to the KJV's (psalms through `sheaf map` on the WLC), beside the words the text quotes and the KJV verse, for reading (`refs.tsv`); `links.json` is what `emit.py` links |
-| `findline.py`, `spot.py` | Checking: a line cut from the page image by its OCR text; a page's text as it will read, to compare with its image |
+| `findline.py`, `spot.py` | Checking: a line cut from the page image by its OCR text (`IMG`: the images' folder); a page's text as it will read, to compare with its image |
+| `quotes_check.py`, `oddwords.py` | Checking the ThML: closing quotation marks with no opening one (specks, or opening marks lost); words found in no dictionary and in no other copy's OCR |
 
 Then `sheaf import thml-book` (with `--no-prose`, since the links are set) and `sheaf-conformance scan-words` against both copies' OCR. Read a few pages chosen at random against their images afterwards.
 
@@ -42,3 +43,21 @@ X=../tools/scan-book/dark-night-1908/darknight.xml
 ```
 
 47 parts, 47,244 words, 242 footnotes, 160 Scripture references linked, 206 printed pages; `scan-words` PASS (1 word, the title page's MCMVIII); 0.09 MB packed, 0.50 MB installed.
+
+## The Ascent of Mount Carmel (London, 1906)
+
+`ascent-1906/`: St. John of the Cross, translated by David Lewis, corrected and with a prefatory essay by Benedict Zimmermann. Copy A is `TheAscentOfMountCarmel` (the 1906 first impression, Google's scan, with a reader's pencil marks, which are ignored); copy B is `ascentofmountcar0000john`, the 1922 fourth impression from the same plates; the OCR of `ascentofmountcar0000davi`, `ascentmountcarme0000stjo` and `ascentofmountcar00johnuoft` served as context only. Of 3,758 places where A and B differ, 349 were read from the images (`decisions.json`, carried to the current flag numbers by `remap.py`); the front matter, the contents, the Scripture index, the index of matters (`asc_hand.py` from `contents.txt`, `sindex.txt`, `mindex.txt`) and all 479 notes were read from the images too. `chain.sh WORKDIR` runs the steps from the layout to the notes (`env.sh`: the book's settings); `quotes.tsv` holds the slips mended in the ThML (each must match once), `printed.txt` what is kept as printed and what mended. The licence notes say what is kept and mended.
+
+```sh
+cd sheaf
+X=../tools/scan-book/ascent-1906/ascent.xml
+./target/release/sheaf import thml-book $X -o data/out/books/ascent.sheaf --id org.barleybible.john-of-the-cross-ascent \
+  --title "The Ascent of Mount Carmel" --abbrev Ascent --author "St. John of the Cross" \
+  --published "London: Thomas Baker, 1906 (translated by David Lewis, with corrections and a prefatory essay by Benedict Zimmermann)" \
+  --description "St. John of the Cross's treatise on the active night of the soul, explaining the first stanza of his poem \"In a dark night\": how the soul is emptied of its desires, and its understanding, memory and will purified by faith, hope and love, on the way to union with God. David Lewis's translation as corrected by Benedict Zimmermann, with his essay on the development of mysticism in the Carmelite Order, and the book's Scripture index and index of matters." \
+  --source https://archive.org/details/TheAscentOfMountCarmel --revision $(sha256sum $X | cut -c1-12) --license LicenseRef-public-domain \
+  --license-notes "$(cat ../tools/scan-book/ascent-1906/license-notes.txt)" --permitted-uses display,redistribute,modify,commercial,ai-ingest --no-prose
+./target/release/sheaf-conformance scan-words data/out/books/ascent.sheaf 30 data/sources/ia-TheAscentOfMountCarmel/*_djvu.txt data/sources/ia-ascentofmountcar0000john/*_djvu.txt
+```
+
+101 parts, 114,889 words, 479 footnotes, 367 Scripture references linked, 416 printed pages, 61 tables (the contents and the Scripture index); `scan-words` PASS (8 words: æ in Latin and in Michæas, datæ, and two words the OCR split); 0.20 MB packed, 1.07 MB installed. `refs_review.py` gained the Ascent's abbreviations (Genes., Josue, 1–4 Kings, Paral., Mich., Coloss. and others) and reads "Ibid." as "Ib.".

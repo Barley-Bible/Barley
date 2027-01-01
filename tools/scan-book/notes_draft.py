@@ -19,6 +19,7 @@ def fix(n):
 with open(sys.argv[2],'w') as f:
     for fo,s in B['notes'].items():
         s=''.join(x[0] for x in s if not x[0].startswith('\x00'))
+        s=re.sub(r'^\s*[A-Z]\d?\s+(?=[*•♦#]\s)','',s)   # a signature letter on the notes' first line
         f.write(f'p.{fo}\n')
         for k,n in enumerate(split_notes(s)):
             n=re.sub(r'^\[?\S+\s*','',n) if not n.startswith('[') else '['+re.sub(r'^\[\S+\s*','',n)

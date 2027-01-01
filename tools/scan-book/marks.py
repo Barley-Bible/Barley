@@ -11,7 +11,7 @@ def split_notes(s):
         if k==6: alts=r'\*\*'
         else: alts='|'.join(FORMS[sym])
         m=re.compile(r'(?:^|(?<=[.\])\d;,:]))\s+\[?(?:'+alts+r')(?=\s+\S)').search(s,pos if k==0 else pos+1)
-        if k==0: m=re.compile(r'^\s*\[?\*').search(s)
+        if k==0: m=re.compile(r'^\s*\[?[*•♦#]').search(s)
         if not m: break
         starts.append(m.start()); pos=m.end()
     starts.append(len(s))

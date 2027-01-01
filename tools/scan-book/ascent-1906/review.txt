@@ -1,0 +1,38 @@
+LONE-MARK p.12: angel, * thou
+LONE-MARK p.28: dogs;' * and
+LONE-MARK p.33: self-will, * make
+LONE-MARK p.44: desires, * that
+LONE-MARK p.64: night, * my
+LONE-MARK p.160: saying, * command,
+LONE-MARK p.164: things; * but
+LONE-MARK p.174: Samuel: * they
+LONE-MARK p.201: world,' * say
+LONE-MARK p.217: apostle, * preach
+LONE-MARK p.253: you,' * in
+LONE-MARK p.264: he, * that
+LONE-MARK p.310: once, * capable
+LONE-MARK p.321: written, * which
+LONE-MARK p.325: saying, * this
+LONE-MARK p.356: foot, * into
+HYPHEN 14511471: joined
+HYPHEN hontiveros: joined
+HYPHEN wise man: two words (a speck read as a hyphen)
+HYPHEN anything but: two words (a speck read as a hyphen)
+HYPHEN self-renunciation: kept the hyphen
+HYPHEN meditation do: two words (a speck read as a hyphen)
+HYPHEN sweetnessthen: joined
+HYPHEN desponding: joined
+HYPHEN themselvesnot: joined
+HYPHEN negligences: joined
+HYPHEN subject matter: two words (a speck read as a hyphen)
+HYPHEN incautiousness: joined
+HYPHEN transiently: joined
+HYPHEN subject matter: two words (a speck read as a hyphen)
+HYPHEN understandingphilosophers: joined
+HYPHEN understandingj: joined
+HYPHEN disquieteth: joined
+HYPHEN overturneth: joined
+HYPHEN working of: two words (a speck read as a hyphen)
+HYPHEN self-deceit: kept the hyphen
+HYPHEN confusedand: joined
+HYPHEN long journey: two words (a speck read as a hyphen)

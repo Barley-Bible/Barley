@@ -1,4 +1,4 @@
-"""refs_review.py XML KJV.sheaf SHEAF OUT.tsv: the Scripture references in the Dark Night's notes, in the
+"""refs_review.py XML KJV.sheaf SHEAF OUT.tsv: the Scripture references in a book's notes (the Dark Night's, the Ascent's), in the
 Douay's names and the Vulgate's numbers, turned into the KJV's, with the words the text quotes and the
 KJV verses beside them, for reading. Columns: note, cited, osis (KJV), score, quote, KJV text."""
 import sys, re, subprocess, json
@@ -10,6 +10,11 @@ BOOKS = {'Gen': 'Gen', 'Ex': 'Exod', 'Exod': 'Exod', 'Numb': 'Num', 'Deut': 'Deu
          'Habac': 'Hab', 'S. Matt': 'Matt', 'St. Matt': 'Matt', 'S. Luke': 'Luke', 'St. Luke': 'Luke', 'S. John': 'John', 'St. John': 'John',
          'Acts': 'Acts', 'Rom': 'Rom', '1 Cor': '1Cor', '2 Cor': '2Cor', 'Ephes': 'Eph', 'Phil': 'Phil', 'Philipp': 'Phil', '1 Thess': '1Thess',
          'Heb': 'Heb', '1 S. Pet': '1Pet', '1 St. John': '1John', 'Apoc': 'Rev',
+         # the Ascent's (the Douay's four books of Kings are the KJV's Samuel and Kings)
+         'Genes': 'Gen', 'Gen': 'Gen', 'Num': 'Num', 'Levit': 'Lev', 'Deuter': 'Deut', 'Josue': 'Josh', 'Jos': 'Josh', 'Judg': 'Judg', 'Judges': 'Judg',
+         '1 Kings': '1Sam', '2 Kings': '2Sam', '3 Kings': '1Kgs', '4 Kings': '2Kgs', '2 Paral': '2Chr', 'Psal': 'Ps', 'Jer': 'Jer', 'Ezek': 'Ezek',
+         'Mich': 'Mic', 'S. Mark': 'Mark', 'St. Mark': 'Mark', 'St. Matth': 'Matt', '1 Co': '1Cor', 'Galat': 'Gal', 'Gal': 'Gal', 'Coloss': 'Col',
+         'Hebr': 'Heb', 'S. James': 'Jas', '2 St. Pet': '2Pet', '2 S. Pet': '2Pet', 'Judith': None,
          # not in the KJV's numbering: cited, never linked
          'Wisd': None, 'Sap': None, 'Eccles': None, 'Ecclus': None, 'Tob': None, 'Baruch': None}
 ROMAN = {'i': 1, 'v': 5, 'x': 10, 'l': 50, 'c': 100}
@@ -20,7 +25,7 @@ def roman(s):
         n += -v if b != ' ' and ROMAN.get(b, 0) > v else v
     return n
 bk = '|'.join(sorted((re.escape(k) for k in BOOKS), key=len, reverse=True))
-REF = re.compile(rf'\b(?P<book>{bk}|Ib)\.? (?P<ch>[ivxlc]+)\.,?(?P<rest>(?: ?\d+(?:[—–-]\d+)?,?)*)|\b(?P<ib>Ib|Is)\. (?P<v>\d+)\.|(?<=; )(?P<ch2>[ivxlc]+)\.(?P<rest2>(?: ?\d+(?:[—–-]\d+)?,?)*)')
+REF = re.compile(rf'\b(?P<book>{bk}|Ibid|Ib)\.? (?P<ch>[ivxlc]+)\.,?(?P<rest>(?: ?\d+(?:[—–-]\d+)?,?)*)|\b(?P<ib>Ib|Is)\. (?P<v>\d+)\.|(?<=; )(?P<ch2>[ivxlc]+)\.(?P<rest2>(?: ?\d+(?:[—–-]\d+)?,?)*)')
 
 def vulg_ps(c, v):
     """the Vulgate's psalm and verse → the Hebrew's"""
@@ -59,7 +64,7 @@ for k, m in enumerate(re.finditer(r'<note>(.*?)</note>', x, re.S)):
     for r in REF.finditer(note):
         if r.group('book') or r.group('ch2'):
             b = r.group('book')
-            if b == 'Ib' or b is None:
+            if b in ('Ib', 'Ibid') or b is None:
                 if not (cur or prev): continue
                 book = (cur or prev)[0]
             else:

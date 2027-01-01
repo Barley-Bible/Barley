@@ -1,5 +1,5 @@
 """notes_apply.py NOTES.txt FIX.tsv OUT.json: the checked notes per page: rows 'page<TAB>old<TAB>new' (\\n for a new
-line; an empty old replaces the page's notes), each old found exactly once; then the printing's usual forms"""
+line; an empty old replaces the page's notes), each old found exactly once; then the printing's usual forms. Marks are * † ‡ § || ¶ ** †† or numbered, (1)."""
 import sys,json,re
 pages={}; order=[]; cur=None
 for ln in open(sys.argv[1],encoding='utf-8'):
@@ -18,10 +18,11 @@ out={}
 for p in order:
     notes=[]
     for ln in txt[p].split('\n'):
+        if not ln.strip(): continue
         mark,_,body=ln.partition(' ')
         body=re.sub(r'\bBk\. I\b','Bk. 1',body); body=re.sub(r'(^|\s)I (Cor|Thess|Tim|Pet|S\. Pet|St\. John|S\. John|Kings)\.',r'\g<1>1 \2.',body)
         body=re.sub(r'“ ','“',body); body=re.sub(r' ”','”',body); body=re.sub(r'‘ ','‘',body)
-        if mark not in ('*','†','‡','§','||','¶','**'): sys.exit(f'p.{p}: no mark in {ln!r}')
+        if mark not in ('*','†','‡','§','||','¶','**','††') and not re.fullmatch(r'\(\d+\)',mark): sys.exit(f'p.{p}: no mark in {ln!r}')
         notes.append([mark,body])
     if notes: out[p]=notes
 json.dump(out,open(sys.argv[3],'w'),ensure_ascii=False,indent=0)

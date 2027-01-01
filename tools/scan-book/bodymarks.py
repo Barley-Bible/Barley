@@ -1,7 +1,7 @@
 """bodymarks.py BOOK.json NOTES.json [FOUND.json]: the note marks found in each page's text against its notes"""
 import sys,json,re
 B=json.load(open(sys.argv[1])); N=json.load(open(sys.argv[2]))
-BM=re.compile(r'(?<=\S)\*\*|(?<=\S)\*|††|†|‡|\|\||¶|(?<=[a-z.,;:!?’”)\]])§(?=\s|$)|(?<=[.,;:!?’”)\]])[tfJ+!|X](?=\s|$|—)')
+BM=re.compile(r'(?<=\S)\*\*|(?<=\S)\*|††|†|‡|\|\||¶|(?<=[a-z.,;:!?’”)\]])§(?=\s|$|—)|(?<=[.,;:!?’”)\]])[tfJ+!|X](?=\s|$|—)')
 NUM=re.compile(r'\((?:\d{1,2}|[x*•ia])\)')   # numbered marks, on pages whose notes are numbered
 found={}; folio=None
 for bi,b in enumerate(B['blocks']):

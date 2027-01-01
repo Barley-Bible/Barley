@@ -17,8 +17,12 @@ The scans and their OCR are downloaded data (untrusted, `data/sources/ia-<id>/`,
 | `apply.py` | The decisions (`decide.txt`: number, then `A`, `B`, `H` or `T:text`) applied |
 | `finish.py` | Hyphens at line ends (joined or kept by the book's own usage and a dictionary), quotation marks turned as printed, styles kept; `--glue-marks` joins note marks the OCR set apart as words |
 | `marks.py`, `notes_draft.py`, `notes_crops.py`, `notes_apply.py` | Each page's footnotes: drafted from the OCR, cut from the images, mended (`notes_fix.txt`) |
-| `final_text.py` | Slips found by reading the images mended (`text_fix.txt`: page, as read, as printed; each must match once) |
+| `slash_props.py`, `props_crops.py` | Closing quotes (and a note mark after them) copy A's OCR read as `/`: proposals from the other copies' OCR in `text_fix.txt`'s form, and their lines cut from the images for reading |
+| `split_words.py`, `line_joins.py` | Words the OCR divided at a line's end and lost the hyphen of (`dark ness`), proposed as `text_fix.txt` rows: from the other copies' words, or (`line_joins.py`) from the layout's line ends, where joined they make a word the copies or an English word list have; rows whose two parts are words themselves (`in sensible`) are marked, to be read in context |
+| `final_text.py` | Slips found by reading the images mended (`text_fix.txt`: page, as read, as printed; each must match once; an `=` before the text as read matches a whole segment, as a lone mark in italics). Run again with `quotes_fix.txt` for the quotation marks |
+| `quotes_fix.py` | Closing quotes with no opening one that the other copies' OCR reads as opening quotes (`crying:’ O` for `crying: ‘O`), as rows for `final_text.py`; those it can't decide are listed for the images |
 | `bodymarks.py` | The note marks in each page's text against its notes: every page must agree |
+| `marks_hint.py` | On the pages `bodymarks.py` finds disagreeing, where the other copies' OCR has a note mark that copy A's text lacks: a guide to the page images |
 | `<book>/emit.py` | ThML: the book's structure, notes at their marks, page numbers, styles, the parts set by hand (`dn_hand.py`), slips across segments (`XFIX`) and the Scripture links |
 | `refs_review.py` | The notes' Scripture references, from the Douay's names and the Vulgate's numbers to the KJV's (psalms through `sheaf map` on the WLC), beside the words the text quotes and the KJV verse, for reading (`refs.tsv`); `links.json` is what `emit.py` links |
 | `findline.py`, `spot.py` | Checking: a line cut from the page image by its OCR text (`IMG`: the images' folder); a page's text as it will read, to compare with its image |
@@ -61,3 +65,21 @@ X=../tools/scan-book/ascent-1906/ascent.xml
 ```
 
 101 parts, 114,889 words, 479 footnotes, 367 Scripture references linked, 416 printed pages, 61 tables (the contents and the Scripture index); `scan-words` PASS (8 words: æ in Latin and in Michæas, datæ, and two words the OCR split); 0.20 MB packed, 1.07 MB installed. `refs_review.py` gained the Ascent's abbreviations (Genes., Josue, 1–4 Kings, Paral., Mich., Coloss. and others) and reads "Ibid." as "Ib.".
+
+## The Living Flame of Love (London, 1912, reprinted 1919)
+
+`living-flame-1912/`: St. John of the Cross, with his Letters, Poems and Minor Writings, translated by David Lewis, with Cardinal Wiseman's essay and Benedict Zimmerman's additions and introduction. Copy A is `livingflameoflov0000stjo` and copy B `livingflameoflov0000davi`, two scans of the 1919 reprint. Of 745 places where A and B differ, 101 were read from the images (`decisions.json`, `decide.txt`); the front matter, the contents, the indexes (`lf_hand.py`), all 230 notes and the poems (`poems.txt`, checked with `po_check.py`) were read from the images too. `chain.sh WORKDIR` runs every step from the OCR to the ThML (`livingflame.xml`). The OCR lost the hyphens of words divided at lines' ends, mended by `split_words.py` and `line_joins.py` (each doubtful row read in context); opening quotation marks it turned are in `quotes_fix.txt` (`quotes_fix.py`, the rest read from the images). The poems' indented lines are Sheaf's `indent` (SPEC §12). The licence notes say what is kept and mended.
+
+```sh
+cd sheaf
+X=../tools/scan-book/living-flame-1912/livingflame.xml
+./target/release/sheaf import thml-book $X -o data/out/books/livingflame.sheaf --id org.barleybible.john-of-the-cross-living-flame \
+  --title "The Living Flame of Love" --abbrev LivingFlame --author "St. John of the Cross" \
+  --published "London: Thomas Baker, 1912, reprinted 1919 (translated by David Lewis, with an essay by Cardinal Wiseman and additions and an introduction by Benedict Zimmerman)" \
+  --description "St. John of the Cross's explanation of his poem \"O living flame of love\", on the soul transformed in the love of God, with his Instructions and Precautions, his Letters, his Spiritual Maxims and his Poems. David Lewis's translation, with Cardinal Wiseman's essay on St. John of the Cross, Benedict Zimmerman's introduction, and the book's Scripture index and index of matters." \
+  --source https://archive.org/details/livingflameoflov0000stjo --revision $(sha256sum $X | cut -c1-12) --license LicenseRef-public-domain \
+  --license-notes "$(cat ../tools/scan-book/living-flame-1912/license-notes.txt)" --permitted-uses display,redistribute,modify,commercial,ai-ingest --no-prose
+./target/release/sheaf-conformance scan-words data/out/books/livingflame.sheaf 30 data/sources/ia-livingflameoflov0000stjo/*_djvu.txt data/sources/ia-livingflameoflov0000davi/*_djvu.txt
+```
+
+93 parts, 76,765 words, 230 footnotes, 158 Scripture references linked, 363 printed pages, 42 tables (the contents and the indexes), 438 lines set in; `scan-words` PASS (9 words: the censor's name Ahaus, Aprilis, the Scripture index's Exodus and Roman numerals its OCR misread, and four words the other scans divide); 0.15 MB packed, 0.87 MB installed. `refs_review.py` gained the Living Flame's abbreviations (Isa., Psalm, Hab., Ruth, 1 St. Pet., St. James, St. Jam.), leaves the Vulgate's Esther x. 4 to xvi. unlinked, and takes a chapter after a semicolon only for a book its note names.

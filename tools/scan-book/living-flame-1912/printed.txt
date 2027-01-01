@@ -1,0 +1,19 @@
+index 312: Wisdom ix. 15 'II, 14' set 'II. 14'.
+index 313: Jeremias xxxi. 18 'chastised me,.' (a speck) set 'me,'.
+index 314: 2 Corinthians i. 7 'II 35' printed without its stop; set 'II. 35'.
+index 315: 'Catherine of Jesus. L. 1' set with a comma; 'Communications, divine, iv. 10' set 'IV. 10'.
+index 316: stops printed as commas or lost set as stops: 'III, 26, 27', 'III, 4', 'III, 28', 'I, 19', 'Memory, III, 22', 'II 15'; 'I. i5' set 'I. 15'.
+index 317: 'Juan? de' (smudged) set 'Juana de' (check Letter 14); stops printed as commas or lost set as stops: 'III 46', 'II, 28', 'III, 27', 'III, 68', 'II, 18–21', 'II, 39', 'II 14'; 'sqq, ;' set 'sqq.;'; speck after 'beauty of,'.
+imprint p.317: "Printed by Hazell, Watson & Viney, Ld., London and Aylesbury." (italic, under a rule)
+p.8: ‘O living flame of love!” closes with ” as printed; kept
+notes: worn stops that print like commas at note ends set as stops (p.lii "801," before "See", "16–21,"; p.2 "xxxix. 20,"); p.lii "Carmclo" (broken e) set "Carmelo".
+p.xlii: the note "⁂ The first edition was in two volumes…" has no mark in the text (an asterism note): set after the essay's last paragraph, not as a note.
+note p.8: "St. John. vi. 69." (a stop after John) as printed
+note p.37: "Life of the Teresa" (for "of St. Teresa") as printed
+note p.146: "Nuñoz Garnica" as printed (for Muñoz)
+p.21: a speck after "on" (the OCR read a mark) dropped
+263	Aminadabad	printed so (Aminadab)
+296	DECID CEILOS Y TERRA	printed so (for CIELOS Y TIERRA)
+296	Blessèd	printed with the grave accent
+303	Belovèd	printed with the grave accent (twice)
+308	crownèd	printed with the grave accent

@@ -1,0 +1,19 @@
+LONE-MARK p.xxxi: ; * and
+LONE-MARK p.16: bones' * or,
+LONE-MARK p.24: done;' * that
+LONE-MARK p.26: Christ,' * to
+LONE-MARK p.41: trembles, * the
+LONE-MARK p.46: infirmity;' * for
+LONE-MARK p.67: lamps;' * when
+LONE-MARK p.103: thing' * that
+LONE-MARK p.122: things;' * this
+LONE-MARK p.123: ' * saith
+LONE-MARK p.126: ' * to
+LONE-MARK p.181: ; * and
+HYPHEN well-trained: kept the hyphen
+HYPHEN already attained: two words (a speck read as a hyphen)
+HYPHEN encarnacion: joined
+HYPHEN master hand: two words (a speck read as a hyphen)
+HYPHEN grievousness: joined
+HYPHEN self-forgotten: kept the hyphen
+HYPHEN rough hew: two words (a speck read as a hyphen)

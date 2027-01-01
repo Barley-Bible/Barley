@@ -15,6 +15,9 @@ BOOKS = {'Gen': 'Gen', 'Ex': 'Exod', 'Exod': 'Exod', 'Numb': 'Num', 'Deut': 'Deu
          '1 Kings': '1Sam', '2 Kings': '2Sam', '3 Kings': '1Kgs', '4 Kings': '2Kgs', '2 Paral': '2Chr', 'Psal': 'Ps', 'Jer': 'Jer', 'Ezek': 'Ezek',
          'Mich': 'Mic', 'S. Mark': 'Mark', 'St. Mark': 'Mark', 'St. Matth': 'Matt', '1 Co': '1Cor', 'Galat': 'Gal', 'Gal': 'Gal', 'Coloss': 'Col',
          'Hebr': 'Heb', 'S. James': 'Jas', '2 St. Pet': '2Pet', '2 S. Pet': '2Pet', 'Judith': None,
+         # the Living Flame's
+         'Isa': 'Isa', 'Psalm': 'Ps', 'Hab': 'Hab', 'Ruth': 'Ruth', '1 St. Pet': '1Pet', 'St. James': 'Jas', 'St. Jam': 'Jas',
+         'Tobias': None, 'Bar': None, '2 Mac': None,
          # not in the KJV's numbering: cited, never linked
          'Wisd': None, 'Sap': None, 'Eccles': None, 'Ecclus': None, 'Tob': None, 'Baruch': None}
 ROMAN = {'i': 1, 'v': 5, 'x': 10, 'l': 50, 'c': 100}
@@ -65,10 +68,13 @@ for k, m in enumerate(re.finditer(r'<note>(.*?)</note>', x, re.S)):
         if r.group('book') or r.group('ch2'):
             b = r.group('book')
             if b in ('Ib', 'Ibid') or b is None:
-                if not (cur or prev): continue
+                # a chapter after a semicolon belongs to a book this note names ('Stanza i. 9; ii. 9' is none)
+                if not (cur or prev) or (b is None and not cur): continue
                 book = (cur or prev)[0]
             else:
                 book = BOOKS[b]
+                if book == 'Esth' and roman(r.group('ch')) > 10:
+                    book = None  # the Vulgate's Esther x. 4 to xvi. are the Greek's additions, not in the KJV
             ch = roman(r.group('ch') or r.group('ch2'))
             rest = r.group('rest') if r.group('book') else r.group('rest2')
             vs = []
